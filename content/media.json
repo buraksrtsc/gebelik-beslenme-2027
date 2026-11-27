@@ -10,14 +10,15 @@
     }
   },
   "ankara": {
-    "src": "media/placeholders/ankara.svg",
-    "w": 1920,
-    "h": 1080,
-    "placeholder": true,
+    "src": "media/city/ankara.webp",
+    "w": 2400,
+    "h": 1028,
+    "placeholder": false,
     "alt": {
-      "tr": "Ankara",
-      "en": "Ankara"
-    }
+      "tr": "Gece ışıklandırılmış Anıtkabir ve çevresindeki Ankara",
+      "en": "Anıtkabir lit up at night above the city of Ankara"
+    },
+    "credit": "Pexels, orijinal frame"
   },
   "ankaraSkyline": {
     "src": "media/placeholders/ankaraSkyline.svg",

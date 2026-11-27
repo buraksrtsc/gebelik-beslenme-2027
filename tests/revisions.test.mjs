@@ -101,3 +101,13 @@ test('the hero disc plays the real clip, muted, with a poster frame', () => {
   }
   for (const p of ['media/hero/hero.mp4', 'media/hero/hero-poster.webp']) assert.ok(readFileSync(join(out, p)).length > 1000, p);
 });
+
+test('the city section shows the real Anıtkabir night photo, not the placeholder', () => {
+  for (const [f, pre] of [['index.html', ''], ['en/index.html', '../']]) {
+    const fig = read(f).match(/<figure class="city-fig"[\s\S]*?<\/figure>/)[0];
+    assert.match(fig, new RegExp(`src="${pre}media/city/ankara\\.webp"`), f);
+    assert.doesNotMatch(fig, /placeholders\/ankara/, f);
+    assert.match(fig, /alt="[^"]*(Anıtkabir)[^"]*"/, f);
+  }
+  assert.ok(readFileSync(join(out, 'media/city/ankara.webp')).length > 50000);
+});
