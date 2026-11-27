@@ -18,6 +18,9 @@ initFooterLines();
 const modules = [...document.querySelectorAll('[data-module]')].map((el) => el.dataset.module);
 for (const name of new Set(modules)) import(`./${name}.mjs`).then((m) => m.init?.(page)).catch((e) => console.error(name, e));
 
+// Dev helper: ?ayar opens a panel to tune the countdown card's position and size.
+if (new URLSearchParams(location.search).has('ayar')) import('./cd-tuner.mjs');
+
 // Registration is not open yet: [data-soon] links show a short notice instead of jumping to "#".
 const toast = document.querySelector('.toast');
 let toastTimer;

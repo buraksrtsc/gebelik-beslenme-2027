@@ -31,7 +31,7 @@ export function hero(t, ctx) {
   return `<section class="hero" data-module="hero-video" aria-labelledby="hero-title">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <h1 id="hero-title" class="hero-title" data-enter style="--e:0"><span class="hero-eyebrow">${esc(t('hero.eyebrow'))}</span> ${esc(t('hero.title'))}</h1>
+      <h1 id="hero-title" class="hero-title" data-enter style="--e:0"><span class="hero-eyebrow">${esc(t('hero.eyebrow'))}</span> ${t('hero.title').split('\n').map((l) => `<span class="hero-line">${esc(l)}</span>`).join(' ')}</h1>
       <p class="hero-lead" data-enter style="--e:2">${esc(t('hero.lead'))}</p>
       <ul class="hero-meta" data-enter style="--e:3">
         <li>${icon('calendar')}<span>${esc(t('site.dates'))}</span></li>
