@@ -88,3 +88,7 @@ test('the abstracts page lists submission rules, the review process and poster s
     assert.doesNotMatch(html, /tba-card/, f);
   }
 });
+
+test('no page mentions the first 1000 days, in the text or the meta description', () => {
+  for (const f of all) assert.doesNotMatch(read(f), /1000 g[üu]n|1000 days/i, f);
+});

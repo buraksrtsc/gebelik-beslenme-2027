@@ -2,7 +2,7 @@
   "site": {
     "title": "2. Ulusal Gebelik ve Beslenme Kongresi | Ankara 2027",
     "short": "Gebelik ve Beslenme 2027",
-    "description": "2. Ulusal Gebelik ve Beslenme Kongresi, 3–4 Aralık 2027, Ankara. İlk 1000 Gün: sağlıklı bir ömür, ilk 1000 günde başlar.",
+    "description": "2. Ulusal Gebelik ve Beslenme Kongresi, 3–4 Aralık 2027, Ankara. Gebelikten iki yaşa uzanan dönemde beslenme bilimi.",
     "name": "2. Ulusal Gebelik ve Beslenme Kongresi",
     "dates": "3–4 Aralık 2027",
     "city": "Ankara",
@@ -64,13 +64,13 @@
     "footerWhen": "Tarih ve yer",
     "rights": "Tüm hakları saklıdır.",
     "email": "E-posta gönder",
-    "slogan": "Sağlıklı bir ömür, ilk 1000 günde başlar.",
+    "slogan": "Gebelikten iki yaşa, beslenme bilimiyle.",
     "homeNav": "Ana sayfa"
   },
   "hero": {
     "eyebrow": "2. Ulusal",
     "title": "Gebelik ve Beslenme Kongresi",
-    "lead": "Sağlıklı bir ömür, ilk 1000 günde başlar. Gebelikten iki yaşa uzanan bu dönemi beslenme bilimiyle birlikte konuşuyoruz.",
+    "lead": "Gebelikten iki yaşa uzanan dönemi beslenme bilimiyle birlikte konuşuyoruz.",
     "program": "Programı gör",
     "soon": "Kayıtlar yakında açılacak."
   },
