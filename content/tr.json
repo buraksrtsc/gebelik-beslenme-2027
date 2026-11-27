@@ -70,5 +70,24 @@
     "rights": "Tüm hakları saklıdır.",
     "email": "E-posta gönder",
     "slogan": "Sağlıklı bir ömür, ilk 1000 günde başlar."
+  },
+  "hero": {
+    "eyebrow": "2. Ulusal",
+    "title": "Gebelik ve Beslenme Kongresi",
+    "concept": "İlk 1000 Gün",
+    "lead": "Sağlıklı bir ömür, ilk 1000 günde başlar. Gebelikten iki yaşa uzanan bu dönemi beslenme bilimiyle birlikte konuşuyoruz.",
+    "program": "Programı gör",
+    "soon": "Kayıtlar yakında açılacak."
+  },
+  "countdown": {
+    "title": "Kongreye kalan süre",
+    "d": "gün",
+    "h": "saat",
+    "m": "dakika",
+    "s": "saniye",
+    "live": "Kongreye {d} gün {h} saat kaldı.",
+    "started": "Kongre başladı. Hoş geldiniz!",
+    "when": "Açılış: 3 Aralık 2027, 09.00",
+    "where": "Ankara · Mekân duyurulacak"
   }
 }

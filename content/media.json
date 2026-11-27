@@ -218,5 +218,15 @@
       "tr": "Nar",
       "en": "Pomegranate"
     }
+  },
+  "heroVideo": {
+    "src": "media/placeholders/heroPoster.svg",
+    "poster": "media/placeholders/heroPoster.svg",
+    "type": "video",
+    "placeholder": true,
+    "alt": {
+      "tr": "",
+      "en": ""
+    }
   }
 }

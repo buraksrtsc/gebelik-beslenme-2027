@@ -25,6 +25,7 @@ function langSwitch(t, ctx, cls = '') {
 export function header(t, ctx) {
   const firstCur = ctx.pageId === 'ilk-1000-gun' ? ' aria-current="page"' : '';
   return `${sprite()}
+<div class="toast" role="status" aria-live="polite" data-soon-msg="${esc(t('hero.soon'))}"></div>
 <a class="skip" href="#main">${esc(t('chrome.skip'))}</a>
 <header id="header" class="header">
   <div id="progress" class="progress" aria-hidden="true"></div>
@@ -34,7 +35,7 @@ export function header(t, ctx) {
     <div class="header-actions">
       <a class="btn btn-soft btn-sm first1000" href="${ctx.prefix}ilk-1000-gun.html"${firstCur}>${icon('leaf')}<span>${esc(t('chrome.first1000'))}</span></a>
       ${langSwitch(t, ctx)}
-      <a class="btn btn-primary btn-sm register" href="${esc(t('site.registerUrl'))}">${esc(t('chrome.register'))}</a>
+      <a class="btn btn-primary btn-sm register" href="${esc(t('site.registerUrl'))}" data-soon>${esc(t('chrome.register'))}</a>
       <button class="burger" type="button" data-menu-toggle aria-controls="menu" aria-expanded="false" aria-label="${esc(t('chrome.menuOpen'))}" data-open="${esc(t('chrome.menuOpen'))}" data-close="${esc(t('chrome.menuClose'))}"><span></span><span></span></button>
     </div>
   </div>
@@ -43,7 +44,7 @@ export function header(t, ctx) {
   <nav class="menu-in wrap" aria-label="${esc(t('chrome.nav'))}">
     <ul class="menu-list">${navLinks(t, ctx, 'menu-link')}<li><a class="menu-link" href="${ctx.prefix}ilk-1000-gun.html">${esc(t('chrome.first1000'))}</a></li></ul>
     <div class="menu-foot">
-      <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}">${esc(t('chrome.register'))}</a>
+      <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}" data-soon>${esc(t('chrome.register'))}</a>
       ${langSwitch(t, ctx, 'lang-lg')}
     </div>
   </nav>

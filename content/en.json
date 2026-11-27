@@ -70,5 +70,24 @@
     "rights": "All rights reserved.",
     "email": "Send an email",
     "slogan": "A healthy life begins in the first 1000 days."
+  },
+  "hero": {
+    "eyebrow": "2nd National",
+    "title": "Congress on Pregnancy and Nutrition",
+    "concept": "The First 1000 Days",
+    "lead": "A healthy life begins in the first 1000 days. We bring nutrition science to the stretch from pregnancy to a child’s second birthday.",
+    "program": "See the programme",
+    "soon": "Registration opens soon."
+  },
+  "countdown": {
+    "title": "Time until the congress",
+    "d": "days",
+    "h": "hours",
+    "m": "minutes",
+    "s": "seconds",
+    "live": "{d} days and {h} hours until the congress.",
+    "started": "The congress has begun. Welcome!",
+    "when": "Opening: 3 December 2027, 09:00",
+    "where": "Ankara · Venue to be announced"
   }
 }
