@@ -193,27 +193,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .hero-cta .ic { width: 18px; height: 18px; transition: transform var(--fast) var(--ease); }
 .hero-cta .btn:hover .ic { transform: translateX(3px); }
-/* Arch window: the visual is 5:6, the clip window 70×90 cqw (7:9, matches a 720×926 clip) with a round top and a soft foot;
-   the food chips ride the same arch 8 cqw outside it, and scrolling slides them along it (--roll). */
+/* Arch window: the visual is 5:6, the clip window 70×90 cqw (7:9, matches a 720×926 clip) with a round top and a soft foot. */
 .hero-visual { position: relative; width: min(100%, 520px); aspect-ratio: 5 / 6; justify-self: end; container-type: inline-size; will-change: transform; }
 .hero-disc { position: absolute; left: 15cqw; top: 15cqw; width: 70cqw; height: 90cqw; border-radius: 35cqw 35cqw 8cqw 8cqw; overflow: hidden; background: var(--tint); box-shadow: 0 40px 80px -40px rgba(6, 30, 107, .45); }
 .hero-media { width: 100%; height: 100%; object-fit: cover; }
-.hero-orbit { position: absolute; inset: 0; --roll: 0%; }
-.hero-orbit::before { content: ""; position: absolute; inset: 7cqw; border: 1.5px dashed var(--mint); border-radius: 43cqw 43cqw 16cqw 16cqw; }
-.hero-orbit li {
-  position: absolute; left: 0; top: 0; width: 16cqw; height: 16cqw;
-  offset-path: inset(7cqw round 43cqw 43cqw 16cqw 16cqw); offset-rotate: 0deg; offset-distance: calc(var(--i) * 12.5% + var(--roll));
-  border-radius: 50%; background: #fff; padding: 5%; box-shadow: 0 14px 28px -16px rgba(6, 30, 107, .45);
-}
-/* Browsers without offset-path shapes: the same eight spots on the arch, fixed. */
-@supports not (offset-path: inset(1px)) {
-  .hero-orbit li { left: calc(var(--x) * 1cqw - 8cqw); top: calc(var(--y) * 1cqw - 8cqw); }
-  .hero-orbit li:nth-child(1) { --x: 50; --y: 7; } .hero-orbit li:nth-child(2) { --x: 85.4; --y: 25.6; }
-  .hero-orbit li:nth-child(3) { --x: 93; --y: 65.8; } .hero-orbit li:nth-child(4) { --x: 89.6; --y: 106.7; }
-  .hero-orbit li:nth-child(5) { --x: 50; --y: 113; } .hero-orbit li:nth-child(6) { --x: 10.4; --y: 106.7; }
-  .hero-orbit li:nth-child(7) { --x: 7; --y: 65.8; } .hero-orbit li:nth-child(8) { --x: 14.6; --y: 25.6; }
-}
-.hero-orbit img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+/* A thin frame 6 cqw outside the arch, with one accent dot at its crown. */
+.hero-visual::before { content: ""; position: absolute; inset: 9cqw; border: 1.5px solid var(--mint); border-radius: 41cqw 41cqw 14cqw 14cqw; pointer-events: none; }
+.hero-visual::after { content: ""; position: absolute; left: 50%; top: 9cqw; width: 3cqw; height: 3cqw; margin: -1.5cqw; border-radius: 50%; background: var(--accent); }
 .hero-skyline { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(64px, 9vw, 140px); fill: var(--mint); pointer-events: none; }
 [data-enter] { animation: enter 900ms var(--ease) calc(var(--e, 0) * 90ms + 120ms) both; }
 .hero-visual[data-enter] { animation-name: enter-disc; animation-duration: 1200ms; }

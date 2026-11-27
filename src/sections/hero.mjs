@@ -2,8 +2,6 @@ import { esc } from '../i18n.mjs';
 import { icon } from '../icons.mjs';
 import { heroCountdown } from './countdown.mjs';
 
-const ORBIT = ['brokoli', 'havuc', 'ceviz', 'yumurta', 'nar', 'somon', 'avokado', 'limon'];
-
 // Stylised Ankara line: low blocks, Atakule, Kocatepe domes and minarets, Anıtkabir colonnade.
 const SKYLINE = `<svg class="hero-skyline" viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <path d="M0 160V128h60v-14h48v22h40v-30h56v18h44v26h52v-40h26v40h40V118h70v-12h40v24h36v-20h52v30h46v20Z"/>
@@ -21,10 +19,6 @@ export function hero(t, ctx) {
   const disc = v.placeholder
     ? `<img class="hero-media" src="${v.poster}" alt="" width="1920" height="1080">`
     : `<video class="hero-media" muted playsinline preload="metadata" poster="${v.poster}" data-hero-video><source src="${v.src}" type="video/mp4"></video>`;
-  const chips = ORBIT.map((k, i) => {
-    const m = ctx.media(k);
-    return `<li style="--i:${i}"><img src="${m.src}" alt="" width="120" height="120" loading="lazy"></li>`;
-  }).join('');
   return `<section class="hero" data-module="hero-video" aria-labelledby="hero-title">
   <svg class="hero-waves" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
     <path d="M-40 640 C 260 520, 520 760, 820 620 S 1300 480, 1500 600"/>
@@ -44,7 +38,6 @@ export function hero(t, ctx) {
       </div>
     </div>
     <div class="hero-visual" data-enter style="--e:1">
-      <ul class="hero-orbit" aria-hidden="true">${chips}</ul>
       <div class="hero-disc">${disc}</div>
     </div>
   </div>

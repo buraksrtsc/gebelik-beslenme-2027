@@ -191,19 +191,16 @@ try {
   const rr = await fetch(`${BASE}/media/hero/hero.mp4`, { headers: { Range: 'bytes=0-99' } });
   record('dev server answers video byte ranges (Safari playback)', rr.status === 206 && /^bytes 0-99\//.test(rr.headers.get('content-range') || '') && (await rr.arrayBuffer()).byteLength === 100, `${rr.status} ${rr.headers.get('content-range')}`);
 
-  // Hero shape: an arch window (round top, near-square foot) that matches the 7:9 clip, food chips outside it, the countdown card below it.
+  // Hero shape: an arch window (round top, near-square foot) that matches the 7:9 clip, the countdown card below it.
   for (const w of [1200, 1440, 1920]) {
     await open(`${BASE}/index.html`, w, { reduced: true });
     const e = await evalJs(`(() => { const el = document.querySelector('.hero-disc'), d = el.getBoundingClientRect(), cs = getComputedStyle(el);
       const v = document.querySelector('.hero-visual').getBoundingClientRect(), c = document.querySelector('.hero-cd-card').getBoundingClientRect();
-      const R = d.width / 2, cx = d.left + R, cy = d.top + R;
-      const isIn = (x, y) => x > d.left && x < d.right && y > d.top && y < d.bottom && (y > cy || (x - cx) ** 2 + (y - cy) ** 2 < R * R);
-      const inside = [...document.querySelectorAll('.hero-orbit li')].map(l => { const r = l.getBoundingClientRect();
-        return isIn(r.left + r.width / 2, r.top + r.height / 2); }).filter(Boolean).length;
-      return { ratio: +(d.width / d.height).toFixed(3), inside, gap: Math.round(c.top - v.bottom),
+      const R = d.width / 2;
+      return { ratio: +(d.width / d.height).toFixed(3), gap: Math.round(c.top - v.bottom),
         top: Math.round(parseFloat(cs.borderTopLeftRadius) - R), foot: +(parseFloat(cs.borderBottomLeftRadius) / d.width).toFixed(2) }; })()`);
-    record(`hero @${w}: arch window matching the 720×926 clip, chips outside, countdown below`,
-      Math.abs(e.ratio - 720 / 926) < 0.02 && e.inside === 0 && e.gap >= 0 && Math.abs(e.top) <= 1 && e.foot > 0 && e.foot < 0.2, JSON.stringify(e));
+    record(`hero @${w}: arch window matching the 720×926 clip, countdown below`,
+      Math.abs(e.ratio - 720 / 926) < 0.02 && e.gap >= 0 && Math.abs(e.top) <= 1 && e.foot > 0 && e.foot < 0.2, JSON.stringify(e));
   }
 
   // 320 px phones: nothing wider than the screen, measured with the body clip lifted so clipped text counts.
