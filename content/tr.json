@@ -103,5 +103,71 @@
     ],
     "link": "Davet mektubunu okuyun",
     "figure": "Tabaktaki besinler, kaydırdıkça gebe bir kadının silüetinde toplanıyor."
-  }
+  },
+  "journey": {
+    "title": "Kırk haftalık yolculuk",
+    "lead": "Kaydırdıkça hafta ilerliyor: bebeğin boyu bir meyveyle büyüyor, programın on ana konusu da sırayla açılıyor. Hafta ile konu eşleşmesi simgeseldir; ayrıntılı program duyurulacak.",
+    "week": "{w}. hafta",
+    "weekLabel": "Hafta",
+    "size": "Bebek boyu: {f}",
+    "sizeLabel": "Bebek boyu",
+    "tri": [
+      "1. trimester",
+      "2. trimester",
+      "3. trimester"
+    ],
+    "triLabel": "Trimester ilerlemesi"
+  },
+  "topics": [
+    {
+      "title": "Mikro besinler ve takviyeler",
+      "text": "Folik asit, demir, iyot ve D vitamini: gebelikte ne zaman, ne kadar ve kime?",
+      "icon": "pill"
+    },
+    {
+      "title": "Hiperemezis gravidarum",
+      "text": "Şiddetli bulantı ve kusmada beslenme desteği, sıvı dengesi ve klinik izlem.",
+      "icon": "wave"
+    },
+    {
+      "title": "Gebelikte kilo yönetimi",
+      "text": "Gebelik öncesi beden kitle indeksine göre hedefler ve kilo alımının izlenmesi.",
+      "icon": "scale"
+    },
+    {
+      "title": "Vejetaryen ve vegan gebelik",
+      "text": "Bitkisel ağırlıklı beslenmede protein, B12, demir ve omega-3 yeterliliği.",
+      "icon": "leaf"
+    },
+    {
+      "title": "Gıda güvenliği",
+      "text": "Listeria, toksoplazma ve cıva riski: güvenli seçim, saklama ve pişirme.",
+      "icon": "shield"
+    },
+    {
+      "title": "Gestasyonel diyabet",
+      "text": "Tarama, tıbbi beslenme tedavisi ve kan şekeri hedefleri.",
+      "icon": "drop"
+    },
+    {
+      "title": "Preeklampsi",
+      "text": "Risk etkenleri, önleme yaklaşımları ve beslenmenin rolü.",
+      "icon": "pulse"
+    },
+    {
+      "title": "Fetal programlama",
+      "text": "Anne karnındaki beslenmenin çocukluk ve yetişkinlik sağlığına uzanan etkileri.",
+      "icon": "dna"
+    },
+    {
+      "title": "Emzirme ve laktasyon",
+      "text": "Emziren annenin enerji ve besin ögesi gereksinimi, emzirmenin desteklenmesi.",
+      "icon": "heart"
+    },
+    {
+      "title": "Doğum sonrası beslenme",
+      "text": "Lohusalıkta toparlanma, kilo kaybı ve bir sonraki gebeliğe hazırlık.",
+      "icon": "bowl"
+    }
+  ]
 }

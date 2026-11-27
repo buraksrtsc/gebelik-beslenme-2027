@@ -103,5 +103,71 @@
     ],
     "link": "Read the invitation",
     "figure": "As you scroll, the foods on the plate gather into the silhouette of a pregnant woman."
-  }
+  },
+  "journey": {
+    "title": "A forty-week journey",
+    "lead": "As you scroll, the weeks move on: the baby grows from one fruit size to the next, and the ten main topics of the programme open one by one. The week–topic pairing is symbolic; the detailed programme will be announced.",
+    "week": "Week {w}",
+    "weekLabel": "Week",
+    "size": "Baby’s size: {f}",
+    "sizeLabel": "Baby’s size",
+    "tri": [
+      "First trimester",
+      "Second trimester",
+      "Third trimester"
+    ],
+    "triLabel": "Trimester progress"
+  },
+  "topics": [
+    {
+      "title": "Micronutrients and supplements",
+      "text": "Folic acid, iron, iodine and vitamin D in pregnancy: when, how much and for whom?",
+      "icon": "pill"
+    },
+    {
+      "title": "Hyperemesis gravidarum",
+      "text": "Nutritional support, fluid balance and clinical follow-up in severe nausea and vomiting.",
+      "icon": "wave"
+    },
+    {
+      "title": "Weight management in pregnancy",
+      "text": "Targets by pre-pregnancy body mass index and monitoring weight gain.",
+      "icon": "scale"
+    },
+    {
+      "title": "Vegetarian and vegan pregnancy",
+      "text": "Adequate protein, B12, iron and omega-3 on a mainly plant-based diet.",
+      "icon": "leaf"
+    },
+    {
+      "title": "Food safety",
+      "text": "Listeria, toxoplasma and mercury: choosing, storing and cooking food safely.",
+      "icon": "shield"
+    },
+    {
+      "title": "Gestational diabetes",
+      "text": "Screening, medical nutrition therapy and blood glucose targets.",
+      "icon": "drop"
+    },
+    {
+      "title": "Pre-eclampsia",
+      "text": "Risk factors, preventive approaches and the role of nutrition.",
+      "icon": "pulse"
+    },
+    {
+      "title": "Fetal programming",
+      "text": "How nutrition in the womb shapes health through childhood and adult life.",
+      "icon": "dna"
+    },
+    {
+      "title": "Breastfeeding and lactation",
+      "text": "Energy and nutrient needs of breastfeeding mothers, and supporting breastfeeding.",
+      "icon": "heart"
+    },
+    {
+      "title": "Postpartum nutrition",
+      "text": "Recovery after birth, weight loss and preparing for a future pregnancy.",
+      "icon": "bowl"
+    }
+  ]
 }
