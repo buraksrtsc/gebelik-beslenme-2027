@@ -89,5 +89,19 @@
     "started": "Kongre başladı. Hoş geldiniz!",
     "when": "Açılış: 3 Aralık 2027, 09.00",
     "where": "Ankara · Mekân duyurulacak"
+  },
+  "about": {
+    "title": "Annenin tabağı, bebeğin ilk sofrası.",
+    "lead": "Gebelikte beslenme, anne ve bebek sağlığını belirleyen en güçlü etkenlerden biri. 3–4 Aralık 2027’de Ankara’da akademisyenler, klinisyenler ve sağlık profesyonelleri bu alandaki güncel bilgiyi paylaşmak için bir araya geliyor.",
+    "focus": "Programın odağı",
+    "tags": [
+      "Gebelikte beslenme",
+      "Maternal ve fetal sağlık",
+      "Klinik uygulamalar",
+      "Güncel rehberler",
+      "Yeni araştırmalar"
+    ],
+    "link": "Davet mektubunu okuyun",
+    "figure": "Tabaktaki besinler, kaydırdıkça gebe bir kadının silüetinde toplanıyor."
   }
 }

@@ -52,7 +52,7 @@ export async function build({ outDir = join(ROOT, 'dist'), overrides = {} } = {}
       writeFileSync(dest, html);
     }
   }
-  for (const [src, dst] of [['src/styles.css', 'styles.css'], ['src/js', 'js'], ['media', 'media']]) {
+  for (const [src, dst] of [['src/styles.css', 'styles.css'], ['src/js', 'js'], ['src/data', 'data'], ['media', 'media']]) {
     if (existsSync(join(ROOT, src))) cpSync(join(ROOT, src), join(outDir, dst), { recursive: true });
   }
 }

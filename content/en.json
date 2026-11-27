@@ -89,5 +89,19 @@
     "started": "The congress has begun. Welcome!",
     "when": "Opening: 3 December 2027, 09:00",
     "where": "Ankara · Venue to be announced"
+  },
+  "about": {
+    "title": "A mother’s plate is her baby’s first table.",
+    "lead": "Nutrition in pregnancy is one of the strongest influences on the health of mother and baby. On 3–4 December 2027 in Ankara, academics, clinicians and health professionals meet to share current knowledge in the field.",
+    "focus": "Programme focus",
+    "tags": [
+      "Nutrition in pregnancy",
+      "Maternal and fetal health",
+      "Clinical practice",
+      "Current guidelines",
+      "New research"
+    ],
+    "link": "Read the invitation",
+    "figure": "As you scroll, the foods on the plate gather into the silhouette of a pregnant woman."
   }
 }
