@@ -1,12 +1,12 @@
 {
   "heroPoster": {
     "src": "media/hero/hero-poster.webp",
-    "w": 800,
-    "h": 800,
+    "w": 720,
+    "h": 720,
     "placeholder": false,
     "alt": {
-      "tr": "Kahvaltı masasında avokado dilimleyen kadın",
-      "en": "A woman slicing avocado at a breakfast table"
+      "tr": "Bir eli karnında, meyve kâsesine ahududu bırakan gebe kadın",
+      "en": "A pregnant woman with one hand on her belly, adding raspberries to a bowl"
     }
   },
   "aboutPhoto": {
@@ -224,7 +224,7 @@
     "poster": "media/hero/hero-poster.webp",
     "type": "video",
     "placeholder": false,
-    "credit": "Matilda Wormwood / Pexels (Pexels lisansı)",
+    "credit": "Adobe Firefly (AI)",
     "alt": {
       "tr": "",
       "en": ""
