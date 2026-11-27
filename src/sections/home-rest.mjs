@@ -12,14 +12,14 @@ export function topicsGrid(t, ctx) {
   <div class="wrap">
     ${head('topics-title', t, 'topicsGrid')}
     <ul class="topic-grid" data-rv data-stagger>${cards}</ul>
-    <a class="text-link" href="${ctx.prefix}program.html">${esc(t('topicsGrid.link'))}${icon('arrow')}</a>
+    <a class="text-link" href="program.html">${esc(t('topicsGrid.link'))}${icon('arrow')}</a>
   </div>
 </section>`;
 }
 
 export function committees(t, ctx) {
-  const cards = t('committees.items').map((c) => `<li><a class="cmt-card" href="${ctx.prefix}kurullar.html#${c.id}">
-        <h3>${esc(c.title)}</h3><span class="tba">${esc(t('committees.tba'))}</span>${icon('arrow')}</a></li>`).join('');
+  const cards = t('committees.items').map((c) => `<li><a class="cmt-card" href="kurullar.html#${c.id}">
+        <h3>${esc(c.title)}</h3>${icon('arrow')}</a></li>`).join('');
   return `<section id="kurullar" class="section committees" aria-labelledby="cmt-title">
   <div class="wrap">
     ${head('cmt-title', t, 'committees')}
@@ -29,13 +29,16 @@ export function committees(t, ctx) {
 }
 
 export function dates(t, ctx) {
-  const items = t('dates.items').map((d) => `<li class="${d.value ? 'fixed' : ''}"><span class="date-label">${esc(d.label)}</span><span class="date-value">${esc(d.value || t('dates.tba'))}</span></li>`).join('');
+  // Only dates that are known are shown; until a second date is set the section stays out (the congress date is in the hero).
+  const known = t('dates.items').filter((d) => d.value);
+  if (known.length < 2) return '';
+  const items = known.map((d) => `<li class="fixed"><span class="date-label">${esc(d.label)}</span><span class="date-value">${esc(d.value)}</span></li>`).join('');
   return `<section id="tarihler" class="section dates" aria-labelledby="dates-title">
   <div class="wrap dates-grid">
     ${head('dates-title', t, 'dates', `
       <div class="dates-cta">
         <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}" data-soon>${esc(t('chrome.register'))}${icon('arrow')}</a>
-        <a class="btn btn-ghost" href="${ctx.prefix}bildiriler.html">${esc(t('dates.abstracts'))}</a>
+        <a class="btn btn-ghost" href="bildiriler.html">${esc(t('dates.abstracts'))}</a>
       </div>`)}
     <ol class="date-list" data-rv data-stagger>${items}</ol>
   </div>
@@ -70,9 +73,8 @@ export function city(t, ctx) {
     </figure>
     <div class="city-card" data-rv>
       <h2 id="city-title" class="h2">${esc(t('city.title'))}</h2>
-      <dl class="city-dl"><dt>${esc(t('city.venueLabel'))}</dt><dd><strong>${esc(t('city.city'))}</strong> ${esc(t('city.venue'))}</dd></dl>
-      <p>${esc(t('city.note'))}</p>
-      <a class="text-link" href="${ctx.prefix}genel-bilgiler.html">${esc(t('city.link'))}${icon('arrow')}</a>
+      <dl class="city-dl"><dt>${esc(t('city.venueLabel'))}</dt><dd><strong>${esc(t('city.city'))}</strong></dd></dl>
+      <a class="text-link" href="genel-bilgiler.html">${esc(t('city.link'))}${icon('arrow')}</a>
     </div>
   </div>
 </section>`;

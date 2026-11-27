@@ -18,7 +18,7 @@ export function about(t, ctx) {
           <p class="about-lead">${esc(t('about.lead'))}</p>
           <h3 class="about-focus">${esc(t('about.focus'))}</h3>
           <ul class="tags">${tags}</ul>
-          <a class="text-link" href="${ctx.prefix}davet.html">${esc(t('about.link'))}${icon('arrow')}</a>
+          <a class="text-link" href="davet.html">${esc(t('about.link'))}${icon('arrow')}</a>
         </div>
         <div class="morph-card" role="img" aria-label="${esc(t('about.figure'))}">
           <div class="morph-stage">

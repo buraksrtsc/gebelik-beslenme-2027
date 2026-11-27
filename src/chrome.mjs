@@ -3,15 +3,31 @@ import { sprite, icon } from './icons.mjs';
 
 const NAV = ['davet', 'kurullar', 'program', 'genel-bilgiler', 'kayit-konaklama', 'bildiriler', 'iletisim'];
 
+// In the header bar the last word of a multi-word label sits in its own span, so the
+// label can break onto two lines when the bar runs short of room.
+const twoLine = (s) => {
+  const i = s.lastIndexOf(' ');
+  return i < 0 ? esc(s) : `${esc(s.slice(0, i))} <span class="nl-2">${esc(s.slice(i + 1))}</span>`;
+};
+
 function navLinks(t, ctx, cls) {
   return NAV.map((id) => {
     const cur = ctx.pageId === id ? ' aria-current="page"' : '';
-    return `<li><a class="${cls}" href="${ctx.prefix}${id}.html"${cur}>${esc(t(`pages.${id}.nav`))}</a></li>`;
+    const label = t(`pages.${id}.nav`);
+    return `<li><a class="${cls}" href="${id}.html"${cur}>${cls === 'nav-link' ? twoLine(label) : esc(label)}</a></li>`;
   }).join('');
 }
 
+function homeLink(t, ctx, cls) {
+  const cur = ctx.pageId === 'index' ? ' aria-current="page"' : '';
+  const label = esc(t('chrome.homeNav'));
+  return cls === 'nav-link'
+    ? `<li><a class="nav-link nav-home" href="index.html"${cur}>${icon('home')}<span class="sr-only">${label}</span></a></li>`
+    : `<li><a class="${cls}" href="index.html"${cur}>${label}</a></li>`;
+}
+
 function brand(t, ctx) {
-  return `<a class="brand" href="${ctx.prefix}index.html" aria-label="${esc(t('site.name'))}, ${esc(t('chrome.home'))}">
+  return `<a class="brand" href="index.html" aria-label="${esc(t('site.name'))}, ${esc(t('chrome.home'))}">
   <img class="brand-mark" src="${ctx.prefix}media/emblem-160.webp" width="160" height="157" alt="">
   <span class="brand-text"><span class="brand-top">${esc(t('site.brandTop'))}</span><span class="brand-bottom">${esc(t('site.brandBottom'))}</span></span>
 </a>`;
@@ -31,9 +47,9 @@ export function header(t, ctx) {
   <div id="progress" class="progress" aria-hidden="true"></div>
   <div class="header-in wrap">
     ${brand(t, ctx)}
-    <nav class="nav" aria-label="${esc(t('chrome.nav'))}"><ul>${navLinks(t, ctx, 'nav-link')}</ul></nav>
+    <nav class="nav" aria-label="${esc(t('chrome.nav'))}"><ul>${homeLink(t, ctx, 'nav-link')}${navLinks(t, ctx, 'nav-link')}</ul></nav>
     <div class="header-actions">
-      <a class="btn btn-soft btn-sm first1000" href="${ctx.prefix}ilk-1000-gun.html"${firstCur}>${icon('leaf')}<span>${esc(t('chrome.first1000'))}</span></a>
+      <a class="btn btn-soft btn-sm first1000" href="ilk-1000-gun.html"${firstCur}>${icon('leaf')}<span>${esc(t('chrome.first1000'))}</span></a>
       ${langSwitch(t, ctx)}
       <a class="btn btn-primary btn-sm register" href="${esc(t('site.registerUrl'))}" data-soon>${esc(t('chrome.register'))}</a>
       <button class="burger" type="button" data-menu-toggle aria-controls="menu" aria-expanded="false" aria-label="${esc(t('chrome.menuOpen'))}" data-open="${esc(t('chrome.menuOpen'))}" data-close="${esc(t('chrome.menuClose'))}"><span></span><span></span></button>
@@ -42,7 +58,7 @@ export function header(t, ctx) {
 </header>
 <div id="menu" class="menu" aria-label="${esc(t('chrome.menu'))}">
   <nav class="menu-in wrap" aria-label="${esc(t('chrome.nav'))}">
-    <ul class="menu-list">${navLinks(t, ctx, 'menu-link')}<li><a class="menu-link" href="${ctx.prefix}ilk-1000-gun.html">${esc(t('chrome.first1000'))}</a></li></ul>
+    <ul class="menu-list">${homeLink(t, ctx, 'menu-link')}${navLinks(t, ctx, 'menu-link')}<li><a class="menu-link" href="ilk-1000-gun.html">${esc(t('chrome.first1000'))}</a></li></ul>
     <div class="menu-foot">
       <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}" data-soon>${esc(t('chrome.register'))}</a>
       ${langSwitch(t, ctx, 'lang-lg')}
@@ -71,11 +87,11 @@ export function footer(t, ctx) {
     <div class="footer-col">
       <h2 class="footer-h">${esc(t('chrome.footerWhen'))}</h2>
       <p class="footer-line">${icon('calendar')}<span>${esc(t('site.dates'))}</span></p>
-      <p class="footer-line">${icon('pin')}<span>${esc(t('site.city'))}, ${esc(t('chrome.venueTba'))}</span></p>
+      <p class="footer-line">${icon('pin')}<span>${esc(t('site.city'))}</span></p>
     </div>
     <nav class="footer-col" aria-label="${esc(t('chrome.footerNav'))}">
       <h2 class="footer-h">${esc(t('chrome.footerNav'))}</h2>
-      <ul class="footer-nav"><li><a href="${ctx.prefix}ilk-1000-gun.html">${esc(t('chrome.first1000'))}</a></li>${navLinks(t, ctx, '')}</ul>
+      <ul class="footer-nav"><li><a href="ilk-1000-gun.html">${esc(t('chrome.first1000'))}</a></li>${navLinks(t, ctx, '')}</ul>
     </nav>
     <div class="footer-col">
       <h2 class="footer-h">${s('label')}</h2>

@@ -1,6 +1,7 @@
 // Inline SVG sprite. Use icon('arrow') wherever an icon is needed.
 const S = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
 const SYMBOLS = {
+  home: `<path ${S} d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1Z"/>`,
   arrow: `<path ${S} d="M5 12h14M13 6l6 6-6 6"/>`,
   mail: `<rect ${S} x="3" y="5" width="18" height="14" rx="2.5"/><path ${S} d="m4 7 8 6 8-6"/>`,
   pin: `<path ${S} d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle ${S} cx="12" cy="9.5" r="2.5"/>`,

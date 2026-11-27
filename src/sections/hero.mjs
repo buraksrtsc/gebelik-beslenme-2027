@@ -1,5 +1,6 @@
 import { esc } from '../i18n.mjs';
 import { icon } from '../icons.mjs';
+import { heroCountdown } from './countdown.mjs';
 
 const ORBIT = ['brokoli', 'havuc', 'ceviz', 'yumurta', 'nar', 'somon', 'avokado', 'limon'];
 
@@ -40,7 +41,7 @@ export function hero(t, ctx) {
       </ul>
       <div class="hero-cta" data-enter style="--e:4">
         <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}" data-soon>${esc(t('chrome.register'))}${icon('arrow')}</a>
-        <a class="btn btn-ghost" href="${ctx.prefix}program.html">${esc(t('hero.program'))}</a>
+        <a class="btn btn-ghost" href="program.html">${esc(t('hero.program'))}</a>
       </div>
     </div>
     <div class="hero-visual" data-enter style="--e:1">
@@ -49,5 +50,6 @@ export function hero(t, ctx) {
     </div>
   </div>
   ${SKYLINE}
+  ${heroCountdown(t)}
 </section>`;
 }

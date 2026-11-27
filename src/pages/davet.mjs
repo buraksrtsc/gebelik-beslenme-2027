@@ -17,7 +17,7 @@ export default (t, ctx) => {
       <h2 id="facts-title">${esc(d.factsTitle)}</h2>
       <dl class="facts">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}" data-soon>${esc(t('chrome.register'))}${icon('arrow')}</a>
-      <a class="text-link" href="${ctx.prefix}program.html">${esc(d.program)}${icon('arrow')}</a>
+      <a class="text-link" href="program.html">${esc(d.program)}${icon('arrow')}</a>
     </aside>
   </div>
 </section>`;

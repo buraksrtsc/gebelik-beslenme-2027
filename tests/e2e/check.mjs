@@ -173,7 +173,7 @@ try {
   const { identifier } = await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `{ const T = Date.parse('2027-12-03T10:00:00+03:00'); Date.now = () => T; }` });
   for (const lang of ['tr', 'en']) {
     await open(`${BASE}${lang === 'en' ? '/en' : ''}/index.html`, 1280);
-    const cd = await evalJs(`(() => { const r = document.querySelector('.countdown'); const h = r.querySelector('#cd-title');
+    const cd = await evalJs(`(() => { const r = document.querySelector('.hero-cd'); const h = r.querySelector('#cd-title');
       return { title: h.textContent.trim(), started: r.dataset.started, units: getComputedStyle(r.querySelector('.cd-units')).display }; })()`);
     record(`countdown after the start shows the started message (${lang})`, cd.title === cd.started && cd.units === 'none', JSON.stringify(cd));
   }

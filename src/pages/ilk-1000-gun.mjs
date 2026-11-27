@@ -30,7 +30,7 @@ export default (t, ctx) => {
   <div class="wrap">
     <h2 id="ft-title" class="h2 inner-h">${esc(k.topicsTitle)}</h2>
     ${topicList(t)}
-    <a class="text-link" href="${ctx.prefix}program.html">${esc(k.link)}${icon('arrow')}</a>
+    <a class="text-link" href="program.html">${esc(k.link)}${icon('arrow')}</a>
   </div>
 </section>`;
 };

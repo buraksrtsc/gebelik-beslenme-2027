@@ -15,14 +15,8 @@ export default (t, ctx) => {
       <span class="topic-ic">${icon('pin')}</span>
       <h2 id="city-h">${esc(g.cityTitle)}</h2>
       <p>${esc(g.cityText)}</p>
-      <a class="text-link" href="${ctx.prefix}iletisim.html">${esc(t('pages.iletisim.title'))}${icon('arrow')}</a>
+      <a class="text-link" href="iletisim.html">${esc(t('pages.iletisim.title'))}${icon('arrow')}</a>
     </aside>
-  </div>
-</section>
-<section class="section inner faq" aria-labelledby="faq-title">
-  <div class="wrap">
-    <h2 id="faq-title" class="h2 inner-h">${esc(g.faqTitle)}</h2>
-    <div class="faq-list" data-rv>${g.faq.map(([q, a]) => `<details><summary>${esc(q)}<span class="faq-plus" aria-hidden="true"></span></summary><p>${esc(a)}</p></details>`).join('')}</div>
   </div>
 </section>`;
 };

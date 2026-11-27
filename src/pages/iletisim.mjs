@@ -37,8 +37,8 @@ export default (t) => {
       <button type="submit" class="btn btn-primary">${esc(c.send)}${icon('arrow')}</button>
       <p class="form-status" role="status" aria-live="polite"></p>
     </form>
-    <iframe class="contact-map" title="${esc(c.mapTitle)}" loading="lazy" referrerpolicy="no-referrer"
-        src="https://www.openstreetmap.org/export/embed.html?bbox=32.70%2C39.86%2C32.98%2C39.98&amp;layer=mapnik"></iframe>
+    <iframe class="contact-map" title="${esc(c.mapTitle)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+        src="https://www.google.com/maps?q=Kay%C4%B1k%20Sokak%20No%3A1A%20%C3%87ankaya%20Ankara&amp;output=embed"></iframe>
   </div>
 </section>`;
 };

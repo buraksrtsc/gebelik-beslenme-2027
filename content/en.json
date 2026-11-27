@@ -66,10 +66,10 @@
     "nav": "Main menu",
     "footerNav": "Pages",
     "footerWhen": "Date and place",
-    "venueTba": "Venue to be announced",
     "rights": "All rights reserved.",
     "email": "Send an email",
-    "slogan": "A healthy life begins in the first 1000 days."
+    "slogan": "A healthy life begins in the first 1000 days.",
+    "homeNav": "Home"
   },
   "hero": {
     "eyebrow": "2nd National",
@@ -86,9 +86,7 @@
     "m": "minutes",
     "s": "seconds",
     "live": "{d} days and {h} hours until the congress.",
-    "started": "The congress has begun. Welcome!",
-    "when": "Opening: 3 December 2027",
-    "where": "Ankara · Venue to be announced"
+    "started": "The congress has begun. Welcome!"
   },
   "about": {
     "title": "A mother’s plate is her baby’s first table.",
@@ -106,7 +104,7 @@
   },
   "journey": {
     "title": "A forty-week journey",
-    "lead": "As you scroll, the weeks move on: the baby grows from one fruit size to the next, and the ten main topics of the programme open one by one. The week–topic pairing is symbolic; the detailed programme will be announced.",
+    "lead": "As you scroll, the weeks move on: the baby grows from one fruit size to the next, and the ten main topics of the programme open one by one. The week–topic pairing is symbolic.",
     "week": "Week {w}",
     "weekLabel": "Week",
     "size": "Baby’s size: {f}",
@@ -172,13 +170,12 @@
   ],
   "topicsGrid": {
     "title": "Ten main topics of the programme",
-    "lead": "The clinical and scientific sides of nutrition, from before pregnancy to breastfeeding. Session details will follow with the scientific programme.",
+    "lead": "The clinical and scientific sides of nutrition, from before pregnancy to breastfeeding.",
     "link": "See the scientific programme"
   },
   "committees": {
     "title": "Speakers and committees",
-    "lead": "Invited speakers and committee members will be announced soon.",
-    "tba": "To be announced",
+    "lead": "The president and committees behind the congress.",
     "link": "Committees page",
     "items": [
       {
@@ -201,8 +198,7 @@
   },
   "dates": {
     "title": "Key dates",
-    "lead": "Plan your visit now. The congress dates are confirmed; other dates will be announced.",
-    "tba": "To be announced",
+    "lead": "Plan your visit now.",
     "items": [
       {
         "label": "Abstract submission deadline",
@@ -228,13 +224,10 @@
     "title": "Meet us in the capital",
     "venueLabel": "Venue",
     "city": "Ankara",
-    "venue": "Venue to be announced.",
-    "note": "Travel and accommodation details will follow once the venue is announced.",
     "link": "General information"
   },
   "inner": {
     "eyebrow": "2nd National Congress on Pregnancy and Nutrition",
-    "tba": "To be announced",
     "davet": {
       "lead": "An invitation from the Organising Committee to all healthcare professionals.",
       "letter": [
@@ -265,17 +258,17 @@
       "program": "Main topics of the programme"
     },
     "kurullar": {
-      "lead": "The congress president and committee members will be announced on this page soon.",
-      "note": "This page will be updated once committee members are announced."
+      "lead": "The congress president and committees.",
+      "note": "This page will be updated once committee members are confirmed."
     },
     "program": {
-      "lead": "Ten main topics in nutrition, from before pregnancy to breastfeeding. Sessions, speakers and times will be announced.",
-      "notice": "The detailed scientific programme will be announced.",
+      "lead": "Ten main topics in nutrition, from before pregnancy to breastfeeding.",
+      "notice": "Detailed scientific programme",
       "noticeText": "Session times and speakers will be published on this page once confirmed.",
       "topicsTitle": "Main topics of the programme"
     },
     "genel": {
-      "lead": "Congress details, Ankara and frequently asked questions.",
+      "lead": "Congress details and Ankara.",
       "infoTitle": "Congress details",
       "info": [
         [
@@ -288,7 +281,7 @@
         ],
         [
           "Location",
-          "Ankara. Venue to be announced."
+          "Ankara"
         ],
         [
           "Congress language",
@@ -308,60 +301,29 @@
         ]
       ],
       "cityTitle": "Ankara",
-      "cityText": "The congress takes place in Ankara, the capital of Türkiye. Venue, travel and accommodation details will be shared here once the venue is announced.",
-      "faqTitle": "Frequently asked questions",
-      "faq": [
-        [
-          "When and where is the congress?",
-          "On 3–4 December 2027 in Ankara. The venue will be announced."
-        ],
-        [
-          "What is the congress language?",
-          "The congress language is Turkish."
-        ],
-        [
-          "Who can attend?",
-          "Academics, clinicians and healthcare professionals working in pregnancy and nutrition."
-        ],
-        [
-          "Will there be a certificate of attendance?",
-          "Yes. All registered participants will receive a certificate of registration."
-        ],
-        [
-          "When will registration fees be announced?",
-          "Fees and conditions will be announced on the Registration and Accommodation page."
-        ],
-        [
-          "Can I submit an abstract?",
-          "Submission guidelines and deadlines will be announced on the Abstracts page."
-        ],
-        [
-          "Who can I contact with questions?",
-          "Write to the congress secretariat by e-mail. The address is on the Contact page."
-        ]
-      ]
+      "cityText": "The congress takes place in Ankara, the capital of Türkiye."
     },
     "kayit": {
-      "lead": "Registration fees, accommodation and cancellation terms will be announced. Once registration opens, you can register from this page.",
+      "lead": "Once registration opens, you can register from this page.",
       "blocks": [
         [
           "Registration fees",
-          "Early and regular fees, and what registration includes, will be announced."
+          "Early and regular fees, and what registration includes."
         ],
         [
           "Accommodation",
-          "Recommended hotels and congress rates will be shared once the venue is announced."
+          "Recommended hotels and congress rates."
         ],
         [
           "Cancellation and refunds",
-          "Cancellation and refund terms will be announced with registration."
+          "Cancellation and refund terms."
         ]
       ],
       "ctaTitle": "Registration opens soon",
       "ctaText": "Write to the secretariat to hear when registration opens."
     },
     "bildiriler": {
-      "lead": "Abstract submission guidelines and deadlines will be announced.",
+      "lead": "Abstract submission guidelines, deadlines and presentation formats.",
       "blocks": [
         [
           "Submission guidelines",
@@ -389,7 +351,7 @@
       "message": "Your message",
       "send": "Send message",
       "inactive": "The form is not active yet. Please e-mail us at {email}",
-      "mapTitle": "Map of Ankara",
+      "mapTitle": "Map: Kayık Sk. 1/A, Çankaya / Ankara",
       "errSummary": "Please correct the marked fields."
     },
     "ilk": {
