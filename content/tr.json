@@ -231,5 +231,192 @@
     "venue": "Mekân duyurulacak.",
     "note": "Ulaşım ve konaklama bilgileri mekân açıklandığında paylaşılacak.",
     "link": "Genel bilgiler"
+  },
+  "inner": {
+    "eyebrow": "2. Ulusal Gebelik ve Beslenme Kongresi",
+    "tba": "Duyurulacak",
+    "davet": {
+      "lead": "Kongre Düzenleme Kurulu’nun tüm sağlık profesyonellerine çağrısı.",
+      "letter": [
+        "Değerli Sağlık Profesyonelleri,",
+        "Gebelik dönemi ve beslenmenin anne ile bebek sağlığı üzerindeki belirleyici etkileri, tıbbın ve toplum sağlığının en önemli çalışma alanlarından biri olmaya devam etmektedir. Bu kapsamda, güncel bilimsel gelişmelerin paylaşılması, multidisipliner yaklaşımların ele alınması ve mesleki bilgi alışverişinin güçlendirilmesi amacıyla düzenlenen 2. Ulusal Gebelik ve Beslenme Kongresi, 3-4 Aralık 2027 tarihlerinde Ankara’da gerçekleştirilecektir.",
+        "Kongremiz; gebelikte beslenme, maternal ve fetal sağlık, klinik uygulamalar, güncel rehberler ve yeni araştırmaların ele alınacağı kapsamlı bir bilimsel programla planlanmıştır. Alanında uzman akademisyenler, klinisyenler ve sağlık profesyonellerinin katılımıyla, bilimsel paylaşımın yanı sıra güçlü bir etkileşim ve iş birliği ortamı oluşturulması hedeflenmektedir.",
+        "Ulusal düzeyde önemli bir bilimsel buluşma olacağına inandığımız bu organizasyonda, sizleri de aramızda görmekten büyük mutluluk duyacağız. Katılımınız ve katkılarınız, kongremizin bilimsel niteliğine ve ortak hedeflerimize değer katacaktır.",
+        "Bu vesileyle, 2. Ulusal Gebelik ve Beslenme Kongresi’ne davet etmekten onur duyar, ilginiz ve katkılarınız için teşekkür ederiz."
+      ],
+      "closing": "Saygılarımızla,",
+      "signer": "Kongre Düzenleme Kurulu",
+      "signerOrg": "2. Ulusal Gebelik ve Beslenme Kongresi",
+      "factsTitle": "Kısaca kongre",
+      "facts": [
+        [
+          "Tarih",
+          "3–4 Aralık 2027"
+        ],
+        [
+          "Şehir",
+          "Ankara"
+        ],
+        [
+          "Kongre dili",
+          "Türkçe"
+        ]
+      ],
+      "program": "Programın ana konuları"
+    },
+    "kurullar": {
+      "lead": "Kongre başkanı ve kurul üyeleri kısa süre içinde bu sayfada duyurulacak.",
+      "note": "Kurul üyeleri açıklandığında bu sayfa güncellenecek."
+    },
+    "program": {
+      "lead": "Gebelik öncesinden emzirme dönemine kadar beslenmenin on ana başlığı. Oturumlar, konuşmacılar ve saatler duyurulacak.",
+      "notice": "Ayrıntılı bilimsel program duyurulacak.",
+      "noticeText": "Oturum saatleri ve konuşmacılar açıklandığında program bu sayfada yayımlanacak.",
+      "topicsTitle": "Programın ana konuları"
+    },
+    "genel": {
+      "lead": "Kongre künyesi, Ankara ve sık sorulan sorular.",
+      "infoTitle": "Kongre künyesi",
+      "info": [
+        [
+          "Kongre adı",
+          "2. Ulusal Gebelik ve Beslenme Kongresi"
+        ],
+        [
+          "Tarih",
+          "3–4 Aralık 2027"
+        ],
+        [
+          "Yer",
+          "Ankara. Mekân duyurulacak."
+        ],
+        [
+          "Kongre dili",
+          "Türkçe"
+        ],
+        [
+          "Stand alanı",
+          "Çeşitli firmaların stand ve sergileri kongre süresince ziyarete açık olacaktır."
+        ],
+        [
+          "Yaka kartı",
+          "Kayıt ve danışma masasından kayıt işlemlerini tamamlayan tüm katılımcılara verilecek olan yaka kartlarının toplantılara ve sosyal etkinliklere katılım sırasında mutlaka takılması gerekmektedir."
+        ],
+        [
+          "Katılım belgesi",
+          "Kongreye kayıt yaptıran tüm katılımcılara kayıt belgesi verilecektir."
+        ]
+      ],
+      "cityTitle": "Ankara",
+      "cityText": "Kongre, başkent Ankara’da yapılacak. Mekân, ulaşım ve konaklama bilgileri mekân açıklandığında bu sayfada paylaşılacak.",
+      "faqTitle": "Sık sorulan sorular",
+      "faq": [
+        [
+          "Kongre ne zaman ve nerede yapılacak?",
+          "3–4 Aralık 2027 tarihlerinde Ankara’da. Mekân duyurulacak."
+        ],
+        [
+          "Kongrenin dili nedir?",
+          "Kongre dili Türkçedir."
+        ],
+        [
+          "Kimler katılabilir?",
+          "Gebelik ve beslenme alanında çalışan akademisyenler, klinisyenler ve sağlık profesyonelleri."
+        ],
+        [
+          "Katılım belgesi verilecek mi?",
+          "Evet. Kongreye kayıt yaptıran tüm katılımcılara kayıt belgesi verilecek."
+        ],
+        [
+          "Kayıt ücretleri ne zaman açıklanacak?",
+          "Kayıt ücretleri ve koşulları Kayıt ve Konaklama sayfasında duyurulacak."
+        ],
+        [
+          "Bildiri gönderebilir miyim?",
+          "Bildiri gönderim koşulları ve son tarihler Bildiriler sayfasında duyurulacak."
+        ],
+        [
+          "Sorularım için kime ulaşabilirim?",
+          "Kongre sekretaryasına e-postayla ulaşabilirsiniz. Adres İletişim sayfasında."
+        ]
+      ]
+    },
+    "kayit": {
+      "lead": "Kayıt ücretleri, konaklama ve iptal koşulları duyurulacak. Kayıt sistemi açıldığında bu sayfadan kayıt olabileceksiniz.",
+      "blocks": [
+        [
+          "Kayıt ücretleri",
+          "Erken ve normal kayıt ücretleri ile kayda dahil olanlar duyurulacak."
+        ],
+        [
+          "Konaklama",
+          "Önerilen oteller ve kongre fiyatları mekân açıklandığında paylaşılacak."
+        ],
+        [
+          "İptal ve iade koşulları",
+          "Kayıt iptali ve iade koşulları kayıtlarla birlikte duyurulacak."
+        ]
+      ],
+      "ctaTitle": "Kayıtlar yakında açılıyor",
+      "ctaText": "Kayıt açıldığında haber almak için sekretaryaya yazabilirsiniz."
+    },
+    "bildiriler": {
+      "lead": "Bildiri gönderim koşulları ve son tarihler duyurulacak.",
+      "blocks": [
+        [
+          "Gönderim koşulları",
+          "Bildiri biçimi, kelime sınırı ve değerlendirme süreci."
+        ],
+        [
+          "Son tarihler",
+          "Bildiri gönderimi ve sonuçların bildirilmesi için tarihler."
+        ],
+        [
+          "Sunum biçimleri",
+          "Sözlü ve poster sunum seçenekleri."
+        ]
+      ],
+      "contact": "Sorularınız için sekretaryaya yazın"
+    },
+    "iletisim": {
+      "lead": "Kongreyle ilgili sorularınız için sekretaryaya yazın.",
+      "copy": "E-postayı kopyala",
+      "copied": "E-posta adresi kopyalandı.",
+      "formTitle": "Bize yazın",
+      "name": "Ad soyad",
+      "email": "E-posta",
+      "subject": "Konu",
+      "message": "Mesajınız",
+      "send": "Mesajı gönder",
+      "inactive": "Form henüz aktif değil. Lütfen bize e-postayla ulaşın: {email}",
+      "mapTitle": "Ankara haritası",
+      "errSummary": "Lütfen işaretli alanları düzeltin."
+    },
+    "ilk": {
+      "lead": "Gebelikten çocuğun ikinci yaş gününe uzanan dönem, ömür boyu sağlığın temelini atar.",
+      "countLabel": "gün",
+      "whyTitle": "Neden 1000 gün?",
+      "why": "Döllenmeden çocuğun ikinci yaş gününe kadar geçen yaklaşık 1000 gün, büyüme ve gelişmenin en hızlı olduğu dönemdir. Bu dönemde annenin ve bebeğin beslenmesi, çocukluk ve yetişkinlikteki sağlığı da etkiler. Kongremizin konsepti bu dönemi merkeze alıyor.",
+      "phasesTitle": "Üç dönem",
+      "phases": [
+        [
+          "Gebelik",
+          "Yaklaşık 270 gün",
+          "Annenin beslenmesi bebeğin büyümesini doğrudan besler."
+        ],
+        [
+          "Emzirme",
+          "İlk 365 gün",
+          "Anne sütü ve emziren annenin beslenmesi öne çıkar."
+        ],
+        [
+          "Erken çocukluk",
+          "İkinci 365 gün",
+          "Tamamlayıcı beslenme ve aile sofrasına geçiş."
+        ]
+      ],
+      "topicsTitle": "Kongrede ele alınacak konular",
+      "link": "Bilimsel programı inceleyin"
+    }
   }
 }

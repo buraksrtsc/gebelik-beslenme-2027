@@ -231,5 +231,192 @@
     "venue": "Venue to be announced.",
     "note": "Travel and accommodation details will follow once the venue is announced.",
     "link": "General information"
+  },
+  "inner": {
+    "eyebrow": "2nd National Congress on Pregnancy and Nutrition",
+    "tba": "To be announced",
+    "davet": {
+      "lead": "An invitation from the Organising Committee to all healthcare professionals.",
+      "letter": [
+        "Dear Healthcare Professionals,",
+        "The decisive effects of pregnancy and nutrition on the health of mother and baby remain one of the most important fields of study in medicine and public health. With this in mind, the 2nd National Congress on Pregnancy and Nutrition, organised to share current scientific developments, discuss multidisciplinary approaches and strengthen professional exchange, will take place in Ankara on 3–4 December 2027.",
+        "Our congress has been planned with a comprehensive scientific programme covering nutrition in pregnancy, maternal and fetal health, clinical practice, current guidelines and new research. With the participation of leading academics, clinicians and healthcare professionals, we aim to create a strong setting for interaction and collaboration alongside scientific exchange.",
+        "We would be delighted to welcome you to this meeting, which we believe will be an important scientific gathering at national level. Your participation and contributions will add value to the scientific quality of the congress and to our shared goals.",
+        "We are honoured to invite you to the 2nd National Congress on Pregnancy and Nutrition and thank you for your interest and contributions."
+      ],
+      "closing": "Kind regards,",
+      "signer": "Congress Organising Committee",
+      "signerOrg": "2nd National Congress on Pregnancy and Nutrition",
+      "factsTitle": "At a glance",
+      "facts": [
+        [
+          "Dates",
+          "3–4 December 2027"
+        ],
+        [
+          "City",
+          "Ankara"
+        ],
+        [
+          "Congress language",
+          "Turkish"
+        ]
+      ],
+      "program": "Main topics of the programme"
+    },
+    "kurullar": {
+      "lead": "The congress president and committee members will be announced on this page soon.",
+      "note": "This page will be updated once committee members are announced."
+    },
+    "program": {
+      "lead": "Ten main topics in nutrition, from before pregnancy to breastfeeding. Sessions, speakers and times will be announced.",
+      "notice": "The detailed scientific programme will be announced.",
+      "noticeText": "Session times and speakers will be published on this page once confirmed.",
+      "topicsTitle": "Main topics of the programme"
+    },
+    "genel": {
+      "lead": "Congress details, Ankara and frequently asked questions.",
+      "infoTitle": "Congress details",
+      "info": [
+        [
+          "Congress name",
+          "2nd National Congress on Pregnancy and Nutrition"
+        ],
+        [
+          "Dates",
+          "3–4 December 2027"
+        ],
+        [
+          "Location",
+          "Ankara. Venue to be announced."
+        ],
+        [
+          "Congress language",
+          "Turkish"
+        ],
+        [
+          "Exhibition area",
+          "Stands and exhibitions by various companies will be open throughout the congress."
+        ],
+        [
+          "Name badge",
+          "Name badges are given to all participants who complete registration at the registration and information desk, and must be worn at all sessions and social events."
+        ],
+        [
+          "Certificate of attendance",
+          "All registered participants will receive a certificate of registration."
+        ]
+      ],
+      "cityTitle": "Ankara",
+      "cityText": "The congress takes place in Ankara, the capital of Türkiye. Venue, travel and accommodation details will be shared here once the venue is announced.",
+      "faqTitle": "Frequently asked questions",
+      "faq": [
+        [
+          "When and where is the congress?",
+          "On 3–4 December 2027 in Ankara. The venue will be announced."
+        ],
+        [
+          "What is the congress language?",
+          "The congress language is Turkish."
+        ],
+        [
+          "Who can attend?",
+          "Academics, clinicians and healthcare professionals working in pregnancy and nutrition."
+        ],
+        [
+          "Will there be a certificate of attendance?",
+          "Yes. All registered participants will receive a certificate of registration."
+        ],
+        [
+          "When will registration fees be announced?",
+          "Fees and conditions will be announced on the Registration and Accommodation page."
+        ],
+        [
+          "Can I submit an abstract?",
+          "Submission guidelines and deadlines will be announced on the Abstracts page."
+        ],
+        [
+          "Who can I contact with questions?",
+          "Write to the congress secretariat by e-mail. The address is on the Contact page."
+        ]
+      ]
+    },
+    "kayit": {
+      "lead": "Registration fees, accommodation and cancellation terms will be announced. Once registration opens, you can register from this page.",
+      "blocks": [
+        [
+          "Registration fees",
+          "Early and regular fees, and what registration includes, will be announced."
+        ],
+        [
+          "Accommodation",
+          "Recommended hotels and congress rates will be shared once the venue is announced."
+        ],
+        [
+          "Cancellation and refunds",
+          "Cancellation and refund terms will be announced with registration."
+        ]
+      ],
+      "ctaTitle": "Registration opens soon",
+      "ctaText": "Write to the secretariat to hear when registration opens."
+    },
+    "bildiriler": {
+      "lead": "Abstract submission guidelines and deadlines will be announced.",
+      "blocks": [
+        [
+          "Submission guidelines",
+          "Abstract format, word limit and the review process."
+        ],
+        [
+          "Deadlines",
+          "Dates for submission and notification of results."
+        ],
+        [
+          "Presentation types",
+          "Oral and poster presentation options."
+        ]
+      ],
+      "contact": "Write to the secretariat with questions"
+    },
+    "iletisim": {
+      "lead": "Write to the secretariat with any questions about the congress.",
+      "copy": "Copy e-mail",
+      "copied": "E-mail address copied.",
+      "formTitle": "Write to us",
+      "name": "Full name",
+      "email": "E-mail",
+      "subject": "Subject",
+      "message": "Your message",
+      "send": "Send message",
+      "inactive": "The form is not active yet. Please e-mail us at {email}",
+      "mapTitle": "Map of Ankara",
+      "errSummary": "Please correct the marked fields."
+    },
+    "ilk": {
+      "lead": "The period from pregnancy to a child’s second birthday lays the foundation for lifelong health.",
+      "countLabel": "days",
+      "whyTitle": "Why 1000 days?",
+      "why": "The roughly 1000 days from conception to a child’s second birthday are the period of fastest growth and development. Nutrition of mother and baby during this time also shapes health in childhood and adult life. Our congress puts this period at its centre.",
+      "phasesTitle": "Three phases",
+      "phases": [
+        [
+          "Pregnancy",
+          "About 270 days",
+          "The mother’s diet directly feeds the baby’s growth."
+        ],
+        [
+          "Breastfeeding",
+          "The first 365 days",
+          "Breast milk and the breastfeeding mother’s diet come first."
+        ],
+        [
+          "Early childhood",
+          "The second 365 days",
+          "Complementary feeding and moving to the family table."
+        ]
+      ],
+      "topicsTitle": "Topics at the congress",
+      "link": "See the scientific programme"
+    }
   }
 }

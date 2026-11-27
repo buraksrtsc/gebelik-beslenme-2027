@@ -65,3 +65,30 @@ test('a sponsor renders its logo with the sponsor name as alt text', async () =>
   }
   assert.match(readFileSync(join(out2, 'en/index.html'), 'utf8'), /src="\.\.\/media\/placeholders\/hashas\.svg"/);
 });
+
+const mainText = (f) => read(f).split('<main id="main">')[1].split('</main>')[0];
+const firstPara = (f) => (mainText(f).match(/<div class="letter"[^>]*>\s*<p>([^<]+)/) || [])[1];
+
+test('the invitation letter opens with the PDF salutation in both languages', () => {
+  assert.equal(firstPara('davet.html'), 'Değerli Sağlık Profesyonelleri,');
+  assert.equal(firstPara('en/davet.html'), 'Dear Healthcare Professionals,');
+});
+
+test('registration page carries no IBAN', () => {
+  for (const f of ['kayit-konaklama.html', 'en/kayit-konaklama.html']) assert.ok(!read(f).includes('TR85'), f);
+});
+
+test('contact page shows the secretariat e-mail', () => {
+  for (const f of ['iletisim.html', 'en/iletisim.html']) assert.ok(mainText(f).includes('gebelikvebeslenme@simpleevent.com.tr'), f);
+});
+
+test('committee anchors linked from the homepage exist on kurullar.html', () => {
+  for (const id of ['baskan', 'duzenleme', 'bilimsel', 'danisma']) {
+    assert.match(read('kurullar.html'), new RegExp(`id="${id}"`), id);
+    assert.match(read('index.html'), new RegExp(`kurullar\\.html#${id}`), id);
+  }
+});
+
+test('inner pages are no longer stubs', () => {
+  for (const f of all) assert.ok(!read(f).includes('page-stub'), f);
+});
