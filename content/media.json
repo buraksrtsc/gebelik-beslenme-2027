@@ -1,1 +1,222 @@
-{}
+{
+  "heroPoster": {
+    "src": "media/placeholders/heroPoster.svg",
+    "w": 1920,
+    "h": 1080,
+    "placeholder": true,
+    "alt": {
+      "tr": "Hero",
+      "en": "Hero"
+    }
+  },
+  "aboutPhoto": {
+    "src": "media/placeholders/aboutPhoto.svg",
+    "w": 1200,
+    "h": 1500,
+    "placeholder": true,
+    "alt": {
+      "tr": "Hamile anne ve sağlıklı tabak",
+      "en": "Expectant mother with a healthy plate"
+    }
+  },
+  "ankara": {
+    "src": "media/placeholders/ankara.svg",
+    "w": 1920,
+    "h": 1080,
+    "placeholder": true,
+    "alt": {
+      "tr": "Ankara",
+      "en": "Ankara"
+    }
+  },
+  "ankaraSkyline": {
+    "src": "media/placeholders/ankaraSkyline.svg",
+    "w": 1920,
+    "h": 800,
+    "placeholder": true,
+    "alt": {
+      "tr": "Ankara silueti",
+      "en": "Ankara skyline"
+    }
+  },
+  "hashas": {
+    "src": "media/placeholders/hashas.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Haşhaş tohumu",
+      "en": "Poppy seed"
+    }
+  },
+  "ahududu": {
+    "src": "media/placeholders/ahududu.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Ahududu",
+      "en": "Raspberry"
+    }
+  },
+  "limon": {
+    "src": "media/placeholders/limon.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Limon",
+      "en": "Lemon"
+    }
+  },
+  "avokado": {
+    "src": "media/placeholders/avokado.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Avokado",
+      "en": "Avocado"
+    }
+  },
+  "muz": {
+    "src": "media/placeholders/muz.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Muz",
+      "en": "Banana"
+    }
+  },
+  "misir": {
+    "src": "media/placeholders/misir.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Mısır",
+      "en": "Corn"
+    }
+  },
+  "patlican": {
+    "src": "media/placeholders/patlican.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Patlıcan",
+      "en": "Aubergine"
+    }
+  },
+  "ananas": {
+    "src": "media/placeholders/ananas.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Ananas",
+      "en": "Pineapple"
+    }
+  },
+  "kavun": {
+    "src": "media/placeholders/kavun.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Kavun",
+      "en": "Melon"
+    }
+  },
+  "karpuz": {
+    "src": "media/placeholders/karpuz.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Karpuz",
+      "en": "Watermelon"
+    }
+  },
+  "brokoli": {
+    "src": "media/placeholders/brokoli.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Brokoli",
+      "en": "Broccoli"
+    }
+  },
+  "havuc": {
+    "src": "media/placeholders/havuc.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Havuç",
+      "en": "Carrot"
+    }
+  },
+  "ispanak": {
+    "src": "media/placeholders/ispanak.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Ispanak",
+      "en": "Spinach"
+    }
+  },
+  "ceviz": {
+    "src": "media/placeholders/ceviz.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Ceviz",
+      "en": "Walnut"
+    }
+  },
+  "yumurta": {
+    "src": "media/placeholders/yumurta.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Yumurta",
+      "en": "Egg"
+    }
+  },
+  "yogurt": {
+    "src": "media/placeholders/yogurt.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Yoğurt",
+      "en": "Yogurt"
+    }
+  },
+  "somon": {
+    "src": "media/placeholders/somon.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Somon",
+      "en": "Salmon"
+    }
+  },
+  "nar": {
+    "src": "media/placeholders/nar.svg",
+    "w": 600,
+    "h": 600,
+    "placeholder": true,
+    "alt": {
+      "tr": "Nar",
+      "en": "Pomegranate"
+    }
+  }
+}

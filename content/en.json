@@ -9,32 +9,41 @@
     "registerUrl": "#",
     "langName": "EN",
     "otherLang": "TR",
-    "otherLangLabel": "Türkçe"
+    "otherLangLabel": "Türkçe",
+    "brandTop": "2nd National",
+    "brandBottom": "Congress on Pregnancy and Nutrition"
   },
   "pages": {
     "index": {
       "title": "Home"
     },
     "davet": {
-      "title": "Invitation"
+      "title": "Invitation",
+      "nav": "Invitation"
     },
     "kurullar": {
-      "title": "Committees"
+      "title": "Committees",
+      "nav": "Committees"
     },
     "program": {
-      "title": "Scientific Programme"
+      "title": "Scientific Programme",
+      "nav": "Programme"
     },
     "genel-bilgiler": {
-      "title": "General Information"
+      "title": "General Information",
+      "nav": "General info"
     },
     "kayit-konaklama": {
-      "title": "Registration & Accommodation"
+      "title": "Registration & Accommodation",
+      "nav": "Registration"
     },
     "bildiriler": {
-      "title": "Abstracts"
+      "title": "Abstracts",
+      "nav": "Abstracts"
     },
     "iletisim": {
-      "title": "Contact"
+      "title": "Contact",
+      "nav": "Contact"
     },
     "ilk-1000-gun": {
       "title": "The First 1000 Days"
@@ -45,5 +54,21 @@
     "company": "Simple Event Turizm Organizasyon Ltd. Şti.",
     "address": "Kayık Sk. 1/A Çankaya / Ankara, Türkiye",
     "email": "gebelikvebeslenme@simpleevent.com.tr"
+  },
+  "chrome": {
+    "skip": "Skip to content",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "menu": "Menu",
+    "register": "Register",
+    "first1000": "The First 1000 Days",
+    "home": "Back to home",
+    "nav": "Main menu",
+    "footerNav": "Pages",
+    "footerWhen": "Date and place",
+    "venueTba": "Venue to be announced",
+    "rights": "All rights reserved.",
+    "email": "Send an email",
+    "slogan": "A healthy life begins in the first 1000 days."
   }
 }

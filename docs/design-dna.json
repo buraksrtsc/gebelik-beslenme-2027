@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "name": "2. Ulusal Gebelik ve Beslenme Kongresi 2027",
+    "sources": ["Sponsorluk dosyası kapağı (sayfa 1, 4x render, ölçülmüş renkler)", "Referans sitenin scroll mekanikleri (yalnız davranış, varlık/kod alınmadı)"],
+    "concept": "İlk 1000 Gün: annenin tabağı, bebeğin ilk sofrası"
+  },
+  "design_system": {
+    "color": {
+      "measurement": { "method": "PDF kapağından piksel ölçümü", "file": "scratchpad/measure-pdf.json" },
+      "measured_palette": [
+        { "role": "background", "hex": "#fefffe" },
+        { "role": "text", "hex": "#061e6b", "note": "kapak başlığı lacivert" },
+        { "role": "primary", "hex": "#0952b2", "note": "2.ULUSAL mavisi" },
+        { "role": "steel", "hex": "#72a4c1", "note": "kapak dalgaları" },
+        { "role": "mint", "hex": "#c4d6d7", "note": "kapak dalgaları" },
+        { "role": "accent", "hex": "#ef7e79", "note": "logo mercanı" },
+        { "role": "raspberry", "hex": "#d6465a", "note": "logo koyu pembe" },
+        { "role": "green", "hex": "#46933d", "note": "logo yaprak koyu" },
+        { "role": "leaf", "hex": "#7fb02a", "note": "logo yaprak açık" }
+      ],
+      "primary": { "hex": "#0952b2", "usage": "Birincil buton, bağlantı, odak halkası" },
+      "secondary": { "hex": "#46933d", "usage": "Beslenme / yaprak vurgusu, 'İlk 1000 Gün' rozeti" },
+      "accent": { "hex": "#ef7e79", "usage": "Tek vurgu: ilerleme çubuğu, geri sayım halkası, hafta göstergesi" },
+      "surface": { "background": "#fefffe", "raised": "#ffffff", "tint": "#eef4f4", "deep": "#061e6b" },
+      "neutral": { "scale": ["#fefffe", "#eef4f4", "#c4d6d7", "#8ba3b5", "#4a5f80", "#061e6b"], "usage": "Metin #061e6b; ikincil metin #4a5f80 (kontrast ≥ 7:1 açık zeminde)" }
+    },
+    "typography": {
+      "families": { "display": "Montserrat 800", "text": "Montserrat 400/500" },
+      "scale": { "ratio": 1.25, "body": "17px", "small": "14px", "h3": "clamp(20px,2vw,24px)", "h2": "clamp(30px,4vw,52px)", "h1": "clamp(40px,6.4vw,92px)" },
+      "tracking": { "display": "-0.02em", "text": "0" },
+      "line_height": { "display": 1.02, "text": 1.6 },
+      "rules": "Büyük harf etiket yok, tek kelime renklendirme yok; vurgu ağırlık ve boyutla."
+    },
+    "spacing": { "base": "8px", "section": "clamp(88px,12vw,160px)", "gutter": "clamp(16px,4vw,48px)", "density": "ferah" },
+    "layout": { "max_width": "1320px", "grid": "12 sütun, asimetrik metin/görsel bölmeleri", "breakpoints": [360, 768, 1024, 1100, 1280] },
+    "shape": { "radius": { "sm": "10px", "md": "18px", "lg": "28px", "pill": "999px" }, "note": "Fotoğraflar yumuşak köşeli; organik dalga çizgileri kapaktan" },
+    "elevation": { "card": "0 18px 40px -24px rgba(6,30,107,.28)", "header": "0 10px 30px -18px rgba(6,30,107,.25)" },
+    "motion": { "ease": "cubic-bezier(.2,.7,.2,1)", "fast": "180ms", "base": "420ms", "reveal": "700ms, 24px yukarı, 80ms kademe" }
+  },
+  "design_style": {
+    "mood": ["sıcak", "güven veren", "bilimsel ama yumuşak", "taze"],
+    "personality": "Kongre ciddiyeti + beslenmenin canlı renkleri; lacivert iskelet, meyve renkleri vurgu",
+    "composition": "Geniş beyaz alan, tam genişlik foto/video sahneleri, sticky anlatı bölümleri",
+    "imagery": "Lisanslı stok fotoğraf: anne-bebek, taze besinler (kesik/şeffaf), Ankara. Çizim yok.",
+    "interaction_feel": "Scroll ile ilerleyen anlatı: her bölüm farklı davranır",
+    "brand_voice": "Açık, saygılı, davet edici; uydurma rakam yok"
+  },
+  "visual_effects": {
+    "overview": { "effect_intensity": "orta", "performance_tier": "orta (canvas/SVG, WebGL yok)" },
+    "scroll_effects": [
+      { "name": "header küçülme + sayfa ilerleme çubuğu", "enabled": true },
+      { "name": "belirme ([data-rv]) ve kademeli çocuklar", "enabled": true },
+      { "name": "hero döngü video, bitince 15 sn bekleme", "enabled": true },
+      { "name": "geri sayım SVG halkası (60 çentik)", "enabled": true },
+      { "name": "imza anı: besinler hamile siluetine dönüşür (pinli, SVG/DOM morph)", "enabled": true },
+      { "name": "40 haftalık meyve boyu yolculuğu (sticky, hafta sayacı)", "enabled": true },
+      { "name": "Ankara clip-path açılımı (18→90%) + paralaks", "enabled": true },
+      { "name": "footer dalga çizgileri stroke-dashoffset", "enabled": true }
+    ],
+    "reduced_motion": "Tüm scroll efektleri son halinde statik; video otomatik oynamaz",
+    "webgl": { "enabled": false }, "particles": { "enabled": false }, "cursor": { "enabled": false }
+  }
+}

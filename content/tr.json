@@ -9,32 +9,41 @@
     "registerUrl": "#",
     "langName": "TR",
     "otherLang": "EN",
-    "otherLangLabel": "English"
+    "otherLangLabel": "English",
+    "brandTop": "2. Ulusal",
+    "brandBottom": "Gebelik ve Beslenme Kongresi"
   },
   "pages": {
     "index": {
       "title": "Anasayfa"
     },
     "davet": {
-      "title": "Davet"
+      "title": "Davet",
+      "nav": "Davet"
     },
     "kurullar": {
-      "title": "Kurullar"
+      "title": "Kurullar",
+      "nav": "Kurullar"
     },
     "program": {
-      "title": "Bilimsel Program"
+      "title": "Bilimsel Program",
+      "nav": "Bilimsel Program"
     },
     "genel-bilgiler": {
-      "title": "Genel Bilgiler"
+      "title": "Genel Bilgiler",
+      "nav": "Genel Bilgiler"
     },
     "kayit-konaklama": {
-      "title": "Kayıt ve Konaklama"
+      "title": "Kayıt ve Konaklama",
+      "nav": "Kayıt ve Konaklama"
     },
     "bildiriler": {
-      "title": "Bildiriler"
+      "title": "Bildiriler",
+      "nav": "Bildiriler"
     },
     "iletisim": {
-      "title": "İletişim"
+      "title": "İletişim",
+      "nav": "İletişim"
     },
     "ilk-1000-gun": {
       "title": "İlk 1000 Gün"
@@ -45,5 +54,21 @@
     "company": "Simple Event Turizm Organizasyon Ltd. Şti.",
     "address": "Kayık Sk. 1/A Çankaya / Ankara",
     "email": "gebelikvebeslenme@simpleevent.com.tr"
+  },
+  "chrome": {
+    "skip": "İçeriğe geç",
+    "menuOpen": "Menüyü aç",
+    "menuClose": "Menüyü kapat",
+    "menu": "Menü",
+    "register": "Kayıt ol",
+    "first1000": "İlk 1000 Gün",
+    "home": "Anasayfaya dön",
+    "nav": "Ana menü",
+    "footerNav": "Sayfalar",
+    "footerWhen": "Tarih ve yer",
+    "venueTba": "Kongre mekânı duyurulacak",
+    "rights": "Tüm hakları saklıdır.",
+    "email": "E-posta gönder",
+    "slogan": "Sağlıklı bir ömür, ilk 1000 günde başlar."
   }
 }
