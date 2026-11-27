@@ -44,9 +44,6 @@
     "iletisim": {
       "title": "İletişim",
       "nav": "İletişim"
-    },
-    "ilk-1000-gun": {
-      "title": "İlk 1000 Gün"
     }
   },
   "secretariat": {
@@ -61,7 +58,6 @@
     "menuClose": "Menüyü kapat",
     "menu": "Menü",
     "register": "Kayıt ol",
-    "first1000": "İlk 1000 Gün",
     "home": "Anasayfaya dön",
     "nav": "Ana menü",
     "footerNav": "Sayfalar",
@@ -74,7 +70,6 @@
   "hero": {
     "eyebrow": "2. Ulusal",
     "title": "Gebelik ve Beslenme Kongresi",
-    "concept": "İlk 1000 Gün",
     "lead": "Sağlıklı bir ömür, ilk 1000 günde başlar. Gebelikten iki yaşa uzanan bu dönemi beslenme bilimiyle birlikte konuşuyoruz.",
     "program": "Programı gör",
     "soon": "Kayıtlar yakında açılacak."
@@ -323,20 +318,47 @@
       "ctaText": "Kayıt açıldığında haber almak için sekretaryaya yazabilirsiniz."
     },
     "bildiriler": {
-      "lead": "Bildiri gönderim koşulları, son tarihler ve sunum biçimleri.",
-      "blocks": [
+      "lead": "Bildiri özeti gönderim kuralları, değerlendirme süreci ve dijital poster için teknik özellikler.",
+      "rulesTitle": "Bildiri özetleri gönderim kuralları",
+      "rules": [
+        "Özetler sisteme Türkçe ve İngilizce olarak yüklenir. Kongrede slaytlar ve sunumlar Türkçedir.",
+        "Araştırma özetleri “Amaç, Gereç-Yöntem, Bulgular-Sonuç”, olgu sunumları “Amaç, Olgu, Sonuç” alt başlıklarıyla yazılır.",
+        "Özette akademik unvan kullanılmaz. Özet en fazla 500 kelimedir.",
+        "Başlık çalışmanın içeriğini anlatır ve en fazla 10 kelimedir.",
+        "Başlıkta yalnızca ilk harf büyük yazılır; kısaltmalar bunun dışındadır.",
+        "Özetler yalnızca online bildiri sistemi üzerinden kabul edilir. E-postayla ya da başka yollarla gönderilen metinler değerlendirmeye alınmaz.",
+        "Metin oluşturma sayfasında istenen bilgilerin tamamı doldurulmalıdır.",
+        "Sistemde kayıtlı metinler son gönderim tarihine kadar düzenlenebilir; gönderilmiş metinler değiştirilemez.",
+        "Kabul yazısı indirimli kayıt ve konaklama süresi bittikten sonra ulaşan bildiri sahipleri indirimli fiyatlardan yararlanabilir.",
+        "Özetler gönderildiği haliyle dijital özet kitabına alınır; yazım hatalarının sorumluluğu yazarlara aittir.",
+        "Bildiriyi sunacak kişinin kongreye kayıt yaptırması ve sunumu kongrede kendisinin yapması gerekir."
+      ],
+      "reviewTitle": "Bildirilerin değerlendirilmesi",
+      "review": [
+        "Gönderilen metinler son gönderim tarihinden sonra incelenir ve kabul ya da ret kararı verilir.",
+        "Değerlendirmeyi Bildiri Değerlendirme Komitesi, yazarların adları ve kurumları gizli tutularak çevrim içi yapar.",
+        "Sonuç, tüm bildiri sahiplerine yazılı olarak iletilir.",
+        "Sözlü bildiri seçiminde özgün çalışmalara öncelik verilir."
+      ],
+      "techTitle": "Teknik özellikler",
+      "techLead": "Dijital posterler dikey 9:16 oranında, JPG ya da PNG dosyası olarak yüklenir.",
+      "specs": [
         [
-          "Gönderim koşulları",
-          "Bildiri biçimi, kelime sınırı ve değerlendirme süreci."
+          "9:16",
+          "Dikey, JPG veya PNG"
         ],
         [
-          "Son tarihler",
-          "Bildiri gönderimi ve sonuçların bildirilmesi için tarihler."
+          "1440×2560",
+          "Önerilen piksel ölçüsü, en az 1080×1920"
         ],
         [
-          "Sunum biçimleri",
-          "Sözlü ve poster sunum seçenekleri."
+          "8 MB",
+          "En büyük dosya boyutu"
         ]
+      ],
+      "techNotes": [
+        "Yazılar büyük ve okunaklı olmalıdır; 12–22 punto Arial önerilir.",
+        "İçerik tek sayfaya sığmazsa aynı ölçüde ikinci bir sayfa hazırlanır. Resim ve tablolar yüksek çözünürlüklü olmalıdır."
       ],
       "contact": "Sorularınız için sekretaryaya yazın"
     },
@@ -353,32 +375,6 @@
       "inactive": "Form henüz aktif değil. Lütfen bize e-postayla ulaşın: {email}",
       "mapTitle": "Harita: Kayık Sk. 1/A, Çankaya / Ankara",
       "errSummary": "Lütfen işaretli alanları düzeltin."
-    },
-    "ilk": {
-      "lead": "Gebelikten çocuğun ikinci yaş gününe uzanan dönem, ömür boyu sağlığın temelini atar.",
-      "countLabel": "gün",
-      "whyTitle": "Neden 1000 gün?",
-      "why": "Döllenmeden çocuğun ikinci yaş gününe kadar geçen yaklaşık 1000 gün, büyüme ve gelişmenin en hızlı olduğu dönemdir. Bu dönemde annenin ve bebeğin beslenmesi, çocukluk ve yetişkinlikteki sağlığı da etkiler. Kongremizin konsepti bu dönemi merkeze alıyor.",
-      "phasesTitle": "Üç dönem",
-      "phases": [
-        [
-          "Gebelik",
-          "Yaklaşık 270 gün",
-          "Annenin beslenmesi bebeğin büyümesini doğrudan besler."
-        ],
-        [
-          "Emzirme",
-          "İlk 365 gün",
-          "Anne sütü ve emziren annenin beslenmesi öne çıkar."
-        ],
-        [
-          "Erken çocukluk",
-          "İkinci 365 gün",
-          "Tamamlayıcı beslenme ve aile sofrasına geçiş."
-        ]
-      ],
-      "topicsTitle": "Kongrede ele alınacak konular",
-      "link": "Bilimsel programı inceleyin"
     }
   }
 }

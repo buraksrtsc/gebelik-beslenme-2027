@@ -33,7 +33,6 @@ export function hero(t, ctx) {
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <h1 id="hero-title" class="hero-title" data-enter style="--e:0"><span class="hero-eyebrow">${esc(t('hero.eyebrow'))}</span> ${esc(t('hero.title'))}</h1>
-      <p class="hero-concept" data-enter style="--e:1">${icon('leaf')}<span>${esc(t('hero.concept'))}</span></p>
       <p class="hero-lead" data-enter style="--e:2">${esc(t('hero.lead'))}</p>
       <ul class="hero-meta" data-enter style="--e:3">
         <li>${icon('calendar')}<span>${esc(t('site.dates'))}</span></li>

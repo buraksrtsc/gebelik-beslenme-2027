@@ -16,10 +16,9 @@ node tests/e2e/check.mjs      # ayrı terminalde: uçtan uca kontrol (headless C
 
 | Kontrol | Sonuç |
 |---|---|
-| `npm test` | 55/55 geçti |
-| 9 sayfa × TR/EN × 360/768/1280 px: konsol hatası yok, yatay taşma yok, kırık görsel yok, tek `h1` | 54/54 geçti |
+| `npm test` | 57/57 geçti |
+| 8 sayfa × TR/EN × 360/768/1280 px: konsol hatası yok, yatay taşma yok, kırık görsel yok, tek `h1` | 48/48 geçti (e2e toplam 60/60) |
 | Azaltılmış hareket (TR 1280, EN 360): tabak→silüet tam silüet, 40 haftalık yolculukta 10 konunun hepsi meyve boyutlarıyla görünür, Ankara görseli açık | geçti |
-| Azaltılmış hareket: İlk 1000 Gün sayacı saymadan 1000 gösterir | geçti |
 | Klavye: ilk Tab "İçeriğe geç" bağlantısı, görünür odak halkası | geçti |
 | Klavye: başlık bağlantıları ve dil değiştirici sırayla ulaşılır, hepsinde görünür odak | geçti |
 | Klavye: mobil menü Enter ile açılır, odak menüde kalır, Esc kapatır ve odak düğmeye döner | geçti |
@@ -29,7 +28,8 @@ node tests/e2e/check.mjs      # ayrı terminalde: uçtan uca kontrol (headless C
 | Tasarım kapısının yapısal bulguları (sabitlenen sahneler, kaydırmayla açılan bölümler, ekran yüksekliği kuralları, morph tabağının taşması, geri sayımın h1'den büyük olması, `#` kayıt bağlantıları) | kasıtlı: kullanıcının istediği referans kaydırma mantığı ve onaylı spec; değiştirilmedi |
 | Son inceleme düzeltmeleri (e2e bölüm 4): 40 hafta ortasında sayfa yenilenince aynı adım; kongre başlayınca "Kongre başladı" ekranda görünür; azaltılmış harekette Hakkında bölümü sabitlenmez; 320 px'te hiçbir sayfa taşmaz ve metin kesilmez | 5/5 geçti (toplam e2e 67/67) |
 | İlk izlenim revizyonları (`tests/revisions.test.mjs`): SSS yok; hiçbir sayfada "duyurulacak/açıklanacak" yok; menüde ev ikonu (ekran okuyucuya "Ana sayfa"); çok kelimeli menü etiketleri iki satır; iletişim haritası Google Haritalar, Kayık Sk. 1/A iğnesi; geri sayım hero'nun sağ altında, "Başkentte buluşuyoruz" hero'dan hemen sonra; EN sayfalardaki iç bağlantılar EN'de kalır | 7/7 geçti |
-| Üst çubuk sığma ölçümü (TR/EN × 1200, 1440, 1600, 1920, 2560): taşma yok; 1200 altında burger menü, 1600 ve üstünde "İlk 1000 Gün" düğmesi | geçti |
+| Üst çubuk sığma ölçümü (TR/EN × 1200, 1240, 1280, 1366, 1440, 1600, 1920, 2560): menü aralığı artırıldıktan sonra taşma yok; 1200 altında burger menü | geçti |
+| İkinci revizyon: İlk 1000 Gün sayfası ve bağlantıları kaldırıldı; büyütülen geri sayım kartı hero görseliyle çakışmıyor (1200–2560); Bildiriler sayfasında gönderim kuralları (11 madde), değerlendirme (4 madde) ve dijital poster teknik özellikleri; 375/768/1440 px tarayıcıda bakıldı | geçti |
 | Tarayıcıda göz kontrolü (1280 ve 375): ana sayfa imza anları, iç sayfalar, form doğrulama, sayaç | yapıldı |
 
 Kontrol sırasında bulunup düzeltilenler: eksik favicon (404), Bildiriler sayfasında e-posta düğmesinin 360 px'te taşması, iletişim sayfasında harita iframe'inin formdan önce klavye odağını yutması (harita DOM'da formun arkasına taşındı), tasarım kapısındaki kontrast ve dokunma alanı bulguları.

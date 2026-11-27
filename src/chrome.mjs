@@ -39,7 +39,6 @@ function langSwitch(t, ctx, cls = '') {
 }
 
 export function header(t, ctx) {
-  const firstCur = ctx.pageId === 'ilk-1000-gun' ? ' aria-current="page"' : '';
   return `${sprite()}
 <div class="toast" role="status" aria-live="polite" data-soon-msg="${esc(t('hero.soon'))}"></div>
 <a class="skip" href="#main">${esc(t('chrome.skip'))}</a>
@@ -49,7 +48,6 @@ export function header(t, ctx) {
     ${brand(t, ctx)}
     <nav class="nav" aria-label="${esc(t('chrome.nav'))}"><ul>${homeLink(t, ctx, 'nav-link')}${navLinks(t, ctx, 'nav-link')}</ul></nav>
     <div class="header-actions">
-      <a class="btn btn-soft btn-sm first1000" href="ilk-1000-gun.html"${firstCur}>${icon('leaf')}<span>${esc(t('chrome.first1000'))}</span></a>
       ${langSwitch(t, ctx)}
       <a class="btn btn-primary btn-sm register" href="${esc(t('site.registerUrl'))}" data-soon>${esc(t('chrome.register'))}</a>
       <button class="burger" type="button" data-menu-toggle aria-controls="menu" aria-expanded="false" aria-label="${esc(t('chrome.menuOpen'))}" data-open="${esc(t('chrome.menuOpen'))}" data-close="${esc(t('chrome.menuClose'))}"><span></span><span></span></button>
@@ -58,7 +56,7 @@ export function header(t, ctx) {
 </header>
 <div id="menu" class="menu" aria-label="${esc(t('chrome.menu'))}">
   <nav class="menu-in wrap" aria-label="${esc(t('chrome.nav'))}">
-    <ul class="menu-list">${homeLink(t, ctx, 'menu-link')}${navLinks(t, ctx, 'menu-link')}<li><a class="menu-link" href="ilk-1000-gun.html">${esc(t('chrome.first1000'))}</a></li></ul>
+    <ul class="menu-list">${homeLink(t, ctx, 'menu-link')}${navLinks(t, ctx, 'menu-link')}</ul>
     <div class="menu-foot">
       <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}" data-soon>${esc(t('chrome.register'))}</a>
       ${langSwitch(t, ctx, 'lang-lg')}
@@ -91,7 +89,7 @@ export function footer(t, ctx) {
     </div>
     <nav class="footer-col" aria-label="${esc(t('chrome.footerNav'))}">
       <h2 class="footer-h">${esc(t('chrome.footerNav'))}</h2>
-      <ul class="footer-nav"><li><a href="ilk-1000-gun.html">${esc(t('chrome.first1000'))}</a></li>${navLinks(t, ctx, '')}</ul>
+      <ul class="footer-nav">${navLinks(t, ctx, '')}</ul>
     </nav>
     <div class="footer-col">
       <h2 class="footer-h">${s('label')}</h2>

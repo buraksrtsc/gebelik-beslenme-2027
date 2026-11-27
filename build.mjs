@@ -6,7 +6,7 @@ import { layout } from './src/layout.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 export const LANGS = ['tr', 'en'];
-export const PAGES = ['index', 'davet', 'kurullar', 'program', 'genel-bilgiler', 'kayit-konaklama', 'bildiriler', 'iletisim', 'ilk-1000-gun']
+export const PAGES = ['index', 'davet', 'kurullar', 'program', 'genel-bilgiler', 'kayit-konaklama', 'bildiriler', 'iletisim']
   .map((id) => ({ id, file: `${id}.html` }));
 
 const readJSON = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));

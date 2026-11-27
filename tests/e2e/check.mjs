@@ -16,7 +16,7 @@ const BASE = (args.includes('--url') ? args[args.indexOf('--url') + 1] : 'http:/
 const SHOTS = !args.includes('--no-shots');
 const FOCUS = args.includes('--review-only'); // only section 4
 const SHOT_DIR = fileURLToPath(new URL('../../docs/screens/', import.meta.url));
-const PAGES = ['index', 'davet', 'kurullar', 'program', 'genel-bilgiler', 'kayit-konaklama', 'bildiriler', 'iletisim', 'ilk-1000-gun'];
+const PAGES = ['index', 'davet', 'kurullar', 'program', 'genel-bilgiler', 'kayit-konaklama', 'bildiriler', 'iletisim'];
 const WIDTHS = [360, 768, 1280];
 const CHROME = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 
@@ -119,8 +119,6 @@ try {
     const ok = r.formed && r.sceneHidden && r.sizes === 10 && r.steps === 10 && r.cityR === '90%';
     record(`reduced motion ${lang} @${w}: full silhouette, all 10 topics with sizes, city open`, ok, JSON.stringify(r));
   }
-  if (!FOCUS) await open(`${BASE}/ilk-1000-gun.html`, 1280, { reduced: true });
-  if (!FOCUS) record('reduced motion: 1000-day counter shows 1000 without counting', (await evalJs(`document.querySelector('[data-count-to]').textContent`)) === '1000');
 
   // ---- 3. Keyboard ----
   if (!FOCUS) {

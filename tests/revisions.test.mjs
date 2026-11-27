@@ -60,9 +60,31 @@ test('the countdown sits inside the hero and the city section follows the hero',
 });
 
 test('links between pages stay in the same language', () => {
-  const names = 'index|davet|kurullar|program|genel-bilgiler|kayit-konaklama|bildiriler|iletisim|ilk-1000-gun';
+  const names = 'index|davet|kurullar|program|genel-bilgiler|kayit-konaklama|bildiriler|iletisim';
   for (const f of pages('en')) {
     const html = read(f).replace(/<link rel="alternate"[^>]*>/g, '').replace(/<a class="lang[^>]*>/g, '');
     assert.doesNotMatch(html, new RegExp(`href="\\.\\./(${names})\\.html`), f);
+  }
+});
+
+test('the First 1000 Days page and its links are gone', () => {
+  assert.ok(!all.includes('ilk-1000-gun.html') && !all.includes(join('en', 'ilk-1000-gun.html')));
+  for (const f of all) {
+    assert.doesNotMatch(read(f), /ilk-1000-gun|first1000|hero-concept/, f);
+  }
+});
+
+test('the abstracts page lists submission rules, the review process and poster specs', () => {
+  for (const [f, titles] of [
+    ['bildiriler.html', ['Bildiri özetleri gönderim kuralları', 'Bildirilerin değerlendirilmesi', 'Teknik özellikler']],
+    ['en/bildiriler.html', ['Abstract submission rules', 'Review of abstracts', 'Technical specifications']],
+  ]) {
+    const html = read(f);
+    for (const h of titles) assert.match(html, new RegExp(`<h2 id="[a-z-]+" class="h2[^"]*"[^>]*>${h}</h2>`), `${f}: ${h}`);
+    const rules = html.match(/<ol class="rule-list"[\s\S]*?<\/ol>/)[0];
+    assert.equal(rules.match(/<li>/g).length, 11, f);
+    assert.equal(html.match(/<ul class="check-list"[\s\S]*?<\/ul>/)[0].match(/<li>/g).length, 4, f);
+    assert.match(html, /<dl class="spec-tiles"[\s\S]*?9:16[\s\S]*?1440×2560[\s\S]*?8 MB[\s\S]*?<\/dl>/, f);
+    assert.doesNotMatch(html, /tba-card/, f);
   }
 });

@@ -44,9 +44,6 @@
     "iletisim": {
       "title": "Contact",
       "nav": "Contact"
-    },
-    "ilk-1000-gun": {
-      "title": "The First 1000 Days"
     }
   },
   "secretariat": {
@@ -61,7 +58,6 @@
     "menuClose": "Close menu",
     "menu": "Menu",
     "register": "Register",
-    "first1000": "The First 1000 Days",
     "home": "Back to home",
     "nav": "Main menu",
     "footerNav": "Pages",
@@ -74,7 +70,6 @@
   "hero": {
     "eyebrow": "2nd National",
     "title": "Congress on Pregnancy and Nutrition",
-    "concept": "The First 1000 Days",
     "lead": "A healthy life begins in the first 1000 days. We bring nutrition science to the stretch from pregnancy to a child’s second birthday.",
     "program": "See the programme",
     "soon": "Registration opens soon."
@@ -323,20 +318,47 @@
       "ctaText": "Write to the secretariat to hear when registration opens."
     },
     "bildiriler": {
-      "lead": "Abstract submission guidelines, deadlines and presentation formats.",
-      "blocks": [
+      "lead": "Abstract submission rules, the review process and technical specifications for digital posters.",
+      "rulesTitle": "Abstract submission rules",
+      "rules": [
+        "Abstracts are uploaded in both Turkish and English. Slides and presentations at the congress are in Turkish.",
+        "Research abstracts use the subheadings “Aim, Materials-Methods, Results-Conclusion”; case reports use “Aim, Case, Conclusion”.",
+        "Do not use academic titles. Abstracts are limited to 500 words.",
+        "The title describes the content of the study in no more than 10 words.",
+        "Capitalise only the first letter of the title; abbreviations are the exception.",
+        "Abstracts are accepted only through the online abstract system. Texts sent by email or any other way are not reviewed.",
+        "Fill in every field requested on the text entry page.",
+        "Saved texts can be edited until the submission deadline; submitted texts cannot be changed.",
+        "Authors whose acceptance letter arrives after the early registration and accommodation period can still use the early rates.",
+        "Abstracts go into the digital abstract book exactly as submitted, so authors are responsible for any typing errors.",
+        "The presenting author must register for the congress and give the presentation in person."
+      ],
+      "reviewTitle": "Review of abstracts",
+      "review": [
+        "Submitted texts are reviewed after the submission deadline and are then accepted or declined.",
+        "The Abstract Review Committee reviews them online, with the authors’ names and institutions kept anonymous.",
+        "Every author receives the result in writing.",
+        "Original research is given priority for oral presentations."
+      ],
+      "techTitle": "Technical specifications",
+      "techLead": "Digital posters are uploaded as JPG or PNG files in portrait 9:16 format.",
+      "specs": [
         [
-          "Submission guidelines",
-          "Abstract format, word limit and the review process."
+          "9:16",
+          "Portrait, JPG or PNG"
         ],
         [
-          "Deadlines",
-          "Dates for submission and notification of results."
+          "1440×2560",
+          "Recommended size in pixels, at least 1080×1920"
         ],
         [
-          "Presentation types",
-          "Oral and poster presentation options."
+          "8 MB",
+          "Maximum file size"
         ]
+      ],
+      "techNotes": [
+        "Keep text large and legible; Arial at 12–22 pt is recommended.",
+        "If the content does not fit on one page, prepare a second page of the same size. Images and tables should be high resolution."
       ],
       "contact": "Write to the secretariat with questions"
     },
@@ -353,32 +375,6 @@
       "inactive": "The form is not active yet. Please e-mail us at {email}",
       "mapTitle": "Map: Kayık Sk. 1/A, Çankaya / Ankara",
       "errSummary": "Please correct the marked fields."
-    },
-    "ilk": {
-      "lead": "The period from pregnancy to a child’s second birthday lays the foundation for lifelong health.",
-      "countLabel": "days",
-      "whyTitle": "Why 1000 days?",
-      "why": "The roughly 1000 days from conception to a child’s second birthday are the period of fastest growth and development. Nutrition of mother and baby during this time also shapes health in childhood and adult life. Our congress puts this period at its centre.",
-      "phasesTitle": "Three phases",
-      "phases": [
-        [
-          "Pregnancy",
-          "About 270 days",
-          "The mother’s diet directly feeds the baby’s growth."
-        ],
-        [
-          "Breastfeeding",
-          "The first 365 days",
-          "Breast milk and the breastfeeding mother’s diet come first."
-        ],
-        [
-          "Early childhood",
-          "The second 365 days",
-          "Complementary feeding and moving to the family table."
-        ]
-      ],
-      "topicsTitle": "Topics at the congress",
-      "link": "See the scientific programme"
     }
   }
 }
