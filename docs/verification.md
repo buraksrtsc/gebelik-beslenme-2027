@@ -42,7 +42,7 @@ Headless Chrome şunları kanıtlamaz: iOS Safari'de `100svh` ve adres çubuğu 
 
 ## Yayın öncesi yapılacaklar
 
-1. **Görseller ve video** — `media/placeholders/` altındaki tüm yer tutucular lisanslı stok ile değişecek (hero videosu bitti). Anahtarlar `content/media.json`'da: `aboutPhoto`, `ankara`, `ankaraSkyline`, 10 meyve (`hashas` … `karpuz`), 8 besin (`brokoli` … `nar`). Dosyayı `media/` altına koy, `src`/`w`/`h` değerini güncelle, `npm run build`.
+1. **Görseller ve video** — `media/placeholders/` altındaki tüm yer tutucular lisanslı stok ile değişecek (hero videosu bitti). Anahtarlar `content/media.json`'da: `ankara`, `ankaraSkyline`, 10 meyve (`hashas` … `karpuz`), 8 besin (`brokoli` … `nar`). Dosyayı `media/` altına koy, `src`/`w`/`h` değerini güncelle, `npm run build`.
 2. **Mekân** — kesinleşince `content/*.json` içinde `city` ve `inner.genel.info` (Yer) alanlarına eklenecek. İletişim haritası şimdilik sekretarya adresini (Kayık Sk. 1/A, Çankaya / Ankara) gösteriyor (`src/pages/iletisim.mjs`).
 3. **Kurullar** — `kurullar.html` dört bölüm (`#baskan`, `#duzenleme`, `#bilimsel`, `#danisma`) henüz isimsiz; isimler gelince doldurulacak.
 4. **Kayıt bağlantısı** — `content/*.json` → `site.registerUrl` şu an `#` (tıklayınca "yakında" bildirimi). Kayıt sistemi hazır olunca adres yazılacak; tüm "Kayıt ol" düğmeleri kendiliğinden bağlanır.

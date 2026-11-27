@@ -9,16 +9,6 @@
       "en": "A pregnant woman with one hand on her belly, adding raspberries to a bowl"
     }
   },
-  "aboutPhoto": {
-    "src": "media/placeholders/aboutPhoto.svg",
-    "w": 1200,
-    "h": 1500,
-    "placeholder": true,
-    "alt": {
-      "tr": "Hamile anne ve sağlıklı tabak",
-      "en": "Expectant mother with a healthy plate"
-    }
-  },
   "ankara": {
     "src": "media/placeholders/ankara.svg",
     "w": 1920,
