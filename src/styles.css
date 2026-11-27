@@ -109,7 +109,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* The header bar never has room for every label on one line, so multi-word labels break in two. */
 .nav-link { line-height: 1.15; text-align: center; }
 .nav-link .nl-2 { display: block; }
-@media (min-width: 1600px) { .header-in { max-width: calc(var(--wrap) + 160px + 2 * var(--gutter)); } }
 @media (max-width: 1439px) {
   .nav-link { padding-inline: 8px; font-size: 13px; }
   .nav-link::after { left: 8px; right: 8px; }
@@ -179,11 +178,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .h2 { font-size: clamp(30px, 4vw, 52px); }
 
 /* ============ Hero ============ */
-.hero { position: relative; min-height: 100svh; padding: calc(var(--header-h) + 32px) 0 clamp(110px, 14vw, 190px); overflow: hidden; display: flex; align-items: center; }
-.hero-waves { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.hero-waves path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
-.hero-waves path:first-child { stroke: var(--mint); } .hero-waves path:last-child { stroke: #dbe7f0; }
-.hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: clamp(32px, 5vw, 72px); }
+/* Sizes follow the reference hero at 1440×900: copy starts 136px down, a 630 : 537 split with a ~58px gap,
+   then a ~31vw panorama band that rises ~120px under the buttons. */
+.hero { position: relative; display: flex; flex-direction: column; min-height: 100svh; padding-top: calc(var(--header-h) + clamp(24px, 5.5svh, 52px)); overflow: hidden; background: linear-gradient(180deg, var(--bg) 0%, #f5f8fa 100%); }
+.hero-grid { flex: 1 0 auto; position: relative; z-index: 2; display: grid; grid-template-columns: 1.17fr 1fr; align-items: center; gap: clamp(32px, 4vw, 58px); }
 .hero-title { font-size: clamp(40px, 5.6vw, 82px); line-height: 1.0; }
 .hero-eyebrow { display: block; font-size: max(.32em, 16px); letter-spacing: 0; color: var(--primary); margin-bottom: .5em; }
 .hero-lead { margin-top: 20px; max-width: 44ch; font-size: clamp(16px, 1.3vw, 19px); color: var(--ink-2); }
@@ -191,11 +189,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero-meta li { display: flex; align-items: center; gap: 8px; }
 .hero-meta .ic { color: var(--accent); }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.hero-cta .btn-ghost { background: var(--raised); }
 .hero-cta .ic { width: 18px; height: 18px; transition: transform var(--fast) var(--ease); }
 .hero-cta .btn:hover .ic { transform: translateX(3px); }
 /* Arch window: the visual is 5:6, the clip window 70×90 cqw (7:9, matches a 720×926 clip) with a round top and a soft foot;
    the food chips ride the same arch 8 cqw outside it, and scrolling slides them along it (--roll). */
-.hero-visual { position: relative; width: min(100%, 520px); aspect-ratio: 5 / 6; justify-self: end; container-type: inline-size; will-change: transform; }
+.hero-visual { position: relative; width: min(100%, 510px, 44svh); aspect-ratio: 5 / 6; justify-self: end; container-type: inline-size; will-change: transform; }
 .hero-disc { position: absolute; left: 15cqw; top: 15cqw; width: 70cqw; height: 90cqw; border-radius: 35cqw 35cqw 8cqw 8cqw; overflow: hidden; background: var(--tint); box-shadow: 0 40px 80px -40px rgba(6, 30, 107, .45); }
 .hero-media { width: 100%; height: 100%; object-fit: cover; }
 .hero-orbit { position: absolute; inset: 0; --roll: 0%; }
@@ -214,16 +213,24 @@ ul { margin: 0; padding: 0; list-style: none; }
   .hero-orbit li:nth-child(7) { --x: 7; --y: 65.8; } .hero-orbit li:nth-child(8) { --x: 14.6; --y: 25.6; }
 }
 .hero-orbit img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.hero-skyline { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(64px, 9vw, 140px); fill: var(--mint); pointer-events: none; }
+/* Panorama band: photo plane on the left fading up into the page, wave planes sweeping in from the lower left. */
+.hero-scape { flex: none; position: relative; z-index: 1; height: clamp(240px, min(31vw, 36svh), 520px); margin-top: clamp(-80px, -4vw, -32px); pointer-events: none; }
+.hs-photo { position: absolute; left: 0; bottom: 0; width: 70%; height: 97%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.55) 14%, #000 30%), linear-gradient(90deg, #000 72%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.55) 14%, #000 30%), linear-gradient(90deg, #000 72%, transparent 100%); mask-composite: intersect; }
+.hs-city { width: 100%; height: 100%; object-fit: cover; object-position: 38% 100%; transform: scale(1.06); transform-origin: 50% 100%; }
+.hs-waves { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-scape[data-enter] { animation-name: enter-scape; animation-duration: 1400ms; }
+@keyframes enter-scape { from { opacity: 0; transform: translateY(40px); } }
 [data-enter] { animation: enter 900ms var(--ease) calc(var(--e, 0) * 90ms + 120ms) both; }
 .hero-visual[data-enter] { animation-name: enter-disc; animation-duration: 1200ms; }
 @keyframes enter { from { opacity: 0; transform: translateY(18px); } }
 @keyframes enter-disc { from { opacity: 0; transform: scale(.92); } }
 @media (max-width: 1023px) {
-  .hero { min-height: 0; }
   .hero-grid { grid-template-columns: 1fr; }
   .hero-visual { justify-self: center; width: min(72vw, 400px); }
-  .hero-waves { opacity: .6; }
+  .hero-scape { margin-top: -24px; height: clamp(220px, 56vw, 400px); }
+  .hs-photo { width: 100%; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%); mask-image: linear-gradient(180deg, transparent 0%, #000 38%); }
 }
 
 /* ============ Countdown (inside the hero, lower right) ============ */
@@ -243,8 +250,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero-cd.done .cd-units { display: none; }
 .hero-cd.done .cd-title { max-width: none; padding-right: 10px; }
 @media (max-width: 1023px) {
-  .hero { flex-direction: column; align-items: stretch; }
-  .hero-cd { position: relative; bottom: auto; margin-top: 36px; }
+  .hero { display: flex; flex-direction: column; }
+  .hero-cd { position: relative; bottom: auto; order: 2; margin-top: 12px; }
+  .hero-scape { order: 3; }
   .hero-cd-in { justify-content: center; }
 }
 @media (max-width: 599px) {

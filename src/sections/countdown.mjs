@@ -1,7 +1,7 @@
 import { esc } from '../i18n.mjs';
 import { TARGET, timeLeft, pad2 } from '../js/lib/countdown.mjs';
 
-// Compact countdown card that sits in the hero's lower right, over the Ankara skyline.
+// Compact countdown card that sits in the hero's lower right, over the wave band.
 export function heroCountdown(t) {
   const left = timeLeft(TARGET, Date.now());
   const unit = (k, val) => `<div class="cd-unit"><dt>${esc(t(`countdown.${k}`))}</dt><dd data-cd="${k}">${k === 'd' ? val : pad2(val)}</dd></div>`;
