@@ -5,8 +5,8 @@
     "h": 800,
     "placeholder": false,
     "alt": {
-      "tr": "Mutfakta meyve kâsesinin başında duran gebe kadın",
-      "en": "A pregnant woman at a kitchen counter with a bowl of berries"
+      "tr": "Kahvaltı masasında avokado dilimleyen kadın",
+      "en": "A woman slicing avocado at a breakfast table"
     }
   },
   "aboutPhoto": {
@@ -224,7 +224,7 @@
     "poster": "media/hero/hero-poster.webp",
     "type": "video",
     "placeholder": false,
-    "credit": "Adobe Firefly (AI)",
+    "credit": "Matilda Wormwood / Pexels (Pexels lisansı)",
     "alt": {
       "tr": "",
       "en": ""
