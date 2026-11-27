@@ -14,6 +14,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const args = process.argv.slice(2);
 const BASE = (args.includes('--url') ? args[args.indexOf('--url') + 1] : 'http://localhost:4321').replace(/\/$/, '');
 const SHOTS = !args.includes('--no-shots');
+const FOCUS = args.includes('--review-only'); // only section 4
 const SHOT_DIR = fileURLToPath(new URL('../../docs/screens/', import.meta.url));
 const PAGES = ['index', 'davet', 'kurullar', 'program', 'genel-bilgiler', 'kayit-konaklama', 'bildiriler', 'iletisim', 'ilk-1000-gun'];
 const WIDTHS = [360, 768, 1280];
@@ -80,8 +81,8 @@ const active = () => evalJs(`(() => { const a = document.activeElement; const cs
 
 try {
   // ---- 1. Every page × language × width ----
-  if (SHOTS) mkdirSync(SHOT_DIR, { recursive: true });
-  for (const lang of ['tr', 'en']) for (const id of PAGES) for (const w of WIDTHS) {
+  if (SHOTS && !FOCUS) mkdirSync(SHOT_DIR, { recursive: true });
+  if (!FOCUS) for (const lang of ['tr', 'en']) for (const id of PAGES) for (const w of WIDTHS) {
     const url = `${BASE}${lang === 'en' ? '/en' : ''}/${id}.html`;
     await open(url, w);
     if (SHOTS) {
@@ -104,7 +105,7 @@ try {
   }
 
   // ---- 2. Reduced motion: both signature moments show their end state ----
-  for (const [lang, w] of [['tr', 1280], ['en', 360]]) {
+  if (!FOCUS) for (const [lang, w] of [['tr', 1280], ['en', 360]]) {
     await open(`${BASE}${lang === 'en' ? '/en' : ''}/index.html`, w, { reduced: true });
     const r = await evalJs(`(() => {
       const morph = document.querySelector('[data-module="plate-morph"]');
@@ -118,10 +119,11 @@ try {
     const ok = r.formed && r.sceneHidden && r.sizes === 10 && r.steps === 10 && r.cityR === '90%';
     record(`reduced motion ${lang} @${w}: full silhouette, all 10 topics with sizes, city open`, ok, JSON.stringify(r));
   }
-  await open(`${BASE}/ilk-1000-gun.html`, 1280, { reduced: true });
-  record('reduced motion: 1000-day counter shows 1000 without counting', (await evalJs(`document.querySelector('[data-count-to]').textContent`)) === '1000');
+  if (!FOCUS) await open(`${BASE}/ilk-1000-gun.html`, 1280, { reduced: true });
+  if (!FOCUS) record('reduced motion: 1000-day counter shows 1000 without counting', (await evalJs(`document.querySelector('[data-count-to]').textContent`)) === '1000');
 
   // ---- 3. Keyboard ----
+  if (!FOCUS) {
   await open(`${BASE}/index.html`, 1280);
   await tab();
   let a = await active();
@@ -152,6 +154,49 @@ try {
   await key('Enter', 'Enter', 13);
   const sub = await evalJs(`({ summary: document.querySelector('.form-summary').textContent, focus: document.activeElement.id })`);
   record('keyboard: sending the empty form shows the summary and focuses the first invalid field', !!sub.summary && sub.focus === 'cf-name', JSON.stringify(sub));
+  }
+
+  // ---- 4. Final-review regressions ----
+  // Reload in the middle of the 40-week journey lands on the same step.
+  await open(`${BASE}/index.html`, 1280);
+  const onStep = () => evalJs(`[...document.querySelectorAll('.jr-step')].findIndex(e => e.classList.contains('on'))`);
+  await evalJs(`(() => { const s = document.querySelectorAll('.jr-step')[5]; scrollTo(0, s.getBoundingClientRect().top + scrollY - innerHeight / 2 + s.offsetHeight / 2); })()`);
+  await sleep(500);
+  const before = { step: await onStep(), y: await evalJs('scrollY') };
+  const reloaded = new Promise((r) => { const fn = (m) => { if (m.sessionId === S && m.method === 'Page.loadEventFired') { listeners.delete(fn); r(); } }; listeners.add(fn); });
+  await cmd('Page.reload');
+  await reloaded; await sleep(900);
+  const after = { step: await onStep(), y: await evalJs('scrollY') };
+  record('reload mid-journey keeps the visitor on the same step', before.step === 5 && after.step === before.step && Math.abs(after.y - before.y) < 40, JSON.stringify({ before, after }));
+
+  // After the opening time the countdown says so on screen, not only to screen readers.
+  const { identifier } = await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `{ const T = Date.parse('2027-12-03T10:00:00+03:00'); Date.now = () => T; }` });
+  for (const lang of ['tr', 'en']) {
+    await open(`${BASE}${lang === 'en' ? '/en' : ''}/index.html`, 1280);
+    const cd = await evalJs(`(() => { const r = document.querySelector('.countdown'); const h = r.querySelector('#cd-title');
+      return { title: h.textContent.trim(), started: r.dataset.started, units: getComputedStyle(r.querySelector('.cd-units')).display }; })()`);
+    record(`countdown after the start shows the started message (${lang})`, cd.title === cd.started && cd.units === 'none', JSON.stringify(cd));
+  }
+  await cmd('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+
+  // Reduced motion: the pinned about section does not leave screens of dead scroll.
+  await open(`${BASE}/index.html`, 1280, { reduced: true });
+  const pin = await evalJs(`(() => { const p = document.querySelector('.morph-pin'), s = document.querySelector('.morph-sticky');
+    return { pin: p.offsetHeight, sticky: s.offsetHeight, pos: getComputedStyle(s).position }; })()`);
+  record('reduced motion: about section is not pinned (no dead scroll)', pin.pos !== 'sticky' && pin.pin <= pin.sticky + 2, JSON.stringify(pin));
+
+  // 320 px phones: nothing wider than the screen, measured with the body clip lifted so clipped text counts.
+  const wide = [];
+  for (const lang of ['tr', 'en']) for (const id of PAGES) {
+    await open(`${BASE}${lang === 'en' ? '/en' : ''}/${id}.html`, 320);
+    const w = await evalJs(`(() => { document.body.style.overflowX = 'visible'; document.documentElement.style.overflowX = 'visible';
+      const sw = document.documentElement.scrollWidth;
+      const culprits = [...document.querySelectorAll('h1,h2,h3,p,li,a,dd,dt,span')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('[aria-hidden="true"]'))
+        .slice(0, 3).map(e => e.tagName + '.' + (e.className || '') + ':' + e.textContent.trim().slice(0, 30));
+      return { sw, culprits }; })()`);
+    if (w.sw > 320 || w.culprits.length) wide.push(`${lang}/${id} ${w.sw} ${w.culprits.join(' | ')}`);
+  }
+  record('320 px: no page is wider than the screen and no text is clipped', !wide.length, wide.join(' ;; '));
 } finally {
   ws.close();
   chrome.kill();

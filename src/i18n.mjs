@@ -9,9 +9,11 @@ export function createT(dict, lang) {
 export function flatKeys(obj, prefix = '') {
   return Object.entries(obj).flatMap(([k, v]) => {
     const p = prefix ? `${prefix}.${k}` : k;
-    return v && typeof v === 'object' && !Array.isArray(v) ? flatKeys(v, p) : [p];
+    return v && typeof v === 'object' ? flatKeys(v, p) : [p];
   });
 }
 
-export const esc = (s) =>
-  String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const esc = (s) => {
+  if (s === undefined || s === null) throw new Error(`esc() got ${s}: a content field is missing`);
+  return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+};

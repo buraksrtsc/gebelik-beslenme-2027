@@ -16,7 +16,7 @@ node tests/e2e/check.mjs      # ayrı terminalde: uçtan uca kontrol (headless C
 
 | Kontrol | Sonuç |
 |---|---|
-| `npm test` | 43/43 geçti |
+| `npm test` | 48/48 geçti |
 | 9 sayfa × TR/EN × 360/768/1280 px: konsol hatası yok, yatay taşma yok, kırık görsel yok, tek `h1` | 54/54 geçti |
 | Azaltılmış hareket (TR 1280, EN 360): tabak→silüet tam silüet, 40 haftalık yolculukta 10 konunun hepsi meyve boyutlarıyla görünür, Ankara görseli açık | geçti |
 | Azaltılmış hareket: İlk 1000 Gün sayacı saymadan 1000 gösterir | geçti |
@@ -27,6 +27,7 @@ node tests/e2e/check.mjs      # ayrı terminalde: uçtan uca kontrol (headless C
 | Metin denetimi (`copy-lint`, design-taste-frontend) | 0 FAIL; tek WARN geri sayım rakamları (canlı sayaç, kasıtlı) |
 | Tasarım kapısı (`consistency.mjs --quick`, ana sayfa 1440): gerçek bulgular düzeltildi — yeşil metin #2f6e28 (5.2–5.6:1), yolculukta pasif adımlar opaklık .66 (≈5:1), "Duyurulacak" tarihleri #4a7894 (4.8:1), metin bağlantıları 44 px dokunma alanı | düzeltildi |
 | Tasarım kapısının yapısal bulguları (sabitlenen sahneler, kaydırmayla açılan bölümler, ekran yüksekliği kuralları, morph tabağının taşması, geri sayımın h1'den büyük olması, `#` kayıt bağlantıları) | kasıtlı: kullanıcının istediği referans kaydırma mantığı ve onaylı spec; değiştirilmedi |
+| Son inceleme düzeltmeleri (e2e bölüm 4): 40 hafta ortasında sayfa yenilenince aynı adım; kongre başlayınca "Kongre başladı" ekranda görünür; azaltılmış harekette Hakkında bölümü sabitlenmez; 320 px'te hiçbir sayfa taşmaz ve metin kesilmez | 5/5 geçti (toplam e2e 67/67) |
 | Tarayıcıda göz kontrolü (1280 ve 375): ana sayfa imza anları, iç sayfalar, form doğrulama, sayaç | yapıldı |
 
 Kontrol sırasında bulunup düzeltilenler: eksik favicon (404), Bildiriler sayfasında e-posta düğmesinin 360 px'te taşması, iletişim sayfasında harita iframe'inin formdan önce klavye odağını yutması (harita DOM'da formun arkasına taşındı), tasarım kapısındaki kontrast ve dokunma alanı bulguları.

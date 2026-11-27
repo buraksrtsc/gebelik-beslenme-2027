@@ -7,6 +7,7 @@ export function init() {
   const els = { d: get('d'), h: get('h'), m: get('m'), s: get('s'), d2: get('d2') };
   const ticks = [...root.querySelectorAll('.cd-ticks line')];
   const live = root.querySelector('[data-cd-live]');
+  const title = root.querySelector('#cd-title');
   let lastSpoken = '';
   let timer;
 
@@ -17,7 +18,7 @@ export function init() {
     ticks.forEach((line, i) => line.classList.toggle('on', i < l.s));
     const msg = l.done ? root.dataset.started : root.dataset.live.replace('{d}', l.d).replace('{h}', l.h);
     if (msg !== lastSpoken) { live.textContent = msg; lastSpoken = msg; }
-    if (l.done) { clearInterval(timer); root.classList.add('done'); }
+    if (l.done) { clearInterval(timer); root.classList.add('done'); if (title) title.textContent = root.dataset.started; }
   }
   tick();
   timer = setInterval(tick, 1000);

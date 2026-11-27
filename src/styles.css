@@ -221,6 +221,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .cd-unit dt { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .cd-when { font-weight: 700; font-size: 18px; }
 .cd-where { color: var(--ink-2); margin: 4px 0 28px; }
+.countdown.done .cd-ring, .countdown.done .cd-units { display: none; }
+.countdown.done .cd-grid { grid-template-columns: 1fr; }
+.countdown.done #cd-title { margin-bottom: 24px; }
 @media (max-width: 1023px) {
   .cd-grid { grid-template-columns: 1fr; }
   .cd-ring { width: min(80vw, 340px); }
@@ -257,6 +260,10 @@ ul { margin: 0; padding: 0; list-style: none; }
   .morph-pin { height: 250vh; }
   .morph-sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; padding-block: calc(var(--header-h) + 8px) 24px; }
   .morph-card { width: min(100%, 520px, calc((100vh - 150px) * .8)); }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .morph-pin { height: auto; }
+  .morph-sticky { position: static; height: auto; padding-block: var(--section); }
 }
 @media (max-width: 1023px) {
   .about-grid { grid-template-columns: 1fr; }
@@ -319,6 +326,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   .jr-seg-label { font-size: 11px; }
   .jr-live .jr-step { min-height: 40vh; }
 }
+/* Step height comes from CSS, not from .jr-live, so a reload restores the scroll position onto the same step. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .jr-step { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 1023px) { .js .jr-step { min-height: 40vh; } }
 @media (prefers-reduced-motion: reduce) {
   .jr-live .jr-scene { display: none; }
   .jr-live .jr-size { display: flex; }
@@ -335,9 +347,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .topic-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--tint); color: var(--primary); }
 .topic-ic .ic { width: 24px; height: 24px; }
 .topic-card h3 { margin-top: auto; font-size: 17px; line-height: 1.25; letter-spacing: -.01em; }
+.topic-card p { margin-top: -8px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
 .topics .text-link { margin-top: 36px; }
 @media (max-width: 1279px) { .topic-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 767px) { .topic-grid { grid-template-columns: 1fr 1fr; gap: 12px; } .topic-card { min-height: 148px; padding: 18px; } .topic-card h3 { font-size: 15px; } }
+@media (max-width: 767px) { .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .topic-card { min-height: 148px; padding: 18px; } .topic-card h3 { font-size: 15px; } .topic-card p { font-size: 14px; } }
 
 /* Committees */
 .committees { background: var(--tint); }
@@ -401,7 +414,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .ph-ring line:nth-child(10n + 1) { stroke: var(--accent); stroke-width: 2.8; }
 .ph-ring circle { fill: var(--raised); stroke: var(--mint); stroke-width: 1.5; }
 @keyframes ph-tick { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 767px) { .ph-in { grid-template-columns: 1fr; } .ph-ring { display: none; } }
+h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 379px) { .ph-title { font-size: 32px; } }
+@media (max-width: 767px) { .ph-in { grid-template-columns: minmax(0, 1fr); } .ph-ring { display: none; } }
 
 .inner + .inner { padding-top: 0; }
 .inner-h { margin-bottom: clamp(24px, 3vw, 40px); }

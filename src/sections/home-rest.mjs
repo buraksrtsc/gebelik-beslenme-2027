@@ -7,7 +7,7 @@ const head = (id, t, key, extra = '') => `<header class="sec-head" data-rv>
     </header>`;
 
 export function topicsGrid(t, ctx) {
-  const cards = t('topics').map((tp) => `<li class="topic-card"><span class="topic-ic">${icon(tp.icon)}</span><h3>${esc(tp.title)}</h3></li>`).join('');
+  const cards = t('topics').map((tp) => `<li class="topic-card"><span class="topic-ic">${icon(tp.icon)}</span><h3>${esc(tp.title)}</h3><p>${esc(tp.text)}</p></li>`).join('');
   return `<section id="konular" class="section topics" aria-labelledby="topics-title">
   <div class="wrap">
     ${head('topics-title', t, 'topicsGrid')}
