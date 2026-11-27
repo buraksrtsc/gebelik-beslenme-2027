@@ -16,8 +16,8 @@ node tests/e2e/check.mjs      # ayrı terminalde: uçtan uca kontrol (headless C
 
 | Kontrol | Sonuç |
 |---|---|
-| `npm test` | 58/58 geçti |
-| 8 sayfa × TR/EN × 360/768/1280 px: konsol hatası yok, yatay taşma yok, kırık görsel yok, tek `h1` | 48/48 geçti (e2e toplam 60/60) |
+| `npm test` | 59/59 geçti |
+| 8 sayfa × TR/EN × 360/768/1280 px: konsol hatası yok, yatay taşma yok, kırık görsel yok, tek `h1` | 48/48 geçti (e2e toplam 61/61) |
 | Azaltılmış hareket (TR 1280, EN 360): tabak→silüet tam silüet, 40 haftalık yolculukta 10 konunun hepsi meyve boyutlarıyla görünür, Ankara görseli açık | geçti |
 | Klavye: ilk Tab "İçeriğe geç" bağlantısı, görünür odak halkası | geçti |
 | Klavye: başlık bağlantıları ve dil değiştirici sırayla ulaşılır, hepsinde görünür odak | geçti |
@@ -30,6 +30,7 @@ node tests/e2e/check.mjs      # ayrı terminalde: uçtan uca kontrol (headless C
 | İlk izlenim revizyonları (`tests/revisions.test.mjs`): SSS yok; hiçbir sayfada "duyurulacak/açıklanacak" yok; menüde ev ikonu (ekran okuyucuya "Ana sayfa"); çok kelimeli menü etiketleri iki satır; iletişim haritası Google Haritalar, Kayık Sk. 1/A iğnesi; geri sayım hero'nun sağ altında, "Başkentte buluşuyoruz" hero'dan hemen sonra; EN sayfalardaki iç bağlantılar EN'de kalır | 7/7 geçti |
 | Üst çubuk sığma ölçümü (TR/EN × 1200, 1240, 1280, 1366, 1440, 1600, 1920, 2560): menü aralığı artırıldıktan sonra taşma yok; 1200 altında burger menü | geçti |
 | İkinci revizyon: İlk 1000 Gün sayfası ve bağlantıları kaldırıldı; büyütülen geri sayım kartı hero görseliyle çakışmıyor (1200–2560); Bildiriler sayfasında gönderim kuralları (11 madde), değerlendirme (4 madde) ve dijital poster teknik özellikleri; 375/768/1440 px tarayıcıda bakıldı | geçti |
+| Hero videosu: Adobe Firefly klibi (0–3,4 sn; limonun kaybolduğu son kısım kesildi), 800×800 H.264 166 KB, sessiz, kapak karesi WebP 25 KB; 1440 ve 375 px’te diskte oynuyor; azaltılmış harekette kapak karesinde kalıyor | geçti |
 | Tarayıcıda göz kontrolü (1280 ve 375): ana sayfa imza anları, iç sayfalar, form doğrulama, sayaç | yapıldı |
 
 Kontrol sırasında bulunup düzeltilenler: eksik favicon (404), Bildiriler sayfasında e-posta düğmesinin 360 px'te taşması, iletişim sayfasında harita iframe'inin formdan önce klavye odağını yutması (harita DOM'da formun arkasına taşındı), tasarım kapısındaki kontrast ve dokunma alanı bulguları.
@@ -40,7 +41,7 @@ Headless Chrome şunları kanıtlamaz: iOS Safari'de `100svh` ve adres çubuğu 
 
 ## Yayın öncesi yapılacaklar
 
-1. **Görseller ve video** — `media/placeholders/` altındaki tüm yer tutucular lisanslı stok ile değişecek. Anahtarlar `content/media.json`'da: `heroVideo`, `heroPoster`, `aboutPhoto`, `ankara`, `ankaraSkyline`, 10 meyve (`hashas` … `karpuz`), 8 besin (`brokoli` … `nar`). Dosyayı `media/` altına koy, `src`/`w`/`h` değerini güncelle, `npm run build`.
+1. **Görseller ve video** — `media/placeholders/` altındaki tüm yer tutucular lisanslı stok ile değişecek (hero videosu bitti). Anahtarlar `content/media.json`'da: `aboutPhoto`, `ankara`, `ankaraSkyline`, 10 meyve (`hashas` … `karpuz`), 8 besin (`brokoli` … `nar`). Dosyayı `media/` altına koy, `src`/`w`/`h` değerini güncelle, `npm run build`.
 2. **Mekân** — kesinleşince `content/*.json` içinde `city` ve `inner.genel.info` (Yer) alanlarına eklenecek. İletişim haritası şimdilik sekretarya adresini (Kayık Sk. 1/A, Çankaya / Ankara) gösteriyor (`src/pages/iletisim.mjs`).
 3. **Kurullar** — `kurullar.html` dört bölüm (`#baskan`, `#duzenleme`, `#bilimsel`, `#danisma`) henüz isimsiz; isimler gelince doldurulacak.
 4. **Kayıt bağlantısı** — `content/*.json` → `site.registerUrl` şu an `#` (tıklayınca "yakında" bildirimi). Kayıt sistemi hazır olunca adres yazılacak; tüm "Kayıt ol" düğmeleri kendiliğinden bağlanır.

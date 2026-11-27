@@ -1,12 +1,12 @@
 {
   "heroPoster": {
-    "src": "media/placeholders/heroPoster.svg",
-    "w": 1920,
-    "h": 1080,
-    "placeholder": true,
+    "src": "media/hero/hero-poster.webp",
+    "w": 800,
+    "h": 800,
+    "placeholder": false,
     "alt": {
-      "tr": "Hero",
-      "en": "Hero"
+      "tr": "Mutfakta meyve kâsesinin başında duran gebe kadın",
+      "en": "A pregnant woman at a kitchen counter with a bowl of berries"
     }
   },
   "aboutPhoto": {
@@ -220,10 +220,11 @@
     }
   },
   "heroVideo": {
-    "src": "media/placeholders/heroPoster.svg",
-    "poster": "media/placeholders/heroPoster.svg",
+    "src": "media/hero/hero.mp4",
+    "poster": "media/hero/hero-poster.webp",
     "type": "video",
-    "placeholder": true,
+    "placeholder": false,
+    "credit": "Adobe Firefly (AI)",
     "alt": {
       "tr": "",
       "en": ""

@@ -182,6 +182,10 @@ try {
   const pin = await evalJs(`(() => { const p = document.querySelector('.morph-pin'), s = document.querySelector('.morph-sticky');
     return { pin: p.offsetHeight, sticky: s.offsetHeight, pos: getComputedStyle(s).position }; })()`);
   record('reduced motion: about section is not pinned (no dead scroll)', pin.pos !== 'sticky' && pin.pin <= pin.sticky + 2, JSON.stringify(pin));
+  await new Promise((r) => setTimeout(r, 2200));
+  const hv = await evalJs(`(() => { const v = document.querySelector('[data-hero-video]');
+    return { paused: v.paused, t: v.currentTime, poster: v.getAttribute('poster') }; })()`);
+  record('reduced motion: hero clip stays on its poster frame', hv.paused && hv.t === 0 && /hero-poster\.webp$/.test(hv.poster), JSON.stringify(hv));
 
   // 320 px phones: nothing wider than the screen, measured with the body clip lifted so clipped text counts.
   const wide = [];
