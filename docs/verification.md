@@ -17,7 +17,7 @@ node tests/e2e/check.mjs      # ayrı terminalde: uçtan uca kontrol (headless C
 | Kontrol | Sonuç |
 |---|---|
 | `npm test` | 59/59 geçti |
-| 8 sayfa × TR/EN × 360/768/1280 px: konsol hatası yok, yatay taşma yok, kırık görsel yok, tek `h1` | 48/48 geçti (e2e toplam 61/61) |
+| 8 sayfa × TR/EN × 360/768/1280 px: konsol hatası yok, yatay taşma yok, kırık görsel yok, tek `h1` | 48/48 geçti (e2e toplam 64/64) |
 | Azaltılmış hareket (TR 1280, EN 360): tabak→silüet tam silüet, 40 haftalık yolculukta 10 konunun hepsi meyve boyutlarıyla görünür, Ankara görseli açık | geçti |
 | Klavye: ilk Tab "İçeriğe geç" bağlantısı, görünür odak halkası | geçti |
 | Klavye: başlık bağlantıları ve dil değiştirici sırayla ulaşılır, hepsinde görünür odak | geçti |
@@ -31,6 +31,7 @@ node tests/e2e/check.mjs      # ayrı terminalde: uçtan uca kontrol (headless C
 | Üst çubuk sığma ölçümü (TR/EN × 1200, 1240, 1280, 1366, 1440, 1600, 1920, 2560): menü aralığı artırıldıktan sonra taşma yok; 1200 altında burger menü | geçti |
 | İkinci revizyon: İlk 1000 Gün sayfası ve bağlantıları kaldırıldı; büyütülen geri sayım kartı hero görseliyle çakışmıyor (1200–2560); Bildiriler sayfasında gönderim kuralları (11 madde), değerlendirme (4 madde) ve dijital poster teknik özellikleri; 375/768/1440 px tarayıcıda bakıldı | geçti |
 | Hero videosu: Adobe Firefly klibi (4 sn, dikey 720×1280; karın, karnı tutan el, kâseye meyve bırakan el ve kâse görünecek şekilde 720×720 kare kırpıldı; başı ve sonu aynı poz, döngü temiz), H.264 sessiz, kapak karesi WebP; 1440 ve 375 px’te diskte oynuyor; azaltılmış harekette kapak karesinde kalıyor | geçti |
+| Hero görseli dikey elips: klip penceresi 7:9 (70×90 cqw; 720×926 klibe denk), meyve rozetleri elips yörüngede ve diskin dışında, geri sayım kartı görselin altında (1200/1440/1920 px; tablet ve mobil kullanıcı isteğiyle bu turda bakılmadı) | geçti |
 | Tarayıcıda göz kontrolü (1280 ve 375): ana sayfa imza anları, iç sayfalar, form doğrulama, sayaç | yapıldı |
 
 Kontrol sırasında bulunup düzeltilenler: eksik favicon (404), Bildiriler sayfasında e-posta düğmesinin 360 px'te taşması, iletişim sayfasında harita iframe'inin formdan önce klavye odağını yutması (harita DOM'da formun arkasına taşındı), tasarım kapısındaki kontrast ve dokunma alanı bulguları.

@@ -187,6 +187,19 @@ try {
     return { paused: v.paused, t: v.currentTime, poster: v.getAttribute('poster') }; })()`);
   record('reduced motion: hero clip stays on its poster frame', hv.paused && hv.t === 0 && /hero-poster\.webp$/.test(hv.poster), JSON.stringify(hv));
 
+  // Hero shape: an upright ellipse that matches the clip, food chips outside it, the countdown card below it.
+  for (const w of [1200, 1440, 1920]) {
+    await open(`${BASE}/index.html`, w, { reduced: true });
+    const e = await evalJs(`(() => { const d = document.querySelector('.hero-disc').getBoundingClientRect();
+      const v = document.querySelector('.hero-visual').getBoundingClientRect(), c = document.querySelector('.hero-cd-card').getBoundingClientRect();
+      const cx = d.left + d.width / 2, cy = d.top + d.height / 2, rx = d.width / 2, ry = d.height / 2;
+      const inside = [...document.querySelectorAll('.hero-orbit li')].map(l => { const r = l.getBoundingClientRect();
+        return ((r.left + r.width / 2 - cx) / rx) ** 2 + ((r.top + r.height / 2 - cy) / ry) ** 2; }).filter(n => n < 1).length;
+      return { ratio: +(d.width / d.height).toFixed(3), inside, gap: Math.round(c.top - v.bottom), round: getComputedStyle(document.querySelector('.hero-disc')).borderRadius }; })()`);
+    record(`hero @${w}: upright ellipse disc matching the 720×926 clip, chips outside, countdown below`,
+      Math.abs(e.ratio - 720 / 926) < 0.02 && e.inside === 0 && e.gap >= 0 && e.round === '50%', JSON.stringify(e));
+  }
+
   // 320 px phones: nothing wider than the screen, measured with the body clip lifted so clipped text counts.
   const wide = [];
   for (const lang of ['tr', 'en']) for (const id of PAGES) {
