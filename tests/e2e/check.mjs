@@ -187,17 +187,19 @@ try {
     return { paused: v.paused, t: v.currentTime, poster: v.getAttribute('poster') }; })()`);
   record('reduced motion: hero clip stays on its poster frame', hv.paused && hv.t === 0 && /hero-poster\.webp$/.test(hv.poster), JSON.stringify(hv));
 
-  // Hero shape: an upright ellipse that matches the clip, food chips outside it, the countdown card below it.
+  // Hero shape: an arch window (round top, near-square foot) that matches the 7:9 clip, food chips outside it, the countdown card below it.
   for (const w of [1200, 1440, 1920]) {
     await open(`${BASE}/index.html`, w, { reduced: true });
-    const e = await evalJs(`(() => { const d = document.querySelector('.hero-disc').getBoundingClientRect();
+    const e = await evalJs(`(() => { const el = document.querySelector('.hero-disc'), d = el.getBoundingClientRect(), cs = getComputedStyle(el);
       const v = document.querySelector('.hero-visual').getBoundingClientRect(), c = document.querySelector('.hero-cd-card').getBoundingClientRect();
-      const cx = d.left + d.width / 2, cy = d.top + d.height / 2, rx = d.width / 2, ry = d.height / 2;
+      const R = d.width / 2, cx = d.left + R, cy = d.top + R;
+      const isIn = (x, y) => x > d.left && x < d.right && y > d.top && y < d.bottom && (y > cy || (x - cx) ** 2 + (y - cy) ** 2 < R * R);
       const inside = [...document.querySelectorAll('.hero-orbit li')].map(l => { const r = l.getBoundingClientRect();
-        return ((r.left + r.width / 2 - cx) / rx) ** 2 + ((r.top + r.height / 2 - cy) / ry) ** 2; }).filter(n => n < 1).length;
-      return { ratio: +(d.width / d.height).toFixed(3), inside, gap: Math.round(c.top - v.bottom), round: getComputedStyle(document.querySelector('.hero-disc')).borderRadius }; })()`);
-    record(`hero @${w}: upright ellipse disc matching the 720×926 clip, chips outside, countdown below`,
-      Math.abs(e.ratio - 720 / 926) < 0.02 && e.inside === 0 && e.gap >= 0 && e.round === '50%', JSON.stringify(e));
+        return isIn(r.left + r.width / 2, r.top + r.height / 2); }).filter(Boolean).length;
+      return { ratio: +(d.width / d.height).toFixed(3), inside, gap: Math.round(c.top - v.bottom),
+        top: Math.round(parseFloat(cs.borderTopLeftRadius) - R), foot: +(parseFloat(cs.borderBottomLeftRadius) / d.width).toFixed(2) }; })()`);
+    record(`hero @${w}: arch window matching the 720×926 clip, chips outside, countdown below`,
+      Math.abs(e.ratio - 720 / 926) < 0.02 && e.inside === 0 && e.gap >= 0 && Math.abs(e.top) <= 1 && e.foot > 0 && e.foot < 0.2, JSON.stringify(e));
   }
 
   // 320 px phones: nothing wider than the screen, measured with the body clip lifted so clipped text counts.

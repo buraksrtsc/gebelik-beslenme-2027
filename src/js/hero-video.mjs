@@ -18,7 +18,7 @@ export function init() {
     }).observe(video);
   }
   if (REDUCED) return;
-  // Depth: waves drift slowest, the disc a little, the food orbit turns with scroll.
+  // Depth: waves drift slowest, the disc a little, the food chips slide along the arch with scroll.
   const waves = hero.querySelector('.hero-waves');
   const orbit = hero.querySelector('.hero-orbit');
   const visual = hero.querySelector('.hero-visual');
@@ -26,6 +26,6 @@ export function init() {
     if (y > vh * 1.2) return;
     waves.style.transform = `translateY(${(y * 0.12).toFixed(1)}px)`;
     visual.style.transform = `translateY(${(y * -0.06).toFixed(1)}px)`;
-    orbit.style.setProperty('--spin', `${(y * 0.08).toFixed(2)}deg`);
+    orbit.style.setProperty('--roll', `${(y * 0.022).toFixed(2)}%`);
   });
 }
