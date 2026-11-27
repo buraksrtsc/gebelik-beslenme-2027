@@ -1,0 +1,49 @@
+{
+  "site": {
+    "title": "2nd National Congress on Pregnancy and Nutrition | Ankara 2027",
+    "short": "Pregnancy & Nutrition 2027",
+    "description": "2nd National Congress on Pregnancy and Nutrition, 3–4 December 2027, Ankara. The First 1000 Days: a healthy life begins in the first 1000 days.",
+    "name": "2nd National Congress on Pregnancy and Nutrition",
+    "dates": "3–4 December 2027",
+    "city": "Ankara",
+    "registerUrl": "#",
+    "langName": "EN",
+    "otherLang": "TR",
+    "otherLangLabel": "Türkçe"
+  },
+  "pages": {
+    "index": {
+      "title": "Home"
+    },
+    "davet": {
+      "title": "Invitation"
+    },
+    "kurullar": {
+      "title": "Committees"
+    },
+    "program": {
+      "title": "Scientific Programme"
+    },
+    "genel-bilgiler": {
+      "title": "General Information"
+    },
+    "kayit-konaklama": {
+      "title": "Registration & Accommodation"
+    },
+    "bildiriler": {
+      "title": "Abstracts"
+    },
+    "iletisim": {
+      "title": "Contact"
+    },
+    "ilk-1000-gun": {
+      "title": "The First 1000 Days"
+    }
+  },
+  "secretariat": {
+    "label": "Congress secretariat",
+    "company": "Simple Event Turizm Organizasyon Ltd. Şti.",
+    "address": "Kayık Sk. 1/A Çankaya / Ankara, Türkiye",
+    "email": "gebelikvebeslenme@simpleevent.com.tr"
+  }
+}

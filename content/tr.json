@@ -1,0 +1,49 @@
+{
+  "site": {
+    "title": "2. Ulusal Gebelik ve Beslenme Kongresi | Ankara 2027",
+    "short": "Gebelik ve Beslenme 2027",
+    "description": "2. Ulusal Gebelik ve Beslenme Kongresi, 3–4 Aralık 2027, Ankara. İlk 1000 Gün: sağlıklı bir ömür, ilk 1000 günde başlar.",
+    "name": "2. Ulusal Gebelik ve Beslenme Kongresi",
+    "dates": "3–4 Aralık 2027",
+    "city": "Ankara",
+    "registerUrl": "#",
+    "langName": "TR",
+    "otherLang": "EN",
+    "otherLangLabel": "English"
+  },
+  "pages": {
+    "index": {
+      "title": "Anasayfa"
+    },
+    "davet": {
+      "title": "Davet"
+    },
+    "kurullar": {
+      "title": "Kurullar"
+    },
+    "program": {
+      "title": "Bilimsel Program"
+    },
+    "genel-bilgiler": {
+      "title": "Genel Bilgiler"
+    },
+    "kayit-konaklama": {
+      "title": "Kayıt ve Konaklama"
+    },
+    "bildiriler": {
+      "title": "Bildiriler"
+    },
+    "iletisim": {
+      "title": "İletişim"
+    },
+    "ilk-1000-gun": {
+      "title": "İlk 1000 Gün"
+    }
+  },
+  "secretariat": {
+    "label": "Kongre sekretaryası",
+    "company": "Simple Event Turizm Organizasyon Ltd. Şti.",
+    "address": "Kayık Sk. 1/A Çankaya / Ankara",
+    "email": "gebelikvebeslenme@simpleevent.com.tr"
+  }
+}
