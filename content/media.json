@@ -1,4 +1,16 @@
 {
+  "heroCity": {
+    "src": "media/hero/ankara-skyline-2000.webp",
+    "srcset": "media/hero/ankara-skyline-1000.webp 1000w, media/hero/ankara-skyline-2000.webp 2000w",
+    "w": 2000,
+    "h": 538,
+    "placeholder": false,
+    "alt": {
+      "tr": "Kocatepe Camii ve Atakule ile Ankara silueti",
+      "en": "The Ankara skyline with Kocatepe Mosque and Atakule"
+    },
+    "credit": "Wikimedia Commons, schweinalp, CC0 (Kocatepe Camii, Sheraton, Atakule)"
+  },
   "heroPoster": {
     "src": "media/hero/hero-poster.webp",
     "w": 720,

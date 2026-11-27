@@ -18,12 +18,12 @@ export function init() {
     }).observe(video);
   }
   if (REDUCED) return;
-  // Depth: waves drift slowest, the disc a little.
-  const waves = hero.querySelector('.hero-waves');
+  // Depth: the city sinks behind the fixed wave planes, the disc rises.
+  const city = hero.querySelector('.hs-city');
   const visual = hero.querySelector('.hero-visual');
   onScroll((y, vh) => {
     if (y > vh * 1.2) return;
-    waves.style.transform = `translateY(${(y * 0.12).toFixed(1)}px)`;
+    if (city) city.style.transform = `translateY(${(y * 0.06).toFixed(1)}px) scale(1.06)`;
     visual.style.transform = `translateY(${(y * -0.06).toFixed(1)}px)`;
   });
 }

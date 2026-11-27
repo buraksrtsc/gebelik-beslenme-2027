@@ -2,17 +2,26 @@ import { esc } from '../i18n.mjs';
 import { icon } from '../icons.mjs';
 import { heroCountdown } from './countdown.mjs';
 
-// Stylised Ankara line: low blocks, Atakule, Kocatepe domes and minarets, Anıtkabir colonnade.
-const SKYLINE = `<svg class="hero-skyline" viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <path d="M0 160V128h60v-14h48v22h40v-30h56v18h44v26h52v-40h26v40h40V118h70v-12h40v24h36v-20h52v30h46v20Z"/>
-  <path d="M296 160V52h8v108Z"/><ellipse cx="300" cy="44" rx="18" ry="13"/><path d="M298 31V6h4v25Z"/>
-  <path d="M598 160v-34h44v-18h60v18h36v-26h48v60Z"/>
-  <path d="M820 160v-40c0-34 32-54 60-54s60 20 60 54v40Z"/><path d="M846 160v-30c0-16 12-26 24-26v56Z"/><path d="M890 104c12 0 24 10 24 26v30h-24Z"/>
-  <path d="M800 160V46l3-12 3 12v114Z"/><path d="M836 160V58l3-12 3 12v102Z"/><path d="M918 160V58l3-12 3 12v102Z"/><path d="M954 160V46l3-12 3 12v114Z"/>
-  <path d="M1000 160v-22h50v-14h44v36Z"/>
-  <path d="M1110 160v-14h200v14Z"/><path d="M1124 146v-36h172v36Z"/><path d="M1118 110h184v-8h-184Z"/>
-  <path d="M1320 160v-26h52v-18h68v44Z"/>
-</svg>`;
+// Lower band: the Ankara panorama (Kocatepe, Atakule) fades up into the page; four wave planes in the
+// cover-wave colours sweep from the lower left up to the right edge and carry the countdown card.
+function scape(m, prefix) {
+  const srcset = m.srcset.split(', ').map((x) => prefix + x).join(', ');
+  return `<div class="hero-scape" aria-hidden="true" data-enter style="--e:5">
+    <div class="hs-photo"><img class="hs-city" src="${m.src}" srcset="${srcset}" sizes="(max-width: 767px) 100vw, 70vw" width="${m.w}" height="${m.h}" alt="" decoding="async" fetchpriority="low"></div>
+    <svg class="hs-waves" viewBox="0 0 1440 420" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="hsSheen" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fefffe" stop-opacity="0"/><stop offset=".4" stop-color="#fefffe" stop-opacity=".9"/><stop offset="1" stop-color="#eef4f4"/></linearGradient>
+        <linearGradient id="hsMint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4d6d7" stop-opacity=".25"/><stop offset=".55" stop-color="#c4d6d7" stop-opacity=".9"/><stop offset="1" stop-color="#9fbfcc"/></linearGradient>
+        <linearGradient id="hsSteel" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#72a4c1" stop-opacity=".3"/><stop offset=".5" stop-color="#72a4c1" stop-opacity=".92"/><stop offset="1" stop-color="#0952b2"/></linearGradient>
+        <linearGradient id="hsDeep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0952b2" stop-opacity=".55"/><stop offset=".55" stop-color="#0952b2"/><stop offset="1" stop-color="#061e6b"/></linearGradient>
+      </defs>
+      <path class="hw hw-1" fill="url(#hsSheen)" d="M340 420C520 230 740 120 990 70C1160 36 1320 24 1440 18V420Z"/>
+      <path class="hw hw-2" fill="url(#hsMint)" d="M470 420C660 270 860 170 1070 126C1220 96 1350 88 1440 88V420Z"/>
+      <path class="hw hw-3" fill="url(#hsSteel)" d="M610 420C790 300 970 222 1150 186C1270 162 1370 156 1440 158V420Z"/>
+      <path class="hw hw-4" fill="url(#hsDeep)" d="M760 420C920 330 1080 274 1230 250C1320 236 1390 234 1440 236V420Z"/>
+    </svg>
+  </div>`;
+}
 
 export function hero(t, ctx) {
   const v = ctx.media('heroVideo');
@@ -20,10 +29,6 @@ export function hero(t, ctx) {
     ? `<img class="hero-media" src="${v.poster}" alt="" width="1920" height="1080">`
     : `<video class="hero-media" muted playsinline preload="metadata" poster="${v.poster}" data-hero-video><source src="${v.src}" type="video/mp4"></video>`;
   return `<section class="hero" data-module="hero-video" aria-labelledby="hero-title">
-  <svg class="hero-waves" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M-40 640 C 260 520, 520 760, 820 620 S 1300 480, 1500 600"/>
-    <path d="M-40 700 C 280 600, 560 820, 860 690 S 1320 560, 1500 680"/>
-  </svg>
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <h1 id="hero-title" class="hero-title" data-enter style="--e:0"><span class="hero-eyebrow">${esc(t('hero.eyebrow'))}</span> ${esc(t('hero.title'))}</h1>
@@ -41,7 +46,7 @@ export function hero(t, ctx) {
       <div class="hero-disc">${disc}</div>
     </div>
   </div>
-  ${SKYLINE}
+  ${scape(ctx.media('heroCity'), ctx.prefix)}
   ${heroCountdown(t)}
 </section>`;
 }
