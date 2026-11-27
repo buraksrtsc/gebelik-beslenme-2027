@@ -169,5 +169,67 @@
       "text": "Recovery after birth, weight loss and preparing for a future pregnancy.",
       "icon": "bowl"
     }
-  ]
+  ],
+  "topicsGrid": {
+    "title": "Ten main topics of the programme",
+    "lead": "The clinical and scientific sides of nutrition, from before pregnancy to breastfeeding. Session details will follow with the scientific programme.",
+    "link": "See the scientific programme"
+  },
+  "committees": {
+    "title": "Speakers and committees",
+    "lead": "Invited speakers and committee members will be announced soon.",
+    "tba": "To be announced",
+    "link": "Committees page",
+    "items": [
+      {
+        "id": "baskan",
+        "title": "Congress President"
+      },
+      {
+        "id": "duzenleme",
+        "title": "Organising Committee"
+      },
+      {
+        "id": "bilimsel",
+        "title": "Scientific Committee"
+      },
+      {
+        "id": "danisma",
+        "title": "Advisory Board"
+      }
+    ]
+  },
+  "dates": {
+    "title": "Key dates",
+    "lead": "Plan your visit now. The congress dates are confirmed; other dates will be announced.",
+    "tba": "To be announced",
+    "items": [
+      {
+        "label": "Abstract submission deadline",
+        "value": ""
+      },
+      {
+        "label": "Early registration deadline",
+        "value": ""
+      },
+      {
+        "label": "Congress",
+        "value": "3–4 December 2027"
+      }
+    ],
+    "abstracts": "Abstract guidelines"
+  },
+  "sponsors": {
+    "title": "Our sponsors",
+    "lead": "The institutions and companies supporting the congress.",
+    "soon": "Our sponsors will be listed here soon."
+  },
+  "city": {
+    "title": "Meet us in the capital",
+    "venueLabel": "Venue",
+    "city": "Ankara",
+    "venue": "Venue to be announced.",
+    "note": "Travel and accommodation details will follow once the venue is announced.",
+    "link": "General information"
+  }
 }

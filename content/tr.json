@@ -169,5 +169,67 @@
       "text": "Lohusalıkta toparlanma, kilo kaybı ve bir sonraki gebeliğe hazırlık.",
       "icon": "bowl"
     }
-  ]
+  ],
+  "topicsGrid": {
+    "title": "Programın on ana konusu",
+    "lead": "Gebelik öncesinden emzirme dönemine kadar beslenmenin klinik ve bilimsel boyutları. Oturumların ayrıntıları bilimsel programla birlikte açıklanacak.",
+    "link": "Bilimsel programı inceleyin"
+  },
+  "committees": {
+    "title": "Konuşmacılar ve kurullar",
+    "lead": "Davetli konuşmacılar ve kurul üyeleri kısa süre içinde duyurulacak.",
+    "tba": "Duyurulacak",
+    "link": "Kurullar sayfası",
+    "items": [
+      {
+        "id": "baskan",
+        "title": "Kongre Başkanı"
+      },
+      {
+        "id": "duzenleme",
+        "title": "Düzenleme Kurulu"
+      },
+      {
+        "id": "bilimsel",
+        "title": "Bilimsel Kurul"
+      },
+      {
+        "id": "danisma",
+        "title": "Danışma Kurulu"
+      }
+    ]
+  },
+  "dates": {
+    "title": "Önemli tarihler",
+    "lead": "Yerinizi şimdiden planlayın. Kongre tarihi kesinleşti; diğer tarihler duyurulacak.",
+    "tba": "Duyurulacak",
+    "items": [
+      {
+        "label": "Bildiri gönderimi için son gün",
+        "value": ""
+      },
+      {
+        "label": "Erken kayıt için son gün",
+        "value": ""
+      },
+      {
+        "label": "Kongre",
+        "value": "3–4 Aralık 2027"
+      }
+    ],
+    "abstracts": "Bildiri koşulları"
+  },
+  "sponsors": {
+    "title": "Sponsorlarımız",
+    "lead": "Kongremize destek veren kurum ve firmalar.",
+    "soon": "Sponsorlarımız yakında bu alanda yer alacak."
+  },
+  "city": {
+    "title": "Başkentte buluşuyoruz",
+    "venueLabel": "Kongre yeri",
+    "city": "Ankara",
+    "venue": "Mekân duyurulacak.",
+    "note": "Ulaşım ve konaklama bilgileri mekân açıklandığında paylaşılacak.",
+    "link": "Genel bilgiler"
+  }
 }

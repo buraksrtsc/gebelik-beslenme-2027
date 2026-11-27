@@ -43,3 +43,25 @@ test('relative href/src resolve to built files', () => {
 test('no "undefined" leaks into output', () => {
   for (const f of all) assert.doesNotMatch(read(f), /undefined/, f);
 });
+
+const dict = (l) => JSON.parse(readFileSync(new URL(`../content/${l}.json`, import.meta.url)));
+
+test('with no sponsors the homepage shows the "soon" message', () => {
+  assert.ok(read('index.html').includes(dict('tr').sponsors.soon));
+  assert.ok(read('en/index.html').includes(dict('en').sponsors.soon));
+});
+
+test('a sponsor renders its logo with the sponsor name as alt text', async () => {
+  const out2 = mkdtempSync(join(tmpdir(), 'gbk-sp-'));
+  await build({
+    outDir: out2,
+    overrides: { sponsors: { tiers: [{ name: { tr: 'Ana sponsor', en: 'Main sponsor' }, items: [{ name: 'Örnek Firma', logo: 'media/placeholders/hashas.svg', url: 'https://example.com' }] }] } },
+  });
+  for (const [f, l] of [['index.html', 'tr'], ['en/index.html', 'en']]) {
+    const h = readFileSync(join(out2, f), 'utf8');
+    assert.match(h, /<img[^>]+alt="Örnek Firma"/, f);
+    assert.ok(!h.includes(dict(l).sponsors.soon), `${f} still shows soon`);
+    assert.ok(h.includes(l === 'tr' ? 'Ana sponsor' : 'Main sponsor'), f);
+  }
+  assert.match(readFileSync(join(out2, 'en/index.html'), 'utf8'), /src="\.\.\/media\/placeholders\/hashas\.svg"/);
+});

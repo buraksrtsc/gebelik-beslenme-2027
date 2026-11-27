@@ -324,3 +324,68 @@ ul { margin: 0; padding: 0; list-style: none; }
   .jr-live .jr-size { display: flex; }
   .jr-live .jr-step { min-height: 0; opacity: 1; }
 }
+
+/* ============ Homepage: shared section head ============ */
+.sec-head { max-width: 760px; margin-bottom: clamp(36px, 5vw, 64px); }
+.sec-lead { margin-top: 18px; max-width: 58ch; color: var(--ink-2); font-size: clamp(16px, 1.3vw, 19px); }
+
+/* Topics grid */
+.topic-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.topic-card { display: flex; flex-direction: column; gap: 18px; min-height: 168px; padding: 22px; border-radius: var(--r-md); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
+.topic-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--tint); color: var(--primary); }
+.topic-ic .ic { width: 24px; height: 24px; }
+.topic-card h3 { margin-top: auto; font-size: 17px; line-height: 1.25; letter-spacing: -.01em; }
+.topics .text-link { margin-top: 36px; }
+@media (max-width: 1279px) { .topic-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 767px) { .topic-grid { grid-template-columns: 1fr 1fr; gap: 12px; } .topic-card { min-height: 148px; padding: 18px; } .topic-card h3 { font-size: 15px; } }
+
+/* Committees */
+.committees { background: var(--tint); }
+.cmt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.cmt-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; height: 100%; min-height: 200px; padding: 26px; border-radius: var(--r-md); background: var(--raised); color: var(--ink); text-decoration: none; box-shadow: var(--shadow-card); transition: transform var(--fast) var(--ease), box-shadow var(--fast); }
+.cmt-card:hover { transform: translateY(-2px); }
+.cmt-card h3 { font-size: 21px; }
+.cmt-card .tba { padding: 6px 12px; border-radius: var(--r-pill); background: #fde9e7; color: #9b2f2a; font-size: 13px; font-weight: 700; }
+.cmt-card .ic { margin-top: auto; color: var(--primary); transition: transform var(--fast) var(--ease); }
+.cmt-card:hover .ic { transform: translateX(4px); }
+@media (max-width: 1023px) { .cmt-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 519px) { .cmt-grid { grid-template-columns: 1fr; } .cmt-card { min-height: 0; } }
+
+/* Key dates */
+.dates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+.dates-grid .sec-head { margin-bottom: 0; }
+.dates-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.date-list { list-style: none; margin: 0; padding: 0; position: relative; }
+.date-list::before { content: ""; position: absolute; left: 11px; top: 14px; bottom: 14px; width: 2px; background: var(--line); }
+.date-list li { position: relative; display: grid; gap: 4px; padding: 18px 0 18px 48px; }
+.date-list li::before { content: ""; position: absolute; left: 4px; top: 24px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 3px var(--mint); }
+.date-list li.fixed::before { background: var(--accent); box-shadow: 0 0 0 6px #fde9e7; }
+.date-label { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.date-value { font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; letter-spacing: -.02em; }
+.date-list li:not(.fixed) .date-value { color: var(--steel); }
+@media (max-width: 1023px) { .dates-grid { grid-template-columns: 1fr; } }
+
+/* Sponsors */
+.sponsors { padding-top: 0; }
+.sp-soon { padding: clamp(28px, 4vw, 48px); border-radius: var(--r-md); border: 2px dashed var(--line); color: var(--ink-2); font-weight: 600; text-align: center; }
+.sp-tier + .sp-tier { margin-top: 40px; }
+.sp-tier h3 { font-size: 15px; letter-spacing: 0; color: var(--ink-2); margin-bottom: 16px; }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+.sp-grid li { display: grid; place-items: center; aspect-ratio: 3 / 2; padding: 20px; border-radius: var(--r-md); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
+.sp-grid img { max-height: 72px; width: auto; object-fit: contain; }
+
+/* Ankara + venue */
+.city { position: relative; padding-bottom: var(--section); }
+.city-fig { --r: 90%; margin: 0; aspect-ratio: 21 / 9; overflow: hidden; border-radius: var(--r-lg); clip-path: circle(var(--r) at 50% 50%); background: var(--tint); }
+.city-fig img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); will-change: transform; }
+.city-card { position: relative; max-width: 520px; margin: clamp(-120px, -9vw, -64px) 0 0 clamp(16px, 4vw, 56px); padding: clamp(24px, 3vw, 40px); border-radius: var(--r-lg); background: var(--raised); box-shadow: var(--shadow-card); }
+.city-dl { margin: 20px 0 0; }
+.city-dl dt { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.city-dl dd { margin: 4px 0 0; font-size: 19px; }
+.city-dl strong { font-weight: 800; }
+.city-card p { margin-top: 12px; color: var(--ink-2); }
+.city-card .text-link { margin-top: 20px; }
+@media (max-width: 767px) {
+  .city-fig { aspect-ratio: 4 / 5; }
+  .city-card { margin: -72px 12px 0; }
+}
