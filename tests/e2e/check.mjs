@@ -1,0 +1,164 @@
+#!/usr/bin/env node
+// End-to-end check with headless Chrome over the DevTools protocol (no dependencies; Node 22+).
+//   npm run dev            (serves dist/ on :4321)
+//   node tests/e2e/check.mjs [--url http://localhost:4321] [--no-shots]
+// Checks every page × {tr, en} × {360, 768, 1280}: no console errors, no horizontal overflow, no broken images.
+// Then reduced motion on the homepage, and keyboard paths (skip link, menu + Esc, language switch, form order).
+import { spawn } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const args = process.argv.slice(2);
+const BASE = (args.includes('--url') ? args[args.indexOf('--url') + 1] : 'http://localhost:4321').replace(/\/$/, '');
+const SHOTS = !args.includes('--no-shots');
+const SHOT_DIR = fileURLToPath(new URL('../../docs/screens/', import.meta.url));
+const PAGES = ['index', 'davet', 'kurullar', 'program', 'genel-bilgiler', 'kayit-konaklama', 'bildiriler', 'iletisim', 'ilk-1000-gun'];
+const WIDTHS = [360, 768, 1280];
+const CHROME = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
+
+const results = [];
+const record = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? '✔' : '✖'} ${name}${detail ? ` — ${detail}` : ''}`); };
+
+// ---- Chrome + CDP ----
+const profile = mkdtempSync(join(tmpdir(), 'gebes-e2e-'));
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+let port;
+for (let i = 0; i < 100 && !port; i++) { await sleep(100); try { port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
+if (!port) throw new Error('Chrome did not start');
+const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+const ws = new WebSocket(webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+let seq = 0; const pending = new Map(); const listeners = new Set();
+ws.addEventListener('message', ({ data }) => {
+  const m = JSON.parse(data);
+  if (m.id && pending.has(m.id)) { const { res, rej } = pending.get(m.id); pending.delete(m.id); m.error ? rej(new Error(m.error.message)) : res(m.result); }
+  else listeners.forEach((fn) => fn(m));
+});
+const send = (method, params = {}, sessionId) => new Promise((res, rej) => { const id = ++seq; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params, sessionId })); });
+
+const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+const { sessionId: S } = await send('Target.attachToTarget', { targetId, flatten: true });
+const cmd = (m, p) => send(m, p, S);
+await Promise.all(['Page.enable', 'Runtime.enable', 'Log.enable'].map((m) => cmd(m)));
+
+let errors = [];
+listeners.add((m) => {
+  if (m.sessionId !== S) return;
+  if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
+  if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errors.push(`${m.params.entry.text} ${m.params.entry.url || ''}`);
+});
+const evalJs = async (expression) => {
+  const r = await cmd('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+  return r.result.value;
+};
+async function open(url, width, { reduced = false } = {}) {
+  await cmd('Emulation.setDeviceMetricsOverride', { width, height: width < 768 ? 780 : 900, deviceScaleFactor: 1, mobile: width < 768 });
+  await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] });
+  errors = [];
+  const loaded = new Promise((r) => { const fn = (m) => { if (m.sessionId === S && m.method === 'Page.loadEventFired') { listeners.delete(fn); r(); } }; listeners.add(fn); });
+  await cmd('Page.navigate', { url });
+  await loaded;
+  await evalJs('document.fonts.ready.then(() => 1)');
+  await sleep(350);
+}
+const key = async (k, code, keyCode, shift = false) => {
+  const modifiers = shift ? 8 : 0;
+  const text = k === 'Enter' ? '\r' : undefined; // Enter needs its text to activate buttons
+  await cmd('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: k, code, windowsVirtualKeyCode: keyCode, modifiers, text });
+  await cmd('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: keyCode, modifiers });
+  await sleep(60);
+};
+const tab = (shift) => key('Tab', 'Tab', 9, shift);
+const active = () => evalJs(`(() => { const a = document.activeElement; const cs = getComputedStyle(a);
+  return { id: a.id, cls: a.className?.baseVal ?? a.className, tag: a.tagName, href: a.getAttribute('href'), text: a.textContent.trim().slice(0, 40),
+    ring: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 || cs.boxShadow !== 'none' }; })()`);
+
+try {
+  // ---- 1. Every page × language × width ----
+  if (SHOTS) mkdirSync(SHOT_DIR, { recursive: true });
+  for (const lang of ['tr', 'en']) for (const id of PAGES) for (const w of WIDTHS) {
+    const url = `${BASE}${lang === 'en' ? '/en' : ''}/${id}.html`;
+    await open(url, w);
+    if (SHOTS) {
+      const { data } = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 62 });
+      writeFileSync(join(SHOT_DIR, `${lang}-${id}-${w}.jpg`), Buffer.from(data, 'base64'));
+    }
+    // Walk the page so lazy images load, then measure.
+    const m = await evalJs(`(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * .8) { scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); }
+      await new Promise(r => setTimeout(r, 400));
+      const broken = [...document.images].filter(i => i.complete && i.naturalWidth === 0).map(i => i.getAttribute('src'));
+      const res = { sw: document.documentElement.scrollWidth, iw: innerWidth, broken, h1: document.querySelectorAll('h1').length };
+      scrollTo(0, 0); return res; })()`);
+    const problems = [];
+    if (m.sw > m.iw) problems.push(`overflow ${m.sw}>${m.iw}`);
+    if (m.broken.length) problems.push(`broken images: ${m.broken.join(', ')}`);
+    if (m.h1 !== 1) problems.push(`${m.h1} h1 elements`);
+    if (errors.length) problems.push(`console: ${errors.slice(0, 3).join(' | ')}`);
+    record(`${lang}/${id} @${w}`, !problems.length, problems.join('; '));
+  }
+
+  // ---- 2. Reduced motion: both signature moments show their end state ----
+  for (const [lang, w] of [['tr', 1280], ['en', 360]]) {
+    await open(`${BASE}${lang === 'en' ? '/en' : ''}/index.html`, w, { reduced: true });
+    const r = await evalJs(`(() => {
+      const morph = document.querySelector('[data-module="plate-morph"]');
+      const formed = !!morph?.querySelector('.formed');
+      const scene = document.querySelector('.jr-scene');
+      const sizes = [...document.querySelectorAll('.jr-size')].filter(e => getComputedStyle(e).display !== 'none').length;
+      const steps = [...document.querySelectorAll('.jr-step')].filter(e => getComputedStyle(e).opacity === '1').length;
+      const cityR = getComputedStyle(document.querySelector('[data-module="city"]')).getPropertyValue('--r').trim();
+      return { formed, sceneHidden: !scene || getComputedStyle(scene).display === 'none', sizes, steps, cityR };
+    })()`);
+    const ok = r.formed && r.sceneHidden && r.sizes === 10 && r.steps === 10 && r.cityR === '90%';
+    record(`reduced motion ${lang} @${w}: full silhouette, all 10 topics with sizes, city open`, ok, JSON.stringify(r));
+  }
+  await open(`${BASE}/ilk-1000-gun.html`, 1280, { reduced: true });
+  record('reduced motion: 1000-day counter shows 1000 without counting', (await evalJs(`document.querySelector('[data-count-to]').textContent`)) === '1000');
+
+  // ---- 3. Keyboard ----
+  await open(`${BASE}/index.html`, 1280);
+  await tab();
+  let a = await active();
+  record('keyboard: first Tab reaches the skip link with a visible ring', a.href === '#main' && a.ring, JSON.stringify(a));
+  const seen = [];
+  for (let i = 0; i < 14; i++) { await tab(); seen.push(await active()); }
+  const lang = seen.find((x) => (x.cls || '').includes('lang'));
+  record('keyboard: header links and language switch are reachable with visible focus', !!lang && seen.every((x) => x.ring), seen.map((x) => x.text || x.cls).join(' › '));
+
+  await open(`${BASE}/index.html`, 360);
+  await evalJs(`document.querySelector('[data-menu-toggle]').focus()`);
+  await key('Enter', 'Enter', 13);
+  const opened = await evalJs(`({ open: document.documentElement.classList.contains('menu-open'), inMenu: !!document.activeElement.closest('#menu') })`);
+  for (let i = 0; i < 20; i++) await tab();
+  const trapped = await evalJs(`!!document.activeElement.closest('#menu, [data-menu-toggle]')`);
+  await key('Escape', 'Escape', 27);
+  const closed = await evalJs(`({ open: document.documentElement.classList.contains('menu-open'), back: document.activeElement.matches('[data-menu-toggle]') })`);
+  record('keyboard: mobile menu opens on Enter, keeps focus inside, Esc closes and returns focus', opened.open && opened.inMenu && trapped && !closed.open && closed.back, JSON.stringify({ opened, trapped, closed }));
+
+  await open(`${BASE}/iletisim.html`, 1280);
+  await evalJs(`document.querySelector('[data-copy]').focus()`);
+  const order = [];
+  for (let i = 0; i < 6; i++) { await tab(); const x = await active(); order.push(x.id || x.tag); }
+  const want = ['cf-name', 'cf-email', 'cf-subject', 'cf-message', 'BUTTON'];
+  const formOrder = want.every((id, i) => order.filter((o) => want.includes(o))[i] === id);
+  record('keyboard: contact form tab order is name › e-mail › subject › message › send', formOrder, order.join(' › '));
+  await evalJs(`document.querySelector('.contact-form [type=submit]').focus()`);
+  await key('Enter', 'Enter', 13);
+  const sub = await evalJs(`({ summary: document.querySelector('.form-summary').textContent, focus: document.activeElement.id })`);
+  record('keyboard: sending the empty form shows the summary and focuses the first invalid field', !!sub.summary && sub.focus === 'cf-name', JSON.stringify(sub));
+} finally {
+  ws.close();
+  chrome.kill();
+  await sleep(200);
+  rmSync(profile, { recursive: true, force: true });
+}
+
+const failed = results.filter((r) => !r.ok);
+console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
+process.exit(failed.length ? 1 : 0);

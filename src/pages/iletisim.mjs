@@ -18,16 +18,12 @@ export default (t) => {
   return `${pageHero({ t, title: t('pages.iletisim.title'), lead: c.lead })}
 <section class="section inner" data-module="contact">
   <div class="wrap contact-grid">
-    <div class="contact-side">
-      <div class="facts-card" data-rv>
+    <div class="facts-card contact-card" data-rv>
         <h2>${esc(t('secretariat.label'))}</h2>
         <p class="footer-company">${esc(t('secretariat.company'))}</p>
         <p class="contact-line">${icon('pin')}<span>${esc(t('secretariat.address'))}</span></p>
         <p class="contact-line">${icon('mail')}<a href="mailto:${esc(email)}">${esc(email)}</a></p>
         <button type="button" class="btn btn-soft btn-sm" data-copy="${esc(email)}" data-copied="${esc(c.copied)}">${esc(c.copy)}</button>
-      </div>
-      <iframe class="contact-map" title="${esc(c.mapTitle)}" loading="lazy" referrerpolicy="no-referrer"
-        src="https://www.openstreetmap.org/export/embed.html?bbox=32.70%2C39.86%2C32.98%2C39.98&amp;layer=mapnik"></iframe>
     </div>
     <form class="contact-form facts-card" novalidate data-rv aria-labelledby="cf-title" data-inactive="${esc(c.inactive.replace('{email}', email))}">
       <h2 id="cf-title">${esc(c.formTitle)}</h2>
@@ -41,6 +37,8 @@ export default (t) => {
       <button type="submit" class="btn btn-primary">${esc(c.send)}${icon('arrow')}</button>
       <p class="form-status" role="status" aria-live="polite"></p>
     </form>
+    <iframe class="contact-map" title="${esc(c.mapTitle)}" loading="lazy" referrerpolicy="no-referrer"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=32.70%2C39.86%2C32.98%2C39.98&amp;layer=mapnik"></iframe>
   </div>
 </section>`;
 };

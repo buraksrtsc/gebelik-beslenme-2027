@@ -3,7 +3,7 @@
   --bg: #fefffe; --raised: #ffffff; --tint: #eef4f4; --mint: #c4d6d7; --steel: #72a4c1;
   --ink: #061e6b; --ink-2: #4a5f80; --line: #d7e3e4;
   --primary: #0952b2; --primary-hover: #073f8a;
-  --accent: #ef7e79; --raspberry: #d6465a; --green: #46933d; --leaf: #7fb02a;
+  --accent: #ef7e79; --raspberry: #d6465a; --green: #2f6e28; --leaf: #7fb02a;
   --font: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r-sm: 10px; --r-md: 18px; --r-lg: 28px; --r-pill: 999px;
   --shadow-card: 0 18px 40px -24px rgba(6, 30, 107, .28);
@@ -282,7 +282,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* Live scene (JS on, motion allowed) */
 .jr-live .jr-scene { display: block; }
 .jr-live .jr-size { display: none; }
-.jr-live .jr-step { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; opacity: .38; transition: opacity var(--base) var(--ease); }
+.jr-live .jr-step { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; opacity: .66; transition: opacity var(--base) var(--ease); }
 .jr-live .jr-step.on { opacity: 1; }
 .jr-scene { position: sticky; top: 96px; height: calc(100vh - 128px); align-self: start; }
 .jr-card { position: relative; height: 100%; display: flex; flex-direction: column; padding: clamp(20px, 2.4vw, 36px); border-radius: var(--r-lg); background: #0b2a7d; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
@@ -362,7 +362,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .date-list li.fixed::before { background: var(--accent); box-shadow: 0 0 0 6px #fde9e7; }
 .date-label { font-size: 15px; font-weight: 600; color: var(--ink-2); }
 .date-value { font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; letter-spacing: -.02em; }
-.date-list li:not(.fixed) .date-value { color: var(--steel); }
+.date-list li:not(.fixed) .date-value { color: #4a7894; }
 @media (max-width: 1023px) { .dates-grid { grid-template-columns: 1fr; } }
 
 /* Sponsors */
@@ -482,13 +482,14 @@ details[open] .faq-plus::after { rotate: 0deg; }
 @media (max-width: 767px) { .cta-band { flex-direction: column; align-items: flex-start; } }
 
 /* Contact */
-.contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
-.contact-side { display: grid; gap: 20px; }
-.contact-side .footer-company { margin: 14px 0 12px; color: var(--ink); font-weight: 700; }
+.contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-areas: "card form" "map form"; gap: clamp(20px, 3vw, 40px) clamp(24px, 4vw, 56px); align-items: start; }
+.contact-card { grid-area: card; }
+.contact-form { grid-area: form; }
+.contact-card .footer-company { margin: 14px 0 12px; color: var(--ink); font-weight: 700; }
 .contact-line { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; overflow-wrap: anywhere; }
 .contact-line .ic { flex: none; width: 20px; height: 20px; margin-top: 3px; color: var(--accent); }
-.contact-side .btn { margin-top: 10px; }
-.contact-map { width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: var(--r-lg); background: var(--tint); }
+.contact-card .btn { margin-top: 10px; }
+.contact-map { grid-area: map; width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: var(--r-lg); background: var(--tint); }
 .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 20px 0 24px; }
 .field { display: grid; gap: 6px; }
 .field-wide { grid-column: 1 / -1; }
@@ -500,7 +501,7 @@ details[open] .faq-plus::after { rotate: 0deg; }
 .field-err { min-height: 1.3em; font-size: 14px; font-weight: 600; color: #b3263a; }
 .form-summary:not(:empty) { margin-top: 14px; padding: 12px 16px; border-radius: var(--r-sm); background: #fde9e7; color: #9b2f2a; font-weight: 600; }
 .form-status:not(:empty) { margin-top: 18px; padding: 14px 18px; border-radius: var(--r-sm); background: var(--tint); font-weight: 600; overflow-wrap: anywhere; }
-@media (max-width: 1023px) { .contact-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1023px) { .contact-grid { grid-template-columns: 1fr; grid-template-areas: "card" "form" "map"; } }
 @media (max-width: 599px) { .field-grid { grid-template-columns: 1fr; } }
 
 /* First 1000 days */
@@ -521,3 +522,4 @@ details[open] .faq-plus::after { rotate: 0deg; }
 .phase-list p { margin-top: 10px; color: var(--ink-2); }
 @media (max-width: 1023px) { .why-grid, .phase-list { grid-template-columns: 1fr; } }
 .cta-band .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.text-link { min-height: 44px; }

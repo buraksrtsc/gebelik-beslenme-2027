@@ -11,6 +11,8 @@ export function layout({ t, lang, pageId, title, body, ctx }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(t('site.description'))}">
+<meta name="theme-color" content="#061e6b">
+<link rel="icon" type="image/webp" href="${ctx.prefix}media/emblem-160.webp">
 <link rel="alternate" hreflang="tr" href="${trHref}">
 <link rel="alternate" hreflang="en" href="${enHref}">
 <link rel="alternate" hreflang="x-default" href="${trHref}">
