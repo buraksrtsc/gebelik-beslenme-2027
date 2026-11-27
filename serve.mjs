@@ -14,6 +14,17 @@ createServer(async (req, res) => {
   try { if ((await stat(file)).isDirectory()) file = join(file, 'index.html'); } catch {}
   try {
     const data = await readFile(file);
-    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(data);
+    const head = { 'content-type': MIME[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store', 'accept-ranges': 'bytes' };
+    // Safari only plays <video> from servers that answer byte ranges with 206.
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (m && (m[1] || m[2])) {
+      const size = data.length;
+      let start = m[1] ? +m[1] : size - +m[2], end = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+      if (start < 0) start = 0;
+      if (start >= size || start > end) { res.writeHead(416, { 'content-range': `bytes */${size}` }).end(); return; }
+      res.writeHead(206, { ...head, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': end - start + 1 }).end(data.subarray(start, end + 1));
+      return;
+    }
+    res.writeHead(200, { ...head, 'content-length': data.length }).end(data);
   } catch { res.writeHead(404, { 'content-type': 'text/plain' }).end('404'); }
 }).listen(PORT, () => console.log(`http://localhost:${PORT}/`));

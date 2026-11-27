@@ -187,6 +187,10 @@ try {
     return { paused: v.paused, t: v.currentTime, poster: v.getAttribute('poster') }; })()`);
   record('reduced motion: hero clip stays on its poster frame', hv.paused && hv.t === 0 && /hero-poster\.webp$/.test(hv.poster), JSON.stringify(hv));
 
+  // Safari plays <video> only from servers that answer byte ranges; the dev server must too.
+  const rr = await fetch(`${BASE}/media/hero/hero.mp4`, { headers: { Range: 'bytes=0-99' } });
+  record('dev server answers video byte ranges (Safari playback)', rr.status === 206 && /^bytes 0-99\//.test(rr.headers.get('content-range') || '') && (await rr.arrayBuffer()).byteLength === 100, `${rr.status} ${rr.headers.get('content-range')}`);
+
   // Hero shape: an arch window (round top, near-square foot) that matches the 7:9 clip, food chips outside it, the countdown card below it.
   for (const w of [1200, 1440, 1920]) {
     await open(`${BASE}/index.html`, w, { reduced: true });

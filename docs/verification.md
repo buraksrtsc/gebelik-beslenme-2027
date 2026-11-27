@@ -17,7 +17,7 @@ node tests/e2e/check.mjs      # ayrı terminalde: uçtan uca kontrol (headless C
 | Kontrol | Sonuç |
 |---|---|
 | `npm test` | 59/59 geçti |
-| 8 sayfa × TR/EN × 360/768/1280 px: konsol hatası yok, yatay taşma yok, kırık görsel yok, tek `h1` | 48/48 geçti (e2e toplam 64/64) |
+| 8 sayfa × TR/EN × 360/768/1280 px: konsol hatası yok, yatay taşma yok, kırık görsel yok, tek `h1` | 48/48 geçti (e2e toplam 65/65) |
 | Azaltılmış hareket (TR 1280, EN 360): tabak→silüet tam silüet, 40 haftalık yolculukta 10 konunun hepsi meyve boyutlarıyla görünür, Ankara görseli açık | geçti |
 | Klavye: ilk Tab "İçeriğe geç" bağlantısı, görünür odak halkası | geçti |
 | Klavye: başlık bağlantıları ve dil değiştirici sırayla ulaşılır, hepsinde görünür odak | geçti |

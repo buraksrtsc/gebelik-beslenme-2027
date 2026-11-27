@@ -201,7 +201,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero-orbit { position: absolute; inset: 0; --roll: 0%; }
 .hero-orbit::before { content: ""; position: absolute; inset: 7cqw; border: 1.5px dashed var(--mint); border-radius: 43cqw 43cqw 16cqw 16cqw; }
 .hero-orbit li {
-  position: absolute; left: 0; top: 0; width: 16cqw; aspect-ratio: 1;
+  position: absolute; left: 0; top: 0; width: 16cqw; height: 16cqw;
   offset-path: inset(7cqw round 43cqw 43cqw 16cqw 16cqw); offset-rotate: 0deg; offset-distance: calc(var(--i) * 12.5% + var(--roll));
   border-radius: 50%; background: #fff; padding: 5%; box-shadow: 0 14px 28px -16px rgba(6, 30, 107, .45);
 }
