@@ -31,180 +31,183 @@
     }
   },
   "hashas": {
-    "src": "media/placeholders/hashas.svg",
-    "w": 600,
-    "h": 600,
-    "placeholder": true,
+    "src": "media/food/hashas.webp",
+    "w": 540,
+    "h": 540,
+    "placeholder": false,
     "alt": {
       "tr": "Haşhaş tohumu",
       "en": "Poppy seed"
     }
   },
   "ahududu": {
-    "src": "media/placeholders/ahududu.svg",
+    "src": "media/food/ahududu.webp",
     "w": 600,
     "h": 600,
-    "placeholder": true,
+    "placeholder": false,
     "alt": {
       "tr": "Ahududu",
       "en": "Raspberry"
     }
   },
   "limon": {
-    "src": "media/placeholders/limon.svg",
+    "src": "media/food/limon.webp",
     "w": 600,
     "h": 600,
-    "placeholder": true,
+    "placeholder": false,
     "alt": {
       "tr": "Limon",
       "en": "Lemon"
     }
   },
   "avokado": {
-    "src": "media/placeholders/avokado.svg",
-    "w": 600,
-    "h": 600,
-    "placeholder": true,
+    "src": "media/food/avokado.webp",
+    "w": 360,
+    "h": 360,
+    "placeholder": false,
     "alt": {
       "tr": "Avokado",
       "en": "Avocado"
     }
   },
   "muz": {
-    "src": "media/placeholders/muz.svg",
-    "w": 600,
-    "h": 600,
-    "placeholder": true,
+    "src": "media/food/muz.webp",
+    "w": 348,
+    "h": 348,
+    "placeholder": false,
     "alt": {
       "tr": "Muz",
       "en": "Banana"
     }
   },
   "misir": {
-    "src": "media/placeholders/misir.svg",
-    "w": 600,
-    "h": 600,
-    "placeholder": true,
+    "src": "media/food/misir.webp",
+    "w": 360,
+    "h": 360,
+    "placeholder": false,
     "alt": {
       "tr": "Mısır",
       "en": "Corn"
     }
   },
   "patlican": {
-    "src": "media/placeholders/patlican.svg",
+    "src": "media/food/patlican.webp",
     "w": 600,
     "h": 600,
-    "placeholder": true,
+    "placeholder": false,
+    "credit": "Kullanıcı tarafından sağlandı",
     "alt": {
       "tr": "Patlıcan",
       "en": "Aubergine"
     }
   },
   "ananas": {
-    "src": "media/placeholders/ananas.svg",
+    "src": "media/food/ananas.webp",
     "w": 600,
     "h": 600,
-    "placeholder": true,
+    "placeholder": false,
     "alt": {
       "tr": "Ananas",
       "en": "Pineapple"
     }
   },
   "kavun": {
-    "src": "media/placeholders/kavun.svg",
+    "src": "media/food/kavun.webp",
     "w": 600,
     "h": 600,
-    "placeholder": true,
+    "placeholder": false,
     "alt": {
       "tr": "Kavun",
       "en": "Melon"
     }
   },
   "karpuz": {
-    "src": "media/placeholders/karpuz.svg",
-    "w": 600,
-    "h": 600,
-    "placeholder": true,
+    "src": "media/food/karpuz.webp",
+    "w": 405,
+    "h": 405,
+    "placeholder": false,
     "alt": {
       "tr": "Karpuz",
       "en": "Watermelon"
     }
   },
   "brokoli": {
-    "src": "media/placeholders/brokoli.svg",
-    "w": 600,
-    "h": 600,
-    "placeholder": true,
+    "src": "media/food/brokoli.webp",
+    "w": 405,
+    "h": 405,
+    "placeholder": false,
     "alt": {
       "tr": "Brokoli",
       "en": "Broccoli"
     }
   },
   "havuc": {
-    "src": "media/placeholders/havuc.svg",
-    "w": 600,
-    "h": 600,
-    "placeholder": true,
+    "src": "media/food/havuc.webp",
+    "w": 396,
+    "h": 396,
+    "placeholder": false,
     "alt": {
       "tr": "Havuç",
       "en": "Carrot"
     }
   },
   "ispanak": {
-    "src": "media/placeholders/ispanak.svg",
-    "w": 600,
-    "h": 600,
-    "placeholder": true,
+    "src": "media/food/ispanak.webp",
+    "w": 217,
+    "h": 217,
+    "placeholder": false,
     "alt": {
       "tr": "Ispanak",
       "en": "Spinach"
     }
   },
   "ceviz": {
-    "src": "media/placeholders/ceviz.svg",
-    "w": 600,
-    "h": 600,
-    "placeholder": true,
+    "src": "media/food/ceviz.webp",
+    "w": 405,
+    "h": 405,
+    "placeholder": false,
     "alt": {
       "tr": "Ceviz",
       "en": "Walnut"
     }
   },
   "yumurta": {
-    "src": "media/placeholders/yumurta.svg",
+    "src": "media/food/yumurta.webp",
     "w": 600,
     "h": 600,
-    "placeholder": true,
+    "placeholder": false,
+    "credit": "Unsplash, personalgraphic.com (UQawLoFS4uM)",
     "alt": {
       "tr": "Yumurta",
       "en": "Egg"
     }
   },
   "yogurt": {
-    "src": "media/placeholders/yogurt.svg",
+    "src": "media/food/yogurt.webp",
     "w": 600,
     "h": 600,
-    "placeholder": true,
+    "placeholder": false,
+    "credit": "Unsplash, micheile henderson (NFHeBysjCTI)",
     "alt": {
       "tr": "Yoğurt",
       "en": "Yogurt"
     }
   },
   "somon": {
-    "src": "media/placeholders/somon.svg",
+    "src": "media/food/somon.webp",
     "w": 600,
     "h": 600,
-    "placeholder": true,
+    "placeholder": false,
     "alt": {
       "tr": "Somon",
       "en": "Salmon"
     }
   },
   "nar": {
-    "src": "media/placeholders/nar.svg",
+    "src": "media/food/nar.webp",
     "w": 600,
     "h": 600,
-    "placeholder": true,
+    "placeholder": false,
     "alt": {
       "tr": "Nar",
       "en": "Pomegranate"

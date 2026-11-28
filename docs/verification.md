@@ -42,7 +42,11 @@ Headless Chrome şunları kanıtlamaz: iOS Safari'de `100svh` ve adres çubuğu 
 
 ## Yayın öncesi yapılacaklar
 
-1. **Görseller ve video** — `media/placeholders/` altındaki tüm yer tutucular lisanslı stok ile değişecek (hero videosu ve Ankara fotoğrafı bitti; Ankara: Pexels 13982992, orijinal frame). Anahtarlar `content/media.json`'da: `ankaraSkyline`, 10 meyve (`hashas` … `karpuz`), 8 besin (`brokoli` … `nar`). Dosyayı `media/` altına koy, `src`/`w`/`h` değerini güncelle, `npm run build`.
+1. **Görseller ve video** — 10 meyve ve 8 besin görseli `media/food/` altında yerinde (arka planı kesilmiş, kare WebP). Hero videosu ve Ankara fotoğrafı bitti (Ankara: Pexels 13982992, orijinal frame). Kalanlar:
+   - `muz`: önizleme dosyasından (348 px, gömülü dama deseni) üretildi; lisanslı tam sürümüyle değiştirilmeli.
+   - `ananas`: gömülü dama desenli önizlemeden geldi; lisans/atıf kaynağı doğrulanmalı.
+   - Kullanıcının verdiği görsellerin (hashas, ahududu, limon, avokado, muz, misir, patlican, ananas, kavun, karpuz, brokoli, havuc, ispanak, ceviz, somon, nar) lisansı kullanıcıya ait; `yumurta` ve `yogurt` Unsplash Lisansı (atıf `credit` alanında).
+   - `ankaraSkyline` girdisi kullanılmıyor (hâlâ yer tutucu); kaldırılabilir.
 2. **Mekân** — kesinleşince `content/*.json` içinde `city` ve `inner.genel.info` (Yer) alanlarına eklenecek. İletişim haritası şimdilik sekretarya adresini (Kayık Sk. 1/A, Çankaya / Ankara) gösteriyor (`src/pages/iletisim.mjs`).
 3. **Kurullar** — `kurullar.html` dört bölüm (`#baskan`, `#duzenleme`, `#bilimsel`, `#danisma`) henüz isimsiz; isimler gelince doldurulacak.
 4. **Kayıt bağlantısı** — `content/*.json` → `site.registerUrl` şu an `#` (tıklayınca "yakında" bildirimi). Kayıt sistemi hazır olunca adres yazılacak; tüm "Kayıt ol" düğmeleri kendiliğinden bağlanır.
