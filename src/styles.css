@@ -109,7 +109,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* The header bar never has room for every label on one line, so multi-word labels break in two. */
 .nav-link { line-height: 1.15; text-align: center; }
 .nav-link .nl-2 { display: block; }
-@media (min-width: 1600px) { .header-in { max-width: calc(var(--wrap) + 160px + 2 * var(--gutter)); } }
 @media (max-width: 1439px) {
   .nav-link { padding-inline: 8px; font-size: 13px; }
   .nav-link::after { left: 8px; right: 8px; }
@@ -179,56 +178,64 @@ ul { margin: 0; padding: 0; list-style: none; }
 .h2 { font-size: clamp(30px, 4vw, 52px); }
 
 /* ============ Hero ============ */
-.hero { position: relative; min-height: 100svh; padding: calc(var(--header-h) + 32px) 0 clamp(110px, 14vw, 190px); overflow: hidden; display: flex; align-items: center; }
-.hero-waves { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.hero-waves path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
-.hero-waves path:first-child { stroke: var(--mint); } .hero-waves path:last-child { stroke: #dbe7f0; }
-.hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: clamp(32px, 5vw, 72px); }
-.hero-title { font-size: clamp(40px, 5.6vw, 82px); line-height: 1.0; }
+/* Sizes follow the reference hero at 1440×900: copy starts 136px down, a 630 : 537 split with a ~58px gap,
+   then a ~31vw panorama band that rises ~120px under the buttons. */
+.hero { --scape-h: clamp(240px, min(31vw, 36svh), 520px); position: relative; display: flex; flex-direction: column; min-height: 100svh; padding-top: calc(var(--header-h) + clamp(8px, 2svh, 20px)); overflow-x: clip; overflow-y: visible; background: linear-gradient(180deg, var(--bg) 0%, #f5f8fa 100%); }
+.hero-grid { flex: 1 0 auto; position: relative; z-index: 2; display: grid; grid-template-columns: 1.17fr 1fr; align-items: start; gap: clamp(32px, 4vw, 58px); }
+/* The copy block sits on the arch's vertical centre. */
+.hero-copy { align-self: center; margin-top: -4svh; }
+.hero-title { font-size: clamp(36px, 4.2vw, 64px); line-height: 1.02; }
+/* One line per title row (TR: "Gebelik ve Beslenme" / "Kongresi"); 4.2vw keeps the long row inside the copy column. */
+.hero-line { display: block; }
 .hero-eyebrow { display: block; font-size: max(.32em, 16px); letter-spacing: 0; color: var(--primary); margin-bottom: .5em; }
 .hero-lead { margin-top: 20px; max-width: 44ch; font-size: clamp(16px, 1.3vw, 19px); color: var(--ink-2); }
 .hero-meta { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 28px; font-weight: 700; }
 .hero-meta li { display: flex; align-items: center; gap: 8px; }
 .hero-meta .ic { color: var(--accent); }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.hero-cta .btn-ghost { background: var(--raised); }
 .hero-cta .ic { width: 18px; height: 18px; transition: transform var(--fast) var(--ease); }
 .hero-cta .btn:hover .ic { transform: translateX(3px); }
-/* Arch window: the visual is 5:6, the clip window 70×90 cqw (7:9, matches a 720×926 clip) with a round top and a soft foot;
-   the food chips ride the same arch 8 cqw outside it, and scrolling slides them along it (--roll). */
-.hero-visual { position: relative; width: min(100%, 520px); aspect-ratio: 5 / 6; justify-self: end; container-type: inline-size; will-change: transform; }
+/* Arch window: the visual is 5:6, the clip window 70×90 cqw (7:9, matches a 720×926 clip) with a round top and a soft foot. */
+.hero-visual { position: relative; width: min(100%, 580px, 56svh); margin: -2svh clamp(0px, 3vw, 56px) 0 0; aspect-ratio: 5 / 6; justify-self: end; container-type: inline-size; will-change: transform; }
 .hero-disc { position: absolute; left: 15cqw; top: 15cqw; width: 70cqw; height: 90cqw; border-radius: 35cqw 35cqw 8cqw 8cqw; overflow: hidden; background: var(--tint); box-shadow: 0 40px 80px -40px rgba(6, 30, 107, .45); }
 .hero-media { width: 100%; height: 100%; object-fit: cover; }
-.hero-orbit { position: absolute; inset: 0; --roll: 0%; }
-.hero-orbit::before { content: ""; position: absolute; inset: 7cqw; border: 1.5px dashed var(--mint); border-radius: 43cqw 43cqw 16cqw 16cqw; }
-.hero-orbit li {
-  position: absolute; left: 0; top: 0; width: 16cqw; height: 16cqw;
-  offset-path: inset(7cqw round 43cqw 43cqw 16cqw 16cqw); offset-rotate: 0deg; offset-distance: calc(var(--i) * 12.5% + var(--roll));
-  border-radius: 50%; background: #fff; padding: 5%; box-shadow: 0 14px 28px -16px rgba(6, 30, 107, .45);
-}
-/* Browsers without offset-path shapes: the same eight spots on the arch, fixed. */
-@supports not (offset-path: inset(1px)) {
-  .hero-orbit li { left: calc(var(--x) * 1cqw - 8cqw); top: calc(var(--y) * 1cqw - 8cqw); }
-  .hero-orbit li:nth-child(1) { --x: 50; --y: 7; } .hero-orbit li:nth-child(2) { --x: 85.4; --y: 25.6; }
-  .hero-orbit li:nth-child(3) { --x: 93; --y: 65.8; } .hero-orbit li:nth-child(4) { --x: 89.6; --y: 106.7; }
-  .hero-orbit li:nth-child(5) { --x: 50; --y: 113; } .hero-orbit li:nth-child(6) { --x: 10.4; --y: 106.7; }
-  .hero-orbit li:nth-child(7) { --x: 7; --y: 65.8; } .hero-orbit li:nth-child(8) { --x: 14.6; --y: 25.6; }
-}
-.hero-orbit img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.hero-skyline { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(64px, 9vw, 140px); fill: var(--mint); pointer-events: none; }
+/* A thin frame 6 cqw outside the arch, with one accent dot at its crown. */
+.hero-visual::before { content: ""; position: absolute; inset: 9cqw; border: 1.5px solid var(--mint); border-radius: 41cqw 41cqw 14cqw 14cqw; pointer-events: none; }
+.hero-visual::after { content: ""; position: absolute; left: 50%; top: 9cqw; width: 3cqw; height: 3cqw; margin: -1.5cqw; border-radius: 50%; background: var(--accent); }
+/* Panorama band: photo plane on the left fading up into the page, wave planes sweeping in from the lower left. */
+.hero-scape { flex: none; position: relative; z-index: 1; height: var(--scape-h); margin-top: clamp(-150px, -9vw, -32px); pointer-events: none; }
+.hs-photo { position: absolute; left: 0; bottom: 0; width: 70%; height: 97%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.55) 14%, #000 30%), linear-gradient(90deg, #000 72%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.55) 14%, #000 30%), linear-gradient(90deg, #000 72%, transparent 100%); mask-composite: intersect; }
+.hs-city { width: 100%; height: 100%; object-fit: cover; object-position: 38% 100%; transform: scale(1.06); transform-origin: 50% 100%; }
+.hs-waves { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-scape[data-enter] { animation-name: enter-scape; animation-duration: 1400ms; }
+@keyframes enter-scape { from { opacity: 0; transform: translateY(40px); } }
 [data-enter] { animation: enter 900ms var(--ease) calc(var(--e, 0) * 90ms + 120ms) both; }
 .hero-visual[data-enter] { animation-name: enter-disc; animation-duration: 1200ms; }
 @keyframes enter { from { opacity: 0; transform: translateY(18px); } }
 @keyframes enter-disc { from { opacity: 0; transform: scale(.92); } }
 @media (max-width: 1023px) {
-  .hero { min-height: 0; }
   .hero-grid { grid-template-columns: 1fr; }
-  .hero-visual { justify-self: center; width: min(72vw, 400px); }
-  .hero-waves { opacity: .6; }
+  .hero-copy { margin-top: 0; }
+  .hero-visual { justify-self: center; width: min(80vw, 440px); margin: 0; }
+  .hero-scape { margin-top: -24px; height: clamp(220px, 56vw, 400px); }
+  .hs-photo { width: 100%; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%); mask-image: linear-gradient(180deg, transparent 0%, #000 38%); }
 }
 
 /* ============ Countdown (inside the hero, lower right) ============ */
-.hero-cd { position: absolute; left: 0; right: 0; bottom: clamp(14px, 2.2vw, 34px); z-index: 2; pointer-events: none; }
+/* The card straddles the hero's bottom edge: about half over the wave band, half on the page below. */
+.hero-cd { position: absolute; left: 0; right: 0; top: calc(100% - 72px); z-index: 3; pointer-events: none; }
+/* The card runs out to the page's right edge at 77% size; the button keeps a small gap from that edge.
+   The Ankara section below starts where the card ends. */
+.hero + .city { padding-top: 48px; }
 .hero-cd-in { display: flex; justify-content: flex-end; }
+.hero-cd .hero-cd-in { max-width: none; padding-right: 0; }
+/* Fine-tuning knobs (set live with ?ayar): offset and size of the card. */
+.hero-cd { --cd-x: 0px; --cd-y: 0px; --cd-s: .77; }
+.hero-cd-card { transform: translate(var(--cd-x), var(--cd-y)) scale(var(--cd-s)); transform-origin: right center; }
+.hero-cd-in > .hero-cd-card { border-right: 0; border-radius: var(--r-lg) 0 0 var(--r-lg); padding-right: calc(var(--gutter) + 16px); }
 .hero-cd-card {
   pointer-events: auto; display: flex; align-items: center; gap: clamp(16px, 2vw, 32px);
   padding: 18px 18px 18px 30px; border-radius: var(--r-lg); background: rgba(254, 255, 254, .9);
@@ -240,18 +247,35 @@ ul { margin: 0; padding: 0; list-style: none; }
 .cd-unit { display: flex; flex-direction: column-reverse; align-items: center; padding: 14px 16px 10px; border-radius: var(--r-md); background: var(--tint); }
 .cd-unit dd { margin: 0; font-size: clamp(30px, 3.1vw, 46px); font-weight: 800; line-height: 1; color: var(--primary); font-variant-numeric: tabular-nums; }
 .cd-unit dt { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.cd-cta {
+  display: inline-flex; align-items: center; gap: 14px; flex: none; min-height: 54px; padding: 6px 6px 6px 24px; margin-left: clamp(4px, 1vw, 16px);
+  border-radius: var(--r-md); background: var(--raspberry); color: #fff; text-decoration: none;
+  font: 800 14px/1 var(--font); letter-spacing: .12em; text-transform: uppercase;
+  box-shadow: 0 14px 26px -14px rgba(214, 70, 90, .8); transition: transform var(--fast) var(--ease), background-color var(--fast);
+}
+.cd-cta:hover { transform: translateY(-2px); background: #bf3549; }
+.cd-cta:active { transform: translateY(0) scale(.98); }
+.cd-cta-ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #fff; color: var(--raspberry); box-shadow: 0 0 0 3px rgba(255, 255, 255, .35); }
+.cd-cta-ic .ic { width: 18px; height: 18px; transition: transform var(--fast) var(--ease); }
+.cd-cta:hover .cd-cta-ic .ic { transform: translateX(2px); }
 .hero-cd.done .cd-units { display: none; }
 .hero-cd.done .cd-title { max-width: none; padding-right: 10px; }
 @media (max-width: 1023px) {
-  .hero { flex-direction: column; align-items: stretch; }
-  .hero-cd { position: relative; bottom: auto; margin-top: 36px; }
+  .hero { display: flex; flex-direction: column; }
+  .hero-cd { position: relative; top: auto; order: 2; margin-top: 12px; }
+  .hero-cd-card { transform: none; }
+  .hero-scape { order: 3; }
   .hero-cd-in { justify-content: center; }
+  .hero-cd .hero-cd-in { padding-right: var(--gutter); }
+  .hero-cd-in > .hero-cd-card { border-right: 1px solid var(--line); border-radius: var(--r-lg); padding-right: 18px; }
+  .hero + .city { padding-top: clamp(40px, 5vw, 72px); }
 }
 @media (max-width: 599px) {
   .hero-cd-card { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; width: 100%; }
   .cd-title { max-width: none; text-align: center; }
   .cd-units { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cd-unit { padding-inline: 4px; }
+  .cd-cta { justify-content: space-between; margin-left: 0; }
 }
 
 /* ============ About + signature morph ============ */

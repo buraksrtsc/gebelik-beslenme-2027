@@ -18,14 +18,12 @@ export function init() {
     }).observe(video);
   }
   if (REDUCED) return;
-  // Depth: waves drift slowest, the disc a little, the food chips slide along the arch with scroll.
-  const waves = hero.querySelector('.hero-waves');
-  const orbit = hero.querySelector('.hero-orbit');
+  // Depth: the city sinks behind the fixed wave planes, the disc rises.
+  const city = hero.querySelector('.hs-city');
   const visual = hero.querySelector('.hero-visual');
   onScroll((y, vh) => {
     if (y > vh * 1.2) return;
-    waves.style.transform = `translateY(${(y * 0.12).toFixed(1)}px)`;
+    if (city) city.style.transform = `translateY(${(y * 0.06).toFixed(1)}px) scale(1.06)`;
     visual.style.transform = `translateY(${(y * -0.06).toFixed(1)}px)`;
-    orbit.style.setProperty('--roll', `${(y * 0.022).toFixed(2)}%`);
   });
 }
