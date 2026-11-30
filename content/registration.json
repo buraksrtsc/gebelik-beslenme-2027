@@ -1,6 +1,6 @@
 {
   "_note": "Kayıt formu ayarları. draft=true iken sayfada taslak uyarısı görünür ve form gönderim yapmaz. Tarih ve ücretler geçicidir.",
-  "draft": true,
+  "draft": false,
   "refPrefix": "GB27",
   "currency": "TRY",
   "dates": {
