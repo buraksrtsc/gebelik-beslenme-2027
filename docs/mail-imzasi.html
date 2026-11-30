@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sekretarya Mail İmzası</title>
+<style>
+  :root { --bg:#f7fafa; --ink:#061e6b; --muted:#5a6880; --line:#d7e3e4; --accent:#ef7e79; }
+  body { margin:0; background:var(--bg); font-family:Montserrat, Arial, sans-serif; color:var(--ink); }
+  .wrap { max-width:720px; margin:0 auto; padding:40px 16px 64px; }
+  h1 { font-size:20px; margin:0 0 6px; }
+  p.help { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 24px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:28px 24px; overflow-x:auto; }
+  .bar { display:flex; gap:12px; align-items:center; margin-top:16px; flex-wrap:wrap; }
+  button { font:600 14px Montserrat, Arial, sans-serif; background:var(--ink); color:#fff; border:0; border-radius:8px; padding:11px 18px; cursor:pointer; }
+  button:hover { background:#0952b2; }
+  #durum { font-size:14px; color:#1f7a4d; }
+  ol { color:var(--muted); font-size:14px; line-height:1.7; padding-left:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kongre sekretaryası mail imzası</h1>
+  <p class="help">Aşağıdaki imzayı “İmzayı kopyala” düğmesiyle kopyalayıp e-posta programının imza ayarına yapıştırın.</p>
+
+  <div class="card">
+    <!-- İMZA BAŞLANGICI: yalnızca tablo ve satır içi stil, Outlook / Gmail / Apple Mail uyumlu -->
+    <div id="imza">
+    <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:Montserrat,Arial,Helvetica,sans-serif;color:#061e6b;">
+      <tr>
+        <td valign="top" style="padding:0 18px 0 0;">
+          <a href="https://simpleevent.com.tr/gebes2027/" style="text-decoration:none;">
+            <img src="https://simpleevent.com.tr/gebes2027/media/email/amblem.png" width="88" height="87" alt="Gebelik ve Beslenme Kongresi" style="display:block;border:0;width:88px;height:87px;">
+          </a>
+        </td>
+        <td valign="top" style="border-left:2px solid #ef7e79;padding:0 0 0 18px;">
+          <p style="margin:0;font-size:11px;line-height:16px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#ef7e79;">Kongre Sekretaryası</p>
+          <p style="margin:4px 0 0;font-size:16px;line-height:21px;font-weight:800;color:#061e6b;">2. Ulusal Gebelik ve Beslenme Kongresi</p>
+          <p style="margin:2px 0 0;font-size:13px;line-height:19px;font-weight:600;color:#2f6e28;">3–4 Aralık 2027 &nbsp;·&nbsp; Ankara</p>
+          <p style="margin:10px 0 0;font-size:13px;line-height:20px;color:#4a5f80;">
+            <a href="tel:+908502597850" style="color:#061e6b;text-decoration:none;font-weight:600;">+90 850 259 78 50</a><br>
+            <a href="mailto:gebelikvebeslenme@simpleevent.com.tr" style="color:#061e6b;text-decoration:none;font-weight:600;">gebelikvebeslenme@simpleevent.com.tr</a><br>
+            <a href="https://simpleevent.com.tr/gebes2027/" style="color:#0952b2;text-decoration:none;">simpleevent.com.tr/gebes2027</a>
+          </p>
+          <p style="margin:8px 0 0;font-size:11px;line-height:16px;color:#5a6880;">Simple Event Turizm Organizasyon Ltd. Şti.<br>Kayık Sk. 1/A Çankaya / Ankara</p>
+        </td>
+      </tr>
+    </table>
+    </div>
+    <!-- İMZA SONU -->
+  </div>
+
+  <div class="bar">
+    <button type="button" id="kopyala">İmzayı kopyala</button>
+    <span id="durum" role="status"></span>
+  </div>
+
+  <ol>
+    <li><b>Gmail:</b> Ayarlar → Tüm ayarları göster → İmza → yeni imza → yapıştır.</li>
+    <li><b>Outlook:</b> Ayarlar → Posta → Oluştur ve yanıtla → E-posta imzası → yapıştır.</li>
+    <li><b>Apple Mail:</b> Ayarlar → İmzalar → + → yapıştır (“Her zaman ileti yazı tipimi kullan” işaretini kaldırın).</li>
+  </ol>
+</div>
+<script>
+  var LIVE = 'https://simpleevent.com.tr/gebes2027/media/email/amblem.png';
+  var img = document.querySelector('#imza img');
+  // Önizleme: canlı görsel henüz yayında değilse yerel kopyayı göster (kopyalarken canlı adres kullanılır).
+  img.onerror = function () { img.onerror = null; img.src = '../media/email/amblem.png'; };
+  document.getElementById('kopyala').onclick = async function () {
+    var html = document.getElementById('imza').innerHTML.split(img.getAttribute('src')).join(LIVE);
+    var durum = document.getElementById('durum');
+    try {
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([document.getElementById('imza').innerText], { type: 'text/plain' })
+      })]);
+      durum.textContent = 'Kopyalandı. İmza ayarına yapıştırabilirsiniz.';
+    } catch (e) {
+      var r = document.createRange(); r.selectNodeContents(document.getElementById('imza'));
+      var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      durum.textContent = 'İmza seçildi; Cmd+C ile kopyalayın.';
+    }
+  };
+</script>
+</body>
+</html>
