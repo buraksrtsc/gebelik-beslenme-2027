@@ -28,9 +28,9 @@
     <div id="imza">
     <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:Montserrat,Arial,Helvetica,sans-serif;color:#061e6b;">
       <tr>
-        <td valign="top" style="padding:0 18px 0 0;">
+        <td valign="middle" style="padding:0 20px 0 0;">
           <a href="https://simpleevent.com.tr/gebes2027/" style="text-decoration:none;">
-            <img src="https://simpleevent.com.tr/gebes2027/media/email/amblem.png" width="88" height="87" alt="Gebelik ve Beslenme Kongresi" style="display:block;border:0;width:88px;height:87px;">
+            <img src="https://simpleevent.com.tr/gebes2027/media/email/gebes-logo.png" width="112" height="104" alt="Gebelik ve Beslenme Derneği" style="display:block;border:0;width:112px;height:104px;">
           </a>
         </td>
         <td valign="top" style="border-left:2px solid #ef7e79;padding:0 0 0 18px;">
@@ -42,7 +42,24 @@
             <a href="mailto:gebelikvebeslenme@simpleevent.com.tr" style="color:#061e6b;text-decoration:none;font-weight:600;">gebelikvebeslenme@simpleevent.com.tr</a><br>
             <a href="https://simpleevent.com.tr/gebes2027/" style="color:#0952b2;text-decoration:none;">simpleevent.com.tr/gebes2027</a>
           </p>
-          <p style="margin:8px 0 0;font-size:11px;line-height:16px;color:#5a6880;">Simple Event Turizm Organizasyon Ltd. Şti.<br>Kayık Sk. 1/A Çankaya / Ankara</p>
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2" style="padding:16px 0 0;">
+          <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;border-top:1px solid #d7e3e4;">
+            <tr>
+              <td valign="middle" style="padding:14px 18px 0 0;">
+                <a href="https://www.simpleevent.com.tr" style="text-decoration:none;">
+                  <img src="https://simpleevent.com.tr/gebes2027/media/email/simpleevent-logo.png" width="112" height="36" alt="Simple Event" style="display:block;border:0;width:112px;height:36px;">
+                </a>
+              </td>
+              <td valign="middle" style="padding:14px 0 0;font-size:11px;line-height:16px;color:#5a6880;">
+                <span style="font-weight:700;color:#061e6b;">Simple Event Tur. Org. Eğt. Ter. ve Oto. Tic. Ltd. Şti.</span><br>
+                Seyranbağları Mah. Kayık Sk. No:1/A Çankaya / Ankara<br>
+                <a href="https://www.simpleevent.com.tr" style="color:#5a6880;text-decoration:none;">www.simpleevent.com.tr</a>
+              </td>
+            </tr>
+          </table>
         </td>
       </tr>
     </table>
@@ -62,12 +79,8 @@
   </ol>
 </div>
 <script>
-  var LIVE = 'https://simpleevent.com.tr/gebes2027/media/email/amblem.png';
-  var img = document.querySelector('#imza img');
-  // Önizleme: canlı görsel henüz yayında değilse yerel kopyayı göster (kopyalarken canlı adres kullanılır).
-  img.onerror = function () { img.onerror = null; img.src = '../media/email/amblem.png'; };
   document.getElementById('kopyala').onclick = async function () {
-    var html = document.getElementById('imza').innerHTML.split(img.getAttribute('src')).join(LIVE);
+    var html = document.getElementById('imza').innerHTML;
     var durum = document.getElementById('durum');
     try {
       await navigator.clipboard.write([new ClipboardItem({
