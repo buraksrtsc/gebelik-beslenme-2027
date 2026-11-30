@@ -37,7 +37,7 @@ test('TC kimlik: bilinen sahte, kısa/uzun, 0 ile başlayan ve harfli numaralar 
 
 test('e-posta: tam bir @ ve uzantılı alan adı gerekir', () => {
   for (const v of ['ad@alan.com', 'ad.soyad@uni.edu.tr', 'a+b@x.co']) assert.equal(isValidEmail(v), true, v);
-  for (const v of ['adalan.com', 'a@@b.com', '@b.com', 'a@', 'a@b', 'a@b.c', 'a b@c.com', 'a@b..com', 'a@.com', 'a@b.com.', 'a@b@c.com']) {
+  for (const v of ['a,b@x.com', 'a<b>@x.com', 'a"b@x.com', 'adalan.com', 'a@@b.com', '@b.com', 'a@', 'a@b', 'a@b.c', 'a b@c.com', 'a@b..com', 'a@.com', 'a@b.com.', 'a@b@c.com']) {
     assert.equal(isValidEmail(v), false, v);
   }
 });

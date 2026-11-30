@@ -13,6 +13,7 @@ function is_valid_email($value): bool
     $parts = explode('@', $v);
     if (count($parts) !== 2) return false;
     [$local, $domain] = $parts;
+    if (!preg_match("/^[A-Za-z0-9!#$%&'*+\\/=?^_`{|}~.-]+$/", $local)) return false;
     if ($local === '' || $local[0] === '.' || substr($local, -1) === '.' || strpos($local, '..') !== false) return false;
     $labels = explode('.', $domain);
     if (count($labels) < 2) return false;

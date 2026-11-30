@@ -50,10 +50,22 @@ function me(): ?array
         $u = null;
         if (!empty($_SESSION['uid'])) {
             $u = db_one('SELECT * FROM users WHERE id = ? AND active = 1', [(int) $_SESSION['uid']]);
-            if (!$u) $_SESSION = [];
+            // A password change or reset ends every other session of that account.
+            if (!$u || !hash_equals(pass_stamp($u['pass_hash']), (string) ($_SESSION['ps'] ?? ''))) { $_SESSION = ['csrf' => $_SESSION['csrf'] ?? bin2hex(random_bytes(32)), 'seen' => time()]; $u = null; }
         }
     }
     return $u;
+}
+
+function pass_stamp(string $hash): string { return substr(hash('sha256', $hash), 0, 16); }
+
+// Starts a signed-in session for a user (after login, setup or a password change).
+function sign_in(array $u): void
+{
+    session_regenerate_id(true);
+    $_SESSION['uid'] = (int) $u['id'];
+    $_SESSION['ps'] = pass_stamp($u['pass_hash']);
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
 
 function can(string $role): bool
@@ -96,7 +108,14 @@ function post(string $k, int $max = 500): string
 {
     $v = $_POST[$k] ?? '';
     if (!is_string($v)) return '';
-    return mb_substr(trim(preg_replace('/[^\P{C}\n]/u', '', str_replace("\r\n", "\n", $v))), 0, $max);
+    return mb_substr(trim((string) preg_replace('/[^\P{C}\n]/u', '', str_replace("\r\n", "\n", $v))), 0, $max);
+}
+
+// A posted value as typed (passwords, keys); anything that is not a string counts as empty.
+function post_raw(string $k): string
+{
+    $v = $_POST[$k] ?? '';
+    return is_string($v) ? $v : '';
 }
 
 function new_password(): string
@@ -107,19 +126,23 @@ function new_password(): string
     return $p;
 }
 
-// Eight failed tries per address or per account in 15 minutes, then a pause.
+// Eight failed tries from one address, or thirty against one account, in 15 minutes, then a pause.
+// The account limit is higher so a stranger cannot lock a colleague out on their own.
 function login_blocked(string $email): bool
 {
     $since = date('Y-m-d H:i:s', time() - 900);
-    $r = db_one('SELECT COUNT(*) AS n FROM login_attempts WHERE created_at > ? AND (ip = ? OR email = ?)', [$since, client_ip(), $email]);
-    return (int) $r['n'] >= 8;
+    $ip = db_one('SELECT COUNT(*) AS n FROM login_attempts WHERE created_at > ? AND ip = ?', [$since, client_ip()]);
+    $acc = db_one('SELECT COUNT(*) AS n FROM login_attempts WHERE created_at > ? AND email = ?', [$since, $email]);
+    return (int) $ip['n'] >= 8 || (int) $acc['n'] >= 30;
 }
 
 function login_try(string $email, string $pass): ?array
 {
     $u = db_one('SELECT * FROM users WHERE email = ?', [$email]);
     // Same work whether or not the account exists, so timing does not reveal accounts.
-    $hash = $u['pass_hash'] ?? password_hash(bin2hex(random_bytes(8)), PASSWORD_DEFAULT);
+    // A real hash of a random string, so an unknown e-mail costs the same check as a real one.
+    static $dummy = '$2y$12$DjOQ6P.XredshjTzMkW6xOepLXLxO9p7bnnoffwsdewZFPReDcq0G';
+    $hash = $u['pass_hash'] ?? $dummy;
     $ok = password_verify($pass, $hash) && $u && (int) $u['active'] === 1;
     if (!$ok) {
         db_run('INSERT INTO login_attempts (ip, email, created_at) VALUES (?, ?, ?)', [client_ip(), $email, now()]);

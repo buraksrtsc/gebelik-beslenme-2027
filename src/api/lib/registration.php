@@ -157,7 +157,9 @@ function reg_selection(array $c): array
 function reg_course_counts(): array
 {
     $n = [];
-    foreach (db_all("SELECT data FROM registrations WHERE status <> 'cancelled'") as $r) {
+    // An unpaid registration holds its seat only until its payment is due.
+    $due = date('Y-m-d H:i:s', time() - 86400 * ((int) (reg_cfg()['payment']['dueDays'] ?? 7) + 1));
+    foreach (db_all("SELECT data FROM registrations WHERE status <> 'cancelled' AND (status <> 'pending' OR created_at > ?)", [$due]) as $r) {
         $d = json_decode($r['data'], true);
         foreach ($d['input']['courses'] ?? [] as $id) $n[$id] = ($n[$id] ?? 0) + 1;
     }

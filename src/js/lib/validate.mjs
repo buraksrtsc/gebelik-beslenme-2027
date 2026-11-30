@@ -14,6 +14,7 @@ export function isValidEmail(value) {
   const parts = v.split('@');
   if (parts.length !== 2) return false;
   const [local, domain] = parts;
+  if (!/^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+$/.test(local)) return false;
   if (!local || local.startsWith('.') || local.endsWith('.') || local.includes('..')) return false;
   const labels = domain.split('.');
   if (labels.length < 2 || labels.some((l) => !l || !/^[a-z0-9-]+$/i.test(l) || l.startsWith('-') || l.endsWith('-'))) return false;

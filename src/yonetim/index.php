@@ -51,9 +51,9 @@ function page_setup(bool $isPost): void
     if ($isPost) {
         $name = post('name', 120);
         $email = mb_strtolower(post('email', 190));
-        $pass = (string) ($_POST['password'] ?? '');
+        $pass = post_raw('password');
         if (login_blocked('setup')) $err = 'Çok fazla deneme yapıldı. 15 dakika sonra yeniden deneyin.';
-        elseif (!hash_equals($token, (string) ($_POST['token'] ?? ''))) {
+        elseif (!hash_equals($token, post_raw('token'))) {
             db_run('INSERT INTO login_attempts (ip, email, created_at) VALUES (?, ?, ?)', [client_ip(), 'setup', now()]);
             $err = 'Kurulum anahtarı yanlış.';
         } elseif ($name === '' || !is_valid_email($email)) $err = 'Ad ve geçerli bir e-posta girin.';
@@ -63,8 +63,7 @@ function page_setup(bool $isPost): void
                 [$email, $name, 'admin', password_hash($pass, PASSWORD_DEFAULT), now()]);
             $id = (int) db()->lastInsertId();
             audit($id, null, 'setup', $email);
-            session_regenerate_id(true);
-            $_SESSION['uid'] = $id;
+            sign_in(db_one('SELECT * FROM users WHERE id = ?', [$id]));
             flash('Yönetici hesabınız açıldı. Diğer kullanıcıları "Kullanıcılar" sayfasından ekleyebilirsiniz.');
             go('?');
         }
@@ -87,12 +86,10 @@ function page_login(bool $isPost): void
     $email = '';
     if ($isPost && ($_GET['p'] ?? '') === 'giris') {
         $email = mb_strtolower(post('email', 190));
-        $pass = (string) ($_POST['password'] ?? '');
+        $pass = post_raw('password');
         if (login_blocked($email)) $err = 'Çok fazla hatalı deneme yapıldı. 15 dakika sonra yeniden deneyin.';
         elseif ($u = login_try($email, $pass)) {
-            session_regenerate_id(true);
-            $_SESSION['uid'] = (int) $u['id'];
-            $_SESSION['csrf'] = bin2hex(random_bytes(32));
+            sign_in($u);
             audit((int) $u['id'], null, 'login');
             go('?');
         } else $err = 'E-posta ya da şifre yanlış.';
@@ -196,7 +193,7 @@ function page_detail(bool $isPost): void
     $back = '?p=kayit&id=' . $id;
     if ($isPost) {
         require_role('editor');
-        detail_action($row, (string) ($_POST['a'] ?? ''), (int) me()['id']);
+        detail_action($row, post_raw('a'), (int) me()['id']);
         go($back);
     }
 
@@ -436,11 +433,11 @@ function page_users(bool $isPost): void
     require_role('admin');
     $meId = (int) me()['id'];
     if ($isPost) {
-        $a = (string) ($_POST['a'] ?? '');
+        $a = post_raw('a');
         if ($a === 'create') {
             $name = post('name', 120);
             $email = mb_strtolower(post('email', 190));
-            $role = (string) ($_POST['role'] ?? '');
+            $role = post_raw('role');
             if ($name === '' || !is_valid_email($email) || !isset(ROLES[$role])) flash('Ad, geçerli bir e-posta ve yetki seçin.', 'error');
             elseif (db_one('SELECT id FROM users WHERE email = ?', [$email])) flash('Bu e-posta ile bir kullanıcı zaten var.', 'error');
             else {
@@ -457,7 +454,7 @@ function page_users(bool $isPost): void
         $admins = (int) db_one("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND active = 1")['n'];
         $lastAdmin = $u['role'] === 'admin' && (int) $u['active'] === 1 && $admins <= 1;
         if ($a === 'role') {
-            $role = (string) ($_POST['role'] ?? '');
+            $role = post_raw('role');
             if (!isset(ROLES[$role])) flash('Geçersiz yetki.', 'error');
             elseif ($uid === $meId) flash('Kendi yetkinizi değiştiremezsiniz.', 'error');
             elseif ($lastAdmin && $role !== 'admin') flash('En az bir etkin yönetici kalmalı.', 'error');
@@ -517,15 +514,15 @@ function page_account(bool $isPost): void
 {
     $u = me();
     if ($isPost) {
-        $cur = (string) ($_POST['current'] ?? '');
-        $new = (string) ($_POST['new'] ?? '');
+        $cur = post_raw('current');
+        $new = post_raw('new');
         if (!password_verify($cur, $u['pass_hash'])) flash('Mevcut şifre yanlış.', 'error');
         elseif (mb_strlen($new) < 10) flash('Yeni şifre en az 10 karakter olmalı.', 'error');
-        elseif ($new !== (string) ($_POST['new2'] ?? '')) flash('Yeni şifreler aynı değil.', 'error');
+        elseif ($new !== post_raw('new2')) flash('Yeni şifreler aynı değil.', 'error');
         else {
             db_run('UPDATE users SET pass_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]);
             audit((int) $u['id'], null, 'password');
-            session_regenerate_id(true);
+            sign_in(db_one('SELECT * FROM users WHERE id = ?', [$u['id']]));
             flash('Şifreniz değişti.');
         }
         go('?p=hesap');

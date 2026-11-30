@@ -32,17 +32,18 @@ if ($raw === false || strlen($raw) > 65536) reply(413, ['ok' => false, 'error' =
 $in = json_decode($raw, true);
 if (!is_array($in)) reply(400, ['ok' => false, 'error' => 'json']);
 
-// Bots fill the hidden field; they get a normal-looking answer and nothing is saved.
-if (trim((string) ($in['website'] ?? '')) !== '') reply(200, ['ok' => true, 'ref' => reg_cfg()['refPrefix'] . '-0000', 'total' => 0]);
-
 try {
+    // Bots fill the hidden field; they get a normal-looking answer and nothing is saved.
+    $hp = $in['website'] ?? '';
+    if (!is_string($hp) || trim($hp) !== '') reply(200, ['ok' => true, 'ref' => reg_cfg()['refPrefix'] . '-0000', 'total' => 0]);
+
     if (!app_ready()) reply(503, ['ok' => false, 'error' => 'server']);
     $cfg = reg_cfg();
     $lang = ($in['lang'] ?? '') === 'en' ? 'en' : 'tr';
     if ((!empty($cfg['draft']) && empty(app_config()['acceptDraft'])) || today() > $cfg['dates']['close']) {
         reply(409, ['ok' => false, 'error' => 'closed']);
     }
-    $token = (string) ($in['token'] ?? '');
+    $token = is_string($in['token'] ?? null) ? $in['token'] : '';
     if (!preg_match('/^[A-Za-z0-9_-]{16,64}$/', $token)) reply(400, ['ok' => false, 'error' => 'token']);
 
     // A repeat of a registration already saved (double click, flaky network) returns it as it is.
@@ -50,10 +51,18 @@ try {
     if ($seen) reply(200, ['ok' => true, 'ref' => $seen['ref'], 'total' => (int) $seen['total']]);
 
     $ip = client_ip();
-    $recent = db_one('SELECT COUNT(*) AS n FROM registrations WHERE ip = ? AND created_at > ?', [$ip, date('Y-m-d H:i:s', time() - 600)]);
-    if ((int) $recent['n'] >= 5) reply(429, ['ok' => false, 'error' => 'rate']);
+    // Limits against spam: 5 per address in 10 minutes, 20 per address a day, 60 in all per hour.
+    $since = fn(int $s) => date('Y-m-d H:i:s', time() - $s);
+    $byIp = fn(int $s) => (int) db_one('SELECT COUNT(*) AS n FROM registrations WHERE ip = ? AND created_at > ?', [$ip, $since($s)])['n'];
+    $all = (int) db_one('SELECT COUNT(*) AS n FROM registrations WHERE created_at > ?', [$since(3600)])['n'];
+    if ($byIp(600) >= 5 || $byIp(86400) >= 20 || $all >= 60) reply(429, ['ok' => false, 'error' => 'rate']);
 
     [$clean, $errors] = reg_validate($in, $lang, today());
+    // The same person twice: one e-mail address holds at most two live registrations.
+    if (!$errors) {
+        $same = db_one("SELECT COUNT(*) AS n FROM registrations WHERE email = ? AND status <> 'cancelled'", [mb_strtolower($clean['email'])]);
+        if ((int) $same['n'] >= 2) $errors['email'] = reg_txt($lang)['reg']['err']['duplicate'];
+    }
     if (!$errors && $clean['courses']) {
         $full = reg_full_courses($clean['courses']);
         if ($full) $errors['courses'] = reg_txt($lang)['reg']['err']['full'];

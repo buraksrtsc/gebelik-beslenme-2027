@@ -246,7 +246,7 @@ export function init() {
       return;
     }
     if (res?.status === 422 && body?.errors) { showServerErrors(body.errors); return; }
-    status.textContent = body?.error === 'closed' ? E.closed : E.server;
+    status.textContent = body?.error === 'closed' ? E.closed : body?.error === 'rate' ? E.busy : E.server;
   });
 
   // The server found a problem the browser did not: open the step holding the first

@@ -5,6 +5,9 @@
 define('GEBES', true);
 date_default_timezone_set('Europe/Istanbul');
 mb_internal_encoding('UTF-8');
+// Errors go to the server log, never to the visitor (some shared hosts turn display on).
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
 
 require __DIR__ . '/db.php';
 require __DIR__ . '/validate.php';
@@ -66,7 +69,13 @@ function money($n, string $lang = 'tr'): string
 function client_ip(): string
 {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-    return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '0.0.0.0';
+    if (!filter_var($ip, FILTER_VALIDATE_IP)) return '0.0.0.0';
+    // One IPv6 home or phone gets a whole /64, so limits count the /64, not the address.
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+        $bin = substr(inet_pton($ip), 0, 8) . str_repeat("\0", 8);
+        return inet_ntop($bin) . '/64';
+    }
+    return $ip;
 }
 
 function site_url(string $path = ''): string
