@@ -117,9 +117,9 @@ export default (t, ctx) => {
     `${radios('transfer', x.transfer, [['none', x.transferNone], ['arrival', x.transferArrival], ['departure', x.transferDeparture], ['both', x.transferBoth]], { checked: 'none' })}
      ${input('flightNo', x.flightNo, { when: 'transfer=arrival|departure|both' })}
      ${input('flightTime', x.flightTime, { type: 'time', when: 'transfer=arrival|departure|both' })}
-     <fieldset class="field field-wide choice-group"><legend>${esc(x.courses)}</legend><div class="choices">
+     <fieldset class="field field-wide choice-group" id="rf-courses" aria-describedby="rf-courses-err"><legend>${esc(x.courses)}</legend><div class="choices">
        ${cfg.extras.courses.map((k) => `<label class="choice"><input type="checkbox" name="courses" value="${esc(k.id)}"><span class="choice-text">${esc(x.courseNames[k.id])}<span class="choice-extra">${tl(k.price)}</span></span></label>`).join('')}
-     </div></fieldset>
+     </div>${err('courses')}</fieldset>
      ${checkbox('gala', `${x.gala} (${tl(cfg.extras.gala.price)})`)}
      ${select('guests', x.guests, Array.from({ length: cfg.extras.gala.maxGuests + 1 }, (_, i) => [String(i), String(i)]), { required: false, when: 'gala' })}`,
     // 5. Invoice
@@ -145,7 +145,7 @@ export default (t, ctx) => {
   const data = JSON.stringify({ cfg, txt: { steps: r.steps, stepOf: r.stepOf, nextUp: r.nextUp, err: r.err, summary: sm, stay: s, done: r.done, congress: c, extras: x, invoice: inv } })
     .replace(/</g, '\\u003c');
 
-  return `<section class="section inner reg" data-module="registration" aria-labelledby="page-title">
+  return `<section class="section inner reg" data-module="registration" data-api="${ctx.prefix}api/register.php" aria-labelledby="page-title">
   <div class="wrap">
     <h1 id="page-title" class="sr-only">${esc(t('pages.kayit-formu.title'))}</h1>
     <div class="reg-layout">

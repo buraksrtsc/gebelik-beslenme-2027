@@ -77,6 +77,21 @@ export async function build({ outDir = join(ROOT, 'dist'), overrides = {} } = {}
     if (existsSync(join(ROOT, src))) cpSync(join(ROOT, src), join(outDir, dst), { recursive: true });
   }
   versionImports(join(outDir, 'js'), v);
+
+  // Registration API and admin panel (PHP). config.php holds the secrets: never copied
+  // from the repository; the deploy writes it from GitHub secrets.
+  for (const [src, dst] of [['src/api', 'api'], ['src/yonetim', 'yonetim']]) {
+    if (existsSync(join(ROOT, src))) cpSync(join(ROOT, src), join(outDir, dst), { recursive: true, filter: (f) => !f.endsWith('/config.php') });
+  }
+  if (existsSync(join(outDir, 'api'))) {
+    const bundle = { cfg: readJSON('content/registration.json') };
+    for (const lang of LANGS) {
+      const d = readJSON(`content/${lang}.json`);
+      bundle[lang] = { site: d.site, secretariat: d.secretariat, reg: d.registration };
+    }
+    mkdirSync(join(outDir, 'api/data'), { recursive: true });
+    writeFileSync(join(outDir, 'api/data/reg.json'), JSON.stringify(bundle));
+  }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

@@ -554,7 +554,14 @@
       "birthDate": "Enter your date of birth as DD.MM.YYYY.",
       "taxNo": "The tax number must be 10 digits.",
       "dates": "Check-out must be after check-in.",
-      "consent": "This confirmation is required to continue."
+      "consent": "This confirmation is required to continue.",
+      "required": "This field is required.",
+      "invalid": "Check this value.",
+      "tooLong": "This field is too long.",
+      "full": "The course you chose is full; please change your selection.",
+      "closed": "Online registration is closed right now. Write to the congress secretariat to register.",
+      "server": "Your registration could not be sent. Check your connection and try again; if it keeps failing, write to the congress secretariat.",
+      "sending": "Sending…"
     },
     "nextUp": "Next: {step}",
     "liveTotal": "Total",

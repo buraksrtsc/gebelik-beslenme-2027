@@ -554,7 +554,14 @@
       "birthDate": "Doğum tarihini GG.AA.YYYY biçiminde girin.",
       "taxNo": "Vergi numarası 10 haneli olmalı.",
       "dates": "Çıkış tarihi giriş tarihinden sonra olmalı.",
-      "consent": "Devam etmek için bu onay gerekli."
+      "consent": "Devam etmek için bu onay gerekli.",
+      "required": "Bu alan zorunlu.",
+      "invalid": "Bu değeri kontrol edin.",
+      "tooLong": "Bu alan çok uzun.",
+      "full": "Seçtiğiniz kursun kontenjanı doldu; lütfen seçiminizi değiştirin.",
+      "closed": "Online kayıt şu an kapalı. Kayıt için kongre sekretaryasına yazın.",
+      "server": "Kaydınız gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin; sorun sürerse kongre sekretaryasına yazın.",
+      "sending": "Gönderiliyor…"
     },
     "nextUp": "Sıradaki: {step}",
     "liveTotal": "Toplam tutar",

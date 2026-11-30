@@ -200,23 +200,83 @@ export function init() {
   });
 
   // ---- submit -------------------------------------------------------------
-  form.addEventListener('submit', (e) => {
+  // While registration.json says draft this is a preview: nothing is sent. Otherwise the
+  // answers go to api/register.php, which checks them again and prices them itself.
+  const api = root.dataset.api;
+  const status = form.querySelector('.form-status');
+  let sending = false;
+  const token = () => {
+    try {
+      let t = sessionStorage.getItem(`${STORE}-token`);
+      if (!t) { t = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join(''); sessionStorage.setItem(`${STORE}-token`, t); }
+      return t;
+    } catch { return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+  };
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (sending) return;
     if (step !== panels.length - 1) { btnNext.click(); return; }
     if (!checkScope(panels[step])) return;
     if (val('website')) return; // honeypot: bots fill every field
-    // No backend yet: while registration.json says draft, this is a preview and nothing is sent.
-    showDone(computePrice(cfg, selection(), today).total);
+    if (cfg.draft || !api) { showDone(computePrice(cfg, selection(), today).total, null); return; }
+
+    sending = true;
+    const label = btnSubmit.innerHTML;
+    btnSubmit.disabled = true;
+    btnSubmit.textContent = E.sending;
+    status.textContent = '';
+    let res = null;
+    let body = null;
+    try {
+      res = await fetch(api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ ...collect(), lang, token: token() }),
+      });
+      body = await res.json().catch(() => null);
+    } catch { /* network down: falls through to the server message */ }
+    sending = false;
+    btnSubmit.disabled = false;
+    btnSubmit.innerHTML = label;
+
+    if (res?.ok && body?.ok) {
+      try { localStorage.removeItem(STORE); sessionStorage.removeItem(`${STORE}-token`); } catch { /* storage blocked */ }
+      showDone(body.total, body.ref);
+      return;
+    }
+    if (res?.status === 422 && body?.errors) { showServerErrors(body.errors); return; }
+    status.textContent = body?.error === 'closed' ? E.closed : E.server;
   });
 
-  function showDone(total) {
+  // The server found a problem the browser did not: open the step holding the first
+  // field it names and mark every named field there.
+  function showServerErrors(errors) {
+    const names = Object.keys(errors);
+    const at = (n) => form.querySelector(`#rf-${n}`) ?? form.elements[n]?.[0] ?? form.elements[n];
+    const first = names.map(at).find(Boolean);
+    const target = first?.closest('[data-panel]');
+    if (target) goTo(panels.indexOf(target));
+    for (const n of names) {
+      const el = at(n);
+      if (!el) continue;
+      const msg = E[errors[n]] ?? errors[n];
+      const group = el.closest('fieldset.choice-group[id]');
+      setError(n, group ? [...group.querySelectorAll('input')] : [el], msg);
+    }
+    summary.textContent = `${summary.dataset.summary} (${names.length})`;
+    if (first && !first.closest('[hidden]')) first.focus();
+    if (!target) status.textContent = Object.values(errors).map((m) => E[m] ?? m).join(' ');
+  }
+
+  function showDone(total, sentRef) {
     const D = txt.done;
     const foreign = val('nationality') === 'foreign';
     const acc = cfg.bank.accounts.find((a) => a.for === (foreign ? 'foreign' : 'citizen')) ?? cfg.bank.accounts[0];
-    const ref = `${cfg.refPrefix}-0000`;
+    const ref = sentRef ?? `${cfg.refPrefix}-0000`;
     const iban = acc.iban.replace(/(.{4})/g, '$1 ').trim();
     const done = root.querySelector('.reg-done');
-    done.innerHTML = `${cfg.draft ? `<p class="reg-draft">${esc(D.draftMsg)}</p>` : ''}
+    done.innerHTML = `${sentRef ? '' : `<p class="reg-draft">${esc(D.draftMsg)}</p>`}
       <h2>${esc(D.title)}</h2>
       <dl class="reg-dl">
         <div><dt>${esc(D.ref)}</dt><dd>${esc(ref)}</dd></div>
@@ -230,7 +290,7 @@ export function init() {
         <div><dt>${esc(D.iban)}</dt><dd class="reg-iban">${esc(iban)}</dd></div>
       </dl>
       <button type="button" class="btn btn-ghost btn-sm reg-copy" data-copy="${esc(acc.iban)}">${esc(D.copy)}</button>
-      ${cfg.draft ? '' : `<p>${esc(D.mail)}</p>`}`;
+      ${sentRef ? `<p>${esc(D.mail)}</p>` : ''}`;
     root.querySelector('.reg-layout').hidden = true;
     done.hidden = false;
     done.focus();
@@ -245,7 +305,7 @@ export function init() {
   }
 
   // ---- draft kept in this browser ------------------------------------------
-  const save = () => {
+  const collect = () => {
     const out = {};
     for (const el of form.elements) {
       if (!el.name || el.name === 'website') continue;
@@ -253,7 +313,10 @@ export function init() {
         if (el.name === 'courses') { if (el.checked) (out.courses ||= []).push(el.value); } else out[el.name] = el.checked;
       } else out[el.name] = el.value;
     }
-    try { localStorage.setItem(STORE, JSON.stringify(out)); } catch { /* storage blocked */ }
+    return out;
+  };
+  const save = () => {
+    try { localStorage.setItem(STORE, JSON.stringify(collect())); } catch { /* storage blocked */ }
   };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || 'null');

@@ -28,6 +28,44 @@ jobs:
       - run: npm test
       - run: npm run build
 
+      # Kayıt API'si ve yönetim paneli için sunucu ayarı (dist/api/config.php).
+      # Secret'lar: DB_HOST, DB_NAME, DB_USER, DB_PASS, SMTP_HOST, SMTP_PORT, SMTP_USER,
+      # SMTP_PASS, SETUP_TOKEN. DB_NAME yoksa adım atlanır; site çalışır, kayıt alınmaz.
+      - name: Write server config
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SETUP_TOKEN: ${{ secrets.SETUP_TOKEN }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://simpleevent.com.tr/gebes2027/' }}
+        run: |
+          if [ -z "$DB_NAME" ]; then
+            echo "::warning::DB_NAME secret yok — config.php yazılmadı, kayıt API'si kapalı kalır."
+            exit 0
+          fi
+          php -r '
+            $e = fn($k, $d = "") => getenv($k) !== false && getenv($k) !== "" ? getenv($k) : $d;
+            $smtp = $e("SMTP_HOST") !== "";
+            $port = (int) $e("SMTP_PORT", "465");
+            $cfg = [
+              "db" => ["dsn" => "mysql:host=" . $e("DB_HOST", "localhost") . ";dbname=" . $e("DB_NAME") . ";charset=utf8mb4",
+                       "user" => $e("DB_USER"), "pass" => $e("DB_PASS")],
+              "mail" => ["driver" => $smtp ? "smtp" : "mail", "host" => $e("SMTP_HOST"), "port" => $port,
+                         "secure" => $port === 465 ? "ssl" : "tls", "user" => $e("SMTP_USER"), "pass" => $e("SMTP_PASS"),
+                         "from" => "gebelikvebeslenme@simpleevent.com.tr", "fromName" => "Gebelik ve Beslenme 2027",
+                         "notify" => "gebelikvebeslenme@simpleevent.com.tr"],
+              "siteUrl" => $e("SITE_URL"),
+              "setupToken" => $e("SETUP_TOKEN"),
+            ];
+            file_put_contents("dist/api/config.php", "<?php\nreturn " . var_export($cfg, true) . ";\n");
+          '
+          php -l dist/api/config.php
+
       - name: Check FTP secrets
         id: secrets
         env:
