@@ -1,21 +1,26 @@
-// Signature moment: 18 foods scattered on a plate gather into a pregnant silhouette.
+// Signature moment: 18 foods scattered on a plate gather into the bowl a pregnant mother holds.
 // Stage is 400×500 (viewBox units); x/y below are percentages of the stage, r degrees, s scale.
 
-export const SILHOUETTE_PATH =
-  'M205 32C228 32 244 50 243 74C243 88 238 98 230 104L224 122C246 132 262 158 266 184C268 200 258 210 252 216' +
-  'C292 236 326 268 326 300C326 336 298 360 268 368C258 396 250 440 238 492L180 492C176 440 164 396 160 360' +
-  'C150 330 154 300 164 278C170 250 160 214 162 186C164 160 176 136 190 124L188 108C174 98 167 86 167 72' +
-  'C167 50 183 32 205 32Z';
+// The mother is two painted 4:5 illustrations: side profile (media/mom/anne-*) and turned to the viewer,
+// smiling (media/mom/anne-smile-*). Her bowl sits in the same place in both.
+// MOM_FRONT / MOM_FRONT_SMILE clip the copy of each that sits above the foods (the bowl's front wall
+// and the hands), as percentages of the image, so the foods look as if they drop inside the bowl.
+export const MOM_FRONT = [[57.2, 26.5], [58.8, 27.3], [61.5, 27.8], [65.9, 28], [70.4, 27.8], [73.1, 27.3], [74.5, 26.5],
+  [75.3, 26.5], [75.3, 34.2], [56.2, 34.2], [56.2, 26.5]];
+export const MOM_FRONT_SMILE = [[57.2, 26.4], [59, 26.9], [62, 27.2], [65.8, 27.3], [70, 27.2], [73, 26.9], [74.4, 26.4],
+  [75.3, 26.4], [75.3, 33], [56, 33], [56, 26.4]];
+
+// Bowl pile [X, Y, scale] in viewBox units (bowl rim ≈ x 229–298, y 133), big foods on the bottom row.
+const PILE = {
+  karpuz: [237, 135, 0.34], kavun: [250, 136, 0.34], ananas: [263, 134, 0.34], patlican: [276, 136, 0.34], misir: [289, 135, 0.34],
+  avokado: [240, 125, 0.32], muz: [251.5, 124, 0.32], nar: [263, 125, 0.32], brokoli: [274.5, 124, 0.32], somon: [286, 125, 0.32],
+  ispanak: [246, 115, 0.31], limon: [258, 114, 0.31], yumurta: [270, 115, 0.31], ceviz: [282, 114, 0.31],
+  yogurt: [252, 105, 0.3], ahududu: [264, 104, 0.3], havuc: [276, 105, 0.3],
+  hashas: [264, 95, 0.28],
+};
 
 const KEYS = ['brokoli', 'havuc', 'ispanak', 'ceviz', 'yumurta', 'yogurt', 'somon', 'nar', 'avokado',
   'muz', 'limon', 'ahududu', 'misir', 'patlican', 'ananas', 'kavun', 'karpuz', 'hashas'];
-
-// Body anchors inside the silhouette [X, Y, scale] in viewBox units, head to feet.
-const BODY = [
-  [205, 70, 0.62], [212, 148, 0.58], [242, 182, 0.56], [190, 178, 0.56], [218, 218, 0.62], [186, 232, 0.56],
-  [252, 252, 0.66], [292, 280, 0.72], [214, 270, 0.62], [300, 318, 0.72], [258, 322, 0.74], [186, 302, 0.6],
-  [226, 350, 0.64], [190, 362, 0.56], [214, 402, 0.56], [196, 442, 0.52], [224, 452, 0.5], [208, 480, 0.44],
-];
 
 const pct = (X, Y) => ({ x: +(X / 4).toFixed(2), y: +(Y / 5).toFixed(2) });
 
@@ -23,10 +28,10 @@ export const MORPH_ITEMS = KEYS.map((key, i) => {
   // Plate: golden-angle spiral inside a 120-unit radius around the plate centre (200, 250).
   const rad = 120 * Math.sqrt((i + 0.5) / KEYS.length);
   const a = (i * 137.508 * Math.PI) / 180;
-  const [bx, by, bs] = BODY[i];
+  const [bx, by, bs] = PILE[key];
   return {
     key,
     plate: { ...pct(200 + rad * Math.cos(a), 250 + rad * Math.sin(a)), r: ((i * 47) % 70) - 35, s: 0.9 + ((i * 13) % 5) * 0.05 },
-    body: { ...pct(bx, by), r: 0, s: bs },
+    body: { ...pct(bx, by), r: ((i * 29) % 24) - 12, s: bs },
   };
 });

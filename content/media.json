@@ -235,5 +235,27 @@
       "tr": "",
       "en": ""
     }
+  },
+  "momBowl": {
+    "src": "media/mom/anne-1122.webp",
+    "srcset": "media/mom/anne-720.webp 720w, media/mom/anne-1122.webp 1122w",
+    "w": 1122,
+    "h": 1402,
+    "placeholder": false,
+    "alt": {
+      "tr": "Elinde boş bir kâse tutan gebe anne illüstrasyonu",
+      "en": "Illustration of a pregnant mother holding an empty bowl"
+    }
+  },
+  "momSmile": {
+    "src": "media/mom/anne-smile-922.webp",
+    "srcset": "media/mom/anne-smile-720.webp 720w, media/mom/anne-smile-922.webp 922w",
+    "w": 922,
+    "h": 1152,
+    "placeholder": false,
+    "alt": {
+      "tr": "Elinde kâse tutan, izleyiciye dönüp gülümseyen gebe anne illüstrasyonu",
+      "en": "Illustration of a pregnant mother holding a bowl, turning to smile at the viewer"
+    }
   }
 }
