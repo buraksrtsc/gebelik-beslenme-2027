@@ -6,7 +6,7 @@
     "name": "2. Ulusal Gebelik ve Beslenme Kongresi",
     "dates": "3–4 Aralık 2027",
     "city": "Ankara",
-    "registerUrl": "#",
+    "registerUrl": "kayit-formu.html",
     "langName": "TR",
     "otherLang": "EN",
     "otherLangLabel": "English",
@@ -419,9 +419,9 @@
       "citizen": "T.C. vatandaşı",
       "foreign": "Yabancı uyruklu",
       "tckn": "T.C. Kimlik No",
-      "tcknHint": "11 haneli kimlik numaranız. Kimlik bilgileriniz nüfus kaydıyla eşleştirilir.",
       "passport": "Pasaport No",
-      "birthYear": "Doğum yılı",
+      "birthDate": "Doğum tarihi",
+      "datePlaceholder": "GG.AA.YYYY",
       "email": "E-posta",
       "email2": "E-posta (tekrar)",
       "phone": "Cep telefonu",
@@ -453,7 +453,7 @@
       "period": "Kayıt dönemi",
       "early": "Erken kayıt",
       "normal": "Normal kayıt",
-      "periodNote": "Dönem, kayıt tarihine göre kendiliğinden belirlenir. Erken kayıt son günü: {date}.",
+      "periodNote": "Erken kayıt son günü: {date}.",
       "abstract": "Kongrede bildiri sunacak mısınız?",
       "abstractNo": "Bildiri numarası (varsa)",
       "yes": "Evet",
@@ -468,9 +468,17 @@
       "checkIn": "Giriş tarihi",
       "checkOut": "Çıkış tarihi",
       "nights": "{n} gece",
-      "perNight": "gecelik",
       "roommate": "Oda arkadaşının adı soyadı",
-      "note": "Özel istek",
+      "roommateType": "Oda arkadaşınız kim?",
+      "rmParticipant": "Kongre katılımcısı",
+      "rmCompanion": "Refakatçim",
+      "companionName": "Refakatçinin adı soyadı",
+      "companionHint": "Refakatçinin konaklaması da size faturalanır; konaklama ücreti 2 kişi için hesaplanır.",
+      "roommateHint": "Boş bırakırsanız kongre sekretaryası sizi başka bir katılımcıyla eşleştirir.",
+      "matchOk": "Oda arkadaşımı kongre sekretaryasının belirlemesini kabul ediyorum.",
+      "singlePrice": "Tek kişilik oda: {p} gecelik",
+      "doublePrice": "Çift kişilik odada kişi başı: {p} gecelik",
+      "withCompanion": "refakatçi ile 2 kişi",
       "skipped": "Konaklama istemediniz; bu adım atlandı."
     },
     "extras": {
@@ -488,15 +496,7 @@
       },
       "full": "Kontenjan doldu",
       "gala": "Gala yemeğine katılacağım",
-      "guests": "Refakatçi sayısı",
-      "diet": "Beslenme tercihi",
-      "diets": [
-        "Özel tercih yok",
-        "Vejetaryen",
-        "Vegan",
-        "Glütensiz"
-      ],
-      "allergy": "Alerji / not"
+      "guests": "Refakatçi sayısı"
     },
     "invoice": {
       "type": "Fatura tipi",
@@ -551,10 +551,14 @@
       "email": "Geçerli bir e-posta adresi girin (örnek: ad@alan.com).",
       "emailMatch": "İki e-posta adresi aynı olmalı.",
       "phone": "Geçerli bir cep telefonu girin (örnek: 0532 123 45 67).",
-      "year": "Geçerli bir doğum yılı girin.",
+      "birthDate": "Doğum tarihini GG.AA.YYYY biçiminde girin.",
       "taxNo": "Vergi numarası 10 haneli olmalı.",
       "dates": "Çıkış tarihi giriş tarihinden sonra olmalı.",
       "consent": "Devam etmek için bu onay gerekli."
-    }
+    },
+    "nextUp": "Sıradaki: {step}",
+    "liveTotal": "Toplam tutar",
+    "liveTotalNote": "KDV dahil, seçimlerinize göre güncellenir.",
+    "jumpTo": "Bu adıma dön"
   }
 }

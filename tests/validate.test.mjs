@@ -18,7 +18,7 @@ test('valid values and empty optional fields pass', () => {
   assert.equal(validateField({ value: 'Merhaba', required: true }, 'tr'), '');
 });
 
-import { isValidTckn, isValidEmail, isValidPhone, isValidTaxNo, isValidBirthYear, isValidIban } from '../src/js/lib/validate.mjs';
+import { isValidTckn, isValidEmail, isValidPhone, isValidTaxNo, isValidBirthDate, isValidIban } from '../src/js/lib/validate.mjs';
 
 test('TC kimlik: 11 hane ve resmî algoritma tutan numara geçer', () => {
   assert.equal(isValidTckn('10000000146'), true);
@@ -54,12 +54,18 @@ test('telefon: Türk cep numarası farklı yazımlarla geçer, yabancı numara +
   assert.equal(isValidPhone('12', { foreign: true }), false);
 });
 
-test('vergi no 10 hane, doğum yılı makul aralıkta', () => {
+test('vergi no 10 hane, doğum tarihi gerçek gün ve 16-106 yaş', () => {
   assert.equal(isValidTaxNo('1234567890'), true);
   assert.equal(isValidTaxNo('123456789'), false);
-  assert.equal(isValidBirthYear('1985', 2027), true);
-  assert.equal(isValidBirthYear('1899', 2027), false);
-  assert.equal(isValidBirthYear('2020', 2027), false);
+  assert.equal(isValidBirthDate('14.03.1985', '2027-12-03'), true);
+  assert.equal(isValidBirthDate('29.02.1988', '2027-12-03'), true);
+  assert.equal(isValidBirthDate('29.02.1987', '2027-12-03'), false);
+  assert.equal(isValidBirthDate('31.04.1990', '2027-12-03'), false);
+  assert.equal(isValidBirthDate('1985', '2027-12-03'), false);
+  assert.equal(isValidBirthDate('1985-03-14', '2027-12-03'), false);
+  assert.equal(isValidBirthDate('04.12.2011', '2027-12-03'), false);
+  assert.equal(isValidBirthDate('03.12.2011', '2027-12-03'), true);
+  assert.equal(isValidBirthDate('01.01.1900', '2027-12-03'), false);
 });
 
 test('kayıt ayarlarındaki IBAN numaraları geçerli', async () => {

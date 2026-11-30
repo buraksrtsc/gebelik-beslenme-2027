@@ -48,11 +48,17 @@ export function isValidPhone(value, { foreign = false } = {}) {
 
 export const isValidTaxNo = (value) => /^\d{10}$/.test(String(value ?? '').trim());
 
-export function isValidBirthYear(value, thisYear = new Date().getFullYear()) {
-  const v = String(value ?? '').trim();
-  if (!/^\d{4}$/.test(v)) return false;
-  const y = Number(v);
-  return y >= 1920 && y <= thisYear - 16;
+// Date of birth as GG.AA.YYYY: a real calendar day, age 16 to 106 on `today`.
+export function isValidBirthDate(value, today = new Date()) {
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(value ?? '').trim());
+  if (!m) return false;
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return false;
+  const t = today instanceof Date ? today : new Date(`${today}T12:00:00Z`);
+  const ty = t.getUTCFullYear(), tm = t.getUTCMonth() + 1, td = t.getUTCDate();
+  const age = ty - y - (tm < mo || (tm === mo && td < d) ? 1 : 0);
+  return age >= 16 && age <= 106;
 }
 
 // ISO 13616 mod-97 check, so a typo in a configured IBAN fails the build tests.

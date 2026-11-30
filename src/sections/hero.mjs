@@ -38,7 +38,7 @@ export function hero(t, ctx) {
         <li>${icon('pin')}<span>${esc(t('site.city'))}</span></li>
       </ul>
       <div class="hero-cta" data-enter style="--e:4">
-        <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}" data-soon>${esc(t('chrome.register'))}${icon('arrow')}</a>
+        <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}">${esc(t('chrome.register'))}${icon('arrow')}</a>
         <a class="btn btn-ghost" href="program.html">${esc(t('hero.program'))}</a>
       </div>
     </div>

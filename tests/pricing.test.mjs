@@ -45,3 +45,14 @@ test('misafir sayısı üst sınırla kısıtlanır', () => {
   const r = computePrice(cfg, { category: 'student', extras: { gala: true, guests: 9 } }, '2027-05-01');
   assert.equal(r.total, 1500 + 2000 + 2 * 2000);
 });
+
+test('çift kişilik odada refakatçi varsa konaklama 2 kişi için hesaplanır', () => {
+  const stay = { want: true, hotel: 'hotel-a', room: 'double', checkIn: '2027-12-02', checkOut: '2027-12-04' };
+  const alone = computePrice(cfg, { stay: { ...stay, roommateType: 'participant' } }, '2027-05-01');
+  const withCompanion = computePrice(cfg, { stay: { ...stay, roommateType: 'companion' } }, '2027-05-01');
+  assert.equal(alone.total, 2 * 5000);
+  assert.equal(withCompanion.total, 2 * 5000 * 2);
+  assert.equal(withCompanion.items[0].people, 2);
+  // Tek kişilik odada refakatçi seçimi fiyatı değiştirmez.
+  assert.equal(computePrice(cfg, { stay: { ...stay, room: 'single', roommateType: 'companion' } }, '2027-05-01').total, 2 * 4000);
+});

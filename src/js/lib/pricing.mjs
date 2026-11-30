@@ -22,7 +22,9 @@ export function computePrice(cfg, sel = {}, todayIso = new Date().toISOString().
   if (s?.want) {
     const hotel = cfg.hotels.find((h) => h.id === s.hotel);
     const nights = nightsBetween(s.checkIn, s.checkOut);
-    if (hotel && hotel[s.room] && nights > 0) items.push({ key: 'stay', id: hotel.id, nights, amount: hotel[s.room] * nights });
+    // The double rate is per person; a companion sharing the room is paid for by the registrant.
+    const people = s.room === 'double' && s.roommateType === 'companion' ? 2 : 1;
+    if (hotel && hotel[s.room] && nights > 0) items.push({ key: 'stay', id: hotel.id, nights, people, amount: hotel[s.room] * nights * people });
   }
 
   const x = sel.extras ?? {};

@@ -1,4 +1,4 @@
-import { validateField, isValidEmail, isValidTckn, isValidPhone, isValidBirthYear, isValidTaxNo } from './lib/validate.mjs';
+import { validateField, isValidEmail, isValidTckn, isValidPhone, isValidBirthDate, isValidTaxNo } from './lib/validate.mjs';
 import { computePrice, periodFor, nightsBetween } from './lib/pricing.mjs';
 
 const STORE = 'gebes-reg-draft';
@@ -30,7 +30,7 @@ export function init() {
 
   const selection = () => ({
     category: val('category'),
-    stay: { want: val('stay') === 'yes', hotel: val('hotel'), room: val('room'), checkIn: val('checkIn'), checkOut: val('checkOut') },
+    stay: { want: val('stay') === 'yes', hotel: val('hotel'), room: val('room'), roommateType: val('roommateType'), checkIn: val('checkIn'), checkOut: val('checkOut') },
     extras: { transfer: val('transfer'), courses: [].concat(val('courses') || []), gala: val('gala'), guests: val('guests') },
   });
 
@@ -45,11 +45,34 @@ export function init() {
     const out = form.querySelector('[data-nights]');
     const n = nightsBetween(val('checkIn'), val('checkOut'));
     out.textContent = n > 0 ? out.dataset.label.replace('{n}', n) : '';
+    const total = money(computePrice(cfg, selection(), today).total);
+    root.querySelectorAll('[data-live-total]').forEach((el) => { el.textContent = total; });
   };
+
+  // ---- birth date typed as GG.AA.YYYY: dots are added while typing --------------
+  form.addEventListener('input', (e) => {
+    const el = e.target;
+    if (!el.matches('[data-datemask]') || e.inputType?.startsWith('delete')) return;
+    const d = el.value.replace(/\D/g, '').slice(0, 8);
+    el.value = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('.') + (d.length === 2 || d.length === 4 ? '.' : '');
+  });
+
+  // ---- personal invoice defaults to the name and TC number from step 1 ----------
+  const prefillValue = { name: () => `${val('firstName')} ${val('lastName')}`.trim(), tckn: () => val('tckn') };
+  const prefillEls = [...form.querySelectorAll('[data-prefill]')];
+  form.addEventListener('input', (e) => { if (e.target.matches('[data-prefill]')) e.target.dataset.edited = ''; });
+  const prefill = () => prefillEls.forEach((el) => {
+    if (!('edited' in el.dataset) || !el.value.trim()) el.value = prefillValue[el.dataset.prefill]();
+  });
 
   const period = periodFor(cfg, today);
   const periodEl = root.querySelector('[data-period]');
   periodEl.textContent = periodEl.dataset[period];
+  // Category cards show only the price of the current period (early or normal).
+  for (const k of cfg.categories) {
+    const el = root.querySelector(`[name="category"][value="${k.id}"] ~ .choice-text [data-extra]`);
+    if (el) el.textContent = money(k[period]);
+  }
 
   // ---- validation ---------------------------------------------------------
   const E = txt.err;
@@ -59,7 +82,7 @@ export function init() {
     email: (v) => isValidEmail(v) || E.email,
     email2: (v) => (!isValidEmail(v) ? E.email : v.toLowerCase() === val('email').toLowerCase() || E.emailMatch),
     phone: (v) => isValidPhone(v, { foreign: val('nationality') === 'foreign' }) || E.phone,
-    year: (v) => isValidBirthYear(v) || E.year,
+    birthDate: (v) => isValidBirthDate(v, today) || E.birthDate,
     taxNo: (v) => isValidTaxNo(v) || E.taxNo,
     dates: () => nightsBetween(val('checkIn'), val('checkOut')) > 0 || E.dates,
   };
@@ -114,7 +137,8 @@ export function init() {
   // ---- steps --------------------------------------------------------------
   const stepOf = root.querySelector('[data-stepof]');
   const bar = root.querySelector('[data-bar]');
-  const crumbs = [...root.querySelectorAll('[data-step]')];
+  const crumbs = [...root.querySelectorAll('[data-jump]')];
+  const nextUp = form.querySelector('[data-next-up]');
   const btnBack = form.querySelector('[data-back]');
   const btnNext = form.querySelector('[data-next]');
   const btnSubmit = form.querySelector('[data-submit]');
@@ -123,7 +147,8 @@ export function init() {
     step = Math.max(0, Math.min(panels.length - 1, i));
     panels.forEach((p, k) => { p.hidden = k !== step; });
     crumbs.forEach((c, k) => {
-      c.toggleAttribute('data-done', k < step);
+      c.classList.toggle('is-done', k < step);
+      c.disabled = k > step;
       if (k === step) c.setAttribute('aria-current', 'step'); else c.removeAttribute('aria-current');
     });
     bar.style.transform = `scaleX(${(step + 1) / panels.length})`;
@@ -131,7 +156,9 @@ export function init() {
     btnBack.hidden = step === 0;
     btnNext.hidden = step === panels.length - 1;
     btnSubmit.hidden = step !== panels.length - 1;
+    nextUp.textContent = step < panels.length - 1 ? txt.nextUp.replace('{step}', txt.steps[step + 1]) : '';
     summary.textContent = '';
+    if (step === 4) prefill();
     if (step === panels.length - 1) renderSummary();
     if (!focus) return;
     root.querySelector('.reg-progress').scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' });
@@ -142,6 +169,7 @@ export function init() {
 
   btnNext.addEventListener('click', () => { if (checkScope(panels[step])) goTo(step + 1); });
   btnBack.addEventListener('click', () => goTo(step - 1));
+  crumbs.forEach((c, k) => c.addEventListener('click', () => { if (k < step) goTo(k); }));
 
   // ---- summary ------------------------------------------------------------
   const S = txt.summary;
@@ -149,7 +177,7 @@ export function init() {
     if (item.key === 'registration') return `${S.registration}: ${txt.congress.categories[item.id]} (${txt.congress[period]})`;
     if (item.key === 'stay') {
       const h = cfg.hotels.find((x) => x.id === item.id);
-      return `${S.stay}: ${h.name}, ${txt.stay[val('room')]}, ${txt.stay.nights.replace('{n}', item.nights)}`;
+      return `${S.stay}: ${h.name}, ${txt.stay[val('room')]}, ${txt.stay.nights.replace('{n}', item.nights)}${item.people === 2 ? `, ${txt.stay.withCompanion}` : ''}`;
     }
     if (item.key === 'transfer') return `${S.transfer} (${item.legs === 2 ? txt.extras.transferBoth : val('transfer') === 'arrival' ? txt.extras.transferArrival : txt.extras.transferDeparture})`;
     if (item.key === 'course') return `${S.course}: ${txt.extras.courseNames[item.id]}`;
@@ -201,10 +229,9 @@ export function init() {
         <div><dt>${esc(D.bank)}</dt><dd>${esc(`${acc.bank} (${acc.currency})`)}</dd></div>
         <div><dt>${esc(D.iban)}</dt><dd class="reg-iban">${esc(iban)}</dd></div>
       </dl>
-      <button type="button" class="btn btn-soft btn-sm" data-copy="${esc(acc.iban)}">${esc(D.copy)}</button>
+      <button type="button" class="btn btn-ghost btn-sm reg-copy" data-copy="${esc(acc.iban)}">${esc(D.copy)}</button>
       ${cfg.draft ? '' : `<p>${esc(D.mail)}</p>`}`;
-    form.hidden = true;
-    root.querySelector('.reg-progress').hidden = true;
+    root.querySelector('.reg-layout').hidden = true;
     done.hidden = false;
     done.focus();
     done.querySelector('[data-copy]').addEventListener('click', async (ev) => {
@@ -239,6 +266,7 @@ export function init() {
         else el.value = v;
       }
     }
+    prefillEls.forEach((el) => { if (el.value.trim() && el.value !== prefillValue[el.dataset.prefill]()) el.dataset.edited = ''; });
   } catch { /* storage blocked or bad JSON: start empty */ }
 
   form.addEventListener('input', refresh);
