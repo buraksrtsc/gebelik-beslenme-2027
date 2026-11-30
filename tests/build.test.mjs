@@ -78,6 +78,19 @@ test('registration page carries no IBAN', () => {
   for (const f of ['kayit-konaklama.html', 'en/kayit-konaklama.html']) assert.ok(!read(f).includes('TR85'), f);
 });
 
+test('registration form builds in tr and en with its data and six steps', () => {
+  for (const f of ['kayit-formu.html', 'en/kayit-formu.html']) {
+    const h = read(f);
+    assert.match(h, /data-module="registration"/, f);
+    assert.equal((h.match(/data-panel="/g) || []).length, 6, f);
+    const json = h.match(/<script type="application\/json" id="reg-data">([\s\S]*?)<\/script>/);
+    assert.ok(json, f);
+    const { cfg, txt } = JSON.parse(json[1]);
+    assert.equal(cfg.bank.accounts.length, 2, f);
+    assert.equal(txt.steps.length, 6, f);
+  }
+});
+
 test('contact page shows the secretariat e-mail', () => {
   for (const f of ['iletisim.html', 'en/iletisim.html']) assert.ok(mainText(f).includes('gebelikvebeslenme@simpleevent.com.tr'), f);
 });

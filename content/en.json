@@ -44,6 +44,10 @@
     "iletisim": {
       "title": "Contact",
       "nav": "Contact"
+    },
+    "kayit-formu": {
+      "title": "Registration Form",
+      "nav": "Registration form"
     }
   },
   "secretariat": {
@@ -375,6 +379,182 @@
       "inactive": "The form is not active yet. Please e-mail us at {email}",
       "mapTitle": "Map: Kayık Sk. 1/A, Çankaya / Ankara",
       "errSummary": "Please correct the marked fields."
+    }
+  },
+  "registration": {
+    "lead": "Congress registration, accommodation, extras and invoice details in one form. It takes about 5 minutes.",
+    "draft": "This form is a draft: fees and dates are provisional and the form does not submit registrations yet.",
+    "steps": [
+      "Personal details",
+      "Registration",
+      "Accommodation",
+      "Extras",
+      "Invoice",
+      "Summary"
+    ],
+    "stepOf": "Step {n} of {total}",
+    "next": "Continue",
+    "back": "Back",
+    "submit": "Submit registration",
+    "required": "Required fields are marked with *.",
+    "errSummary": "Please correct the marked fields.",
+    "draftSaved": "Your answers are kept in this browser, so you can pick up where you left off.",
+    "personal": {
+      "title": "Title",
+      "titles": [
+        "Prof. Dr.",
+        "Assoc. Prof.",
+        "Asst. Prof.",
+        "Specialist MD",
+        "MD",
+        "Dietitian",
+        "Midwife",
+        "Nurse",
+        "Student",
+        "Other"
+      ],
+      "firstName": "First name",
+      "lastName": "Last name",
+      "nationality": "Nationality",
+      "citizen": "Turkish citizen",
+      "foreign": "Foreign national",
+      "tckn": "Turkish ID number",
+      "tcknHint": "Your 11-digit ID number. Your details are checked against the population register.",
+      "passport": "Passport number",
+      "birthYear": "Year of birth",
+      "email": "E-mail",
+      "email2": "E-mail (again)",
+      "phone": "Mobile phone",
+      "phoneHint": "For example: +90 532 123 45 67",
+      "profession": "Profession / specialty",
+      "professions": [
+        "Obstetrics and Gynaecology",
+        "Paediatrics",
+        "Nutrition and Dietetics",
+        "Midwifery",
+        "Nursing",
+        "Academic",
+        "Other"
+      ],
+      "institution": "Institution",
+      "city": "City",
+      "select": "Select"
+    },
+    "congress": {
+      "category": "Participant category",
+      "categories": {
+        "specialist": "Specialist / Physician",
+        "dietitian": "Dietitian",
+        "midwife": "Midwife / Nurse",
+        "resident": "Resident",
+        "student": "Student",
+        "companion": "Accompanying person"
+      },
+      "period": "Registration period",
+      "early": "Early registration",
+      "normal": "Regular registration",
+      "periodNote": "The period is set by your registration date. Early registration ends on {date}.",
+      "abstract": "Will you present an abstract?",
+      "abstractNo": "Abstract number (if any)",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "stay": {
+      "want": "Do you need accommodation?",
+      "hotel": "Hotel",
+      "room": "Room type",
+      "single": "Single",
+      "double": "Double",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "nights": "{n} nights",
+      "perNight": "per night",
+      "roommate": "Roommate's full name",
+      "note": "Special request",
+      "skipped": "You chose no accommodation; this step was skipped."
+    },
+    "extras": {
+      "transfer": "Airport transfer",
+      "transferNone": "Not needed",
+      "transferArrival": "Arrival only",
+      "transferDeparture": "Departure only",
+      "transferBoth": "Arrival and departure",
+      "flightNo": "Flight number",
+      "flightTime": "Flight time",
+      "courses": "Courses / workshops",
+      "courseNames": {
+        "course-1": "Course 1",
+        "course-2": "Course 2"
+      },
+      "full": "Fully booked",
+      "gala": "I will attend the gala dinner",
+      "guests": "Number of guests",
+      "diet": "Dietary preference",
+      "diets": [
+        "No preference",
+        "Vegetarian",
+        "Vegan",
+        "Gluten-free"
+      ],
+      "allergy": "Allergies / notes"
+    },
+    "invoice": {
+      "type": "Invoice type",
+      "personal": "Individual",
+      "corporate": "Company",
+      "name": "Full name",
+      "tckn": "Turkish ID number",
+      "company": "Company / institution name",
+      "taxOffice": "Tax office",
+      "taxNo": "Tax number",
+      "address": "Invoice address",
+      "efatura": "We are registered for e-invoicing",
+      "payer": "Who will pay?",
+      "payers": {
+        "self": "Myself",
+        "institution": "My institution",
+        "sponsor": "A sponsor company"
+      },
+      "sponsorName": "Sponsor company name"
+    },
+    "summary": {
+      "title": "Your registration",
+      "item": "Item",
+      "amount": "Amount",
+      "total": "Total (VAT included)",
+      "edit": "Edit",
+      "registration": "Congress registration",
+      "stay": "Accommodation",
+      "transfer": "Transfer",
+      "gala": "Gala dinner",
+      "course": "Course",
+      "kvkk": "I have read and accept the personal data notice (KVKK).",
+      "terms": "I accept the cancellation and refund terms.",
+      "marketing": "I would like to receive congress news by e-mail.",
+      "linkText": "Read"
+    },
+    "done": {
+      "title": "Registration received",
+      "ref": "Registration no.",
+      "total": "Amount due",
+      "pay": "Please pay within {days} days by bank transfer to the account below, with this reference in the description:",
+      "holder": "Account holder",
+      "bank": "Bank",
+      "iban": "IBAN",
+      "copy": "Copy IBAN",
+      "copied": "IBAN copied.",
+      "mail": "We have also sent these details by e-mail.",
+      "draftMsg": "The form is in draft mode: nothing was submitted. The screen below is a preview."
+    },
+    "err": {
+      "tckn": "Enter a valid Turkish ID number (11 digits).",
+      "email": "Enter a valid e-mail address (for example: name@domain.com).",
+      "emailMatch": "The two e-mail addresses must match.",
+      "phone": "Enter a valid mobile number (for example: +90 532 123 45 67).",
+      "year": "Enter a valid year of birth.",
+      "taxNo": "The tax number must be 10 digits.",
+      "dates": "Check-out must be after check-in.",
+      "consent": "This confirmation is required to continue."
     }
   }
 }

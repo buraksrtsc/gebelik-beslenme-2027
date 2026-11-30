@@ -44,6 +44,10 @@
     "iletisim": {
       "title": "İletişim",
       "nav": "İletişim"
+    },
+    "kayit-formu": {
+      "title": "Kayıt Formu",
+      "nav": "Kayıt formu"
     }
   },
   "secretariat": {
@@ -375,6 +379,182 @@
       "inactive": "Form henüz aktif değil. Lütfen bize e-postayla ulaşın: {email}",
       "mapTitle": "Harita: Kayık Sk. 1/A, Çankaya / Ankara",
       "errSummary": "Lütfen işaretli alanları düzeltin."
+    }
+  },
+  "registration": {
+    "lead": "Kongre kaydı, konaklama, ek hizmetler ve fatura bilgileri tek formda. Yaklaşık 5 dakika sürer.",
+    "draft": "Bu form taslaktır: ücretler ve tarihler geçicidir, form henüz kayıt göndermez.",
+    "steps": [
+      "Kişisel bilgiler",
+      "Kongre kaydı",
+      "Konaklama",
+      "Ek hizmetler",
+      "Fatura",
+      "Özet ve onay"
+    ],
+    "stepOf": "Adım {n} / {total}",
+    "next": "Devam",
+    "back": "Geri",
+    "submit": "Kaydı gönder",
+    "required": "Zorunlu alanlar * ile işaretli.",
+    "errSummary": "Lütfen işaretli alanları düzeltin.",
+    "draftSaved": "Bilgileriniz bu tarayıcıda saklanıyor; sayfayı kapatsanız da kaldığınız yerden devam edersiniz.",
+    "personal": {
+      "title": "Unvan",
+      "titles": [
+        "Prof. Dr.",
+        "Doç. Dr.",
+        "Dr. Öğr. Üyesi",
+        "Uzm. Dr.",
+        "Dr.",
+        "Dyt.",
+        "Ebe",
+        "Hemşire",
+        "Öğrenci",
+        "Diğer"
+      ],
+      "firstName": "Ad",
+      "lastName": "Soyad",
+      "nationality": "Uyruk",
+      "citizen": "T.C. vatandaşı",
+      "foreign": "Yabancı uyruklu",
+      "tckn": "T.C. Kimlik No",
+      "tcknHint": "11 haneli kimlik numaranız. Kimlik bilgileriniz nüfus kaydıyla eşleştirilir.",
+      "passport": "Pasaport No",
+      "birthYear": "Doğum yılı",
+      "email": "E-posta",
+      "email2": "E-posta (tekrar)",
+      "phone": "Cep telefonu",
+      "phoneHint": "Örnek: 0532 123 45 67",
+      "profession": "Meslek / uzmanlık alanı",
+      "professions": [
+        "Kadın Hastalıkları ve Doğum",
+        "Çocuk Sağlığı ve Hastalıkları",
+        "Beslenme ve Diyetetik",
+        "Ebelik",
+        "Hemşirelik",
+        "Akademisyen",
+        "Diğer"
+      ],
+      "institution": "Kurum",
+      "city": "Şehir",
+      "select": "Seçin"
+    },
+    "congress": {
+      "category": "Katılımcı kategorisi",
+      "categories": {
+        "specialist": "Uzman / Hekim",
+        "dietitian": "Diyetisyen",
+        "midwife": "Ebe / Hemşire",
+        "resident": "Asistan hekim",
+        "student": "Öğrenci",
+        "companion": "Refakatçi"
+      },
+      "period": "Kayıt dönemi",
+      "early": "Erken kayıt",
+      "normal": "Normal kayıt",
+      "periodNote": "Dönem, kayıt tarihine göre kendiliğinden belirlenir. Erken kayıt son günü: {date}.",
+      "abstract": "Kongrede bildiri sunacak mısınız?",
+      "abstractNo": "Bildiri numarası (varsa)",
+      "yes": "Evet",
+      "no": "Hayır"
+    },
+    "stay": {
+      "want": "Konaklama istiyor musunuz?",
+      "hotel": "Otel",
+      "room": "Oda tipi",
+      "single": "Tek kişilik",
+      "double": "Çift kişilik",
+      "checkIn": "Giriş tarihi",
+      "checkOut": "Çıkış tarihi",
+      "nights": "{n} gece",
+      "perNight": "gecelik",
+      "roommate": "Oda arkadaşının adı soyadı",
+      "note": "Özel istek",
+      "skipped": "Konaklama istemediniz; bu adım atlandı."
+    },
+    "extras": {
+      "transfer": "Havalimanı transferi",
+      "transferNone": "İstemiyorum",
+      "transferArrival": "Yalnız geliş",
+      "transferDeparture": "Yalnız dönüş",
+      "transferBoth": "Geliş ve dönüş",
+      "flightNo": "Uçuş no",
+      "flightTime": "Uçuş saati",
+      "courses": "Kurs / workshop",
+      "courseNames": {
+        "course-1": "Kurs 1",
+        "course-2": "Kurs 2"
+      },
+      "full": "Kontenjan doldu",
+      "gala": "Gala yemeğine katılacağım",
+      "guests": "Refakatçi sayısı",
+      "diet": "Beslenme tercihi",
+      "diets": [
+        "Özel tercih yok",
+        "Vejetaryen",
+        "Vegan",
+        "Glütensiz"
+      ],
+      "allergy": "Alerji / not"
+    },
+    "invoice": {
+      "type": "Fatura tipi",
+      "personal": "Bireysel",
+      "corporate": "Kurumsal",
+      "name": "Ad Soyad",
+      "tckn": "T.C. Kimlik No",
+      "company": "Firma / kurum unvanı",
+      "taxOffice": "Vergi dairesi",
+      "taxNo": "Vergi no",
+      "address": "Fatura adresi",
+      "efatura": "E-fatura mükellefiyiz",
+      "payer": "Ödemeyi kim yapacak?",
+      "payers": {
+        "self": "Kendim",
+        "institution": "Kurumum",
+        "sponsor": "Sponsor firma"
+      },
+      "sponsorName": "Sponsor firma adı"
+    },
+    "summary": {
+      "title": "Kaydınızın özeti",
+      "item": "Kalem",
+      "amount": "Tutar",
+      "total": "Toplam (KDV dahil)",
+      "edit": "Düzenle",
+      "registration": "Kongre kaydı",
+      "stay": "Konaklama",
+      "transfer": "Transfer",
+      "gala": "Gala yemeği",
+      "course": "Kurs",
+      "kvkk": "KVKK aydınlatma metnini okudum ve kabul ediyorum.",
+      "terms": "İptal ve iade koşullarını kabul ediyorum.",
+      "marketing": "Kongre duyurularını e-posta ile almak istiyorum.",
+      "linkText": "Metni oku"
+    },
+    "done": {
+      "title": "Kaydınız alındı",
+      "ref": "Kayıt no",
+      "total": "Ödenecek tutar",
+      "pay": "Ödemenizi {days} gün içinde aşağıdaki hesaba havale/EFT ile yapın ve açıklamaya şunu yazın:",
+      "holder": "Hesap sahibi",
+      "bank": "Banka",
+      "iban": "IBAN",
+      "copy": "IBAN'ı kopyala",
+      "copied": "IBAN kopyalandı.",
+      "mail": "Bu bilgileri e-posta ile de gönderdik.",
+      "draftMsg": "Form taslak modunda: kayıt gönderilmedi. Aşağıdaki ekran yalnızca önizleme."
+    },
+    "err": {
+      "tckn": "Geçerli bir T.C. kimlik numarası girin (11 hane).",
+      "email": "Geçerli bir e-posta adresi girin (örnek: ad@alan.com).",
+      "emailMatch": "İki e-posta adresi aynı olmalı.",
+      "phone": "Geçerli bir cep telefonu girin (örnek: 0532 123 45 67).",
+      "year": "Geçerli bir doğum yılı girin.",
+      "taxNo": "Vergi numarası 10 haneli olmalı.",
+      "dates": "Çıkış tarihi giriş tarihinden sonra olmalı.",
+      "consent": "Devam etmek için bu onay gerekli."
     }
   }
 }

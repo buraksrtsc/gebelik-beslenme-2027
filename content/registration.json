@@ -1,0 +1,44 @@
+{
+  "_note": "Kayıt formu ayarları. draft=true iken sayfada taslak uyarısı görünür ve form gönderim yapmaz. Tarih ve ücretler geçicidir.",
+  "draft": true,
+  "refPrefix": "GB27",
+  "currency": "TRY",
+  "dates": {
+    "open": "2027-03-01",
+    "abstractDeadline": "2027-09-01",
+    "earlyDeadline": "2027-10-01",
+    "close": "2027-11-25",
+    "congressStart": "2027-12-03",
+    "congressEnd": "2027-12-04",
+    "stayMin": "2027-12-01",
+    "stayMax": "2027-12-06"
+  },
+  "payment": { "dueDays": 7, "reminderAfterDays": 5, "preCongressReminderDays": 7 },
+  "bank": {
+    "holder": "SIMPLE EVENT TURİZM ORGANİZASYON EĞİTİM TERCÜMANLIK VE OTOMOTİV TİCARET LİMİTED ŞİRKETİ",
+    "accounts": [
+      { "bank": "T.C. Ziraat Bankası", "currency": "TRY", "iban": "TR150001002060978003325001", "for": "citizen" },
+      { "bank": "T.C. Ziraat Bankası", "currency": "EUR", "iban": "TR850001002060978003325002", "for": "foreign" }
+    ]
+  },
+  "categories": [
+    { "id": "specialist", "early": 6000, "normal": 7500 },
+    { "id": "dietitian", "early": 4500, "normal": 5500 },
+    { "id": "midwife", "early": 3500, "normal": 4500 },
+    { "id": "resident", "early": 3500, "normal": 4500 },
+    { "id": "student", "early": 1500, "normal": 2000 },
+    { "id": "companion", "early": 2500, "normal": 3000 }
+  ],
+  "hotels": [
+    { "id": "hotel-a", "name": "Kongre Oteli", "single": 4000, "double": 5000 },
+    { "id": "hotel-b", "name": "Yakın Otel", "single": 3000, "double": 3800 }
+  ],
+  "extras": {
+    "transfer": { "price": 750 },
+    "gala": { "price": 2000, "guestPrice": 2000, "maxGuests": 2 },
+    "courses": [
+      { "id": "course-1", "price": 1000, "capacity": 40 },
+      { "id": "course-2", "price": 1000, "capacity": 40 }
+    ]
+  }
+}
