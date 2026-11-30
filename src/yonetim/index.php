@@ -57,7 +57,7 @@ function page_setup(bool $isPost): void
             db_run('INSERT INTO login_attempts (ip, email, created_at) VALUES (?, ?, ?)', [client_ip(), 'setup', now()]);
             $err = 'Kurulum anahtarı yanlış.';
         } elseif ($name === '' || !is_valid_email($email)) $err = 'Ad ve geçerli bir e-posta girin.';
-        elseif (mb_strlen($pass) < 10) $err = 'Şifre en az 10 karakter olmalı.';
+        elseif ($pass === '') $err = 'Bir şifre girin.';
         else {
             db_run('INSERT INTO users (email, name, role, pass_hash, active, created_at) VALUES (?, ?, ?, ?, 1, ?)',
                 [$email, $name, 'admin', password_hash($pass, PASSWORD_DEFAULT), now()]);
@@ -74,7 +74,7 @@ function page_setup(bool $isPost): void
         . field('token', 'Kurulum anahtarı', '', 'password', 'autocomplete="off" required')
         . field('name', 'Adınız soyadınız', post('name'), 'text', 'required autocomplete="name"')
         . field('email', 'E-posta', post('email'), 'email', 'required autocomplete="username"')
-        . field('password', 'Şifre (en az 10 karakter)', '', 'password', 'required minlength="10" autocomplete="new-password"')
+        . field('password', 'Şifre', '', 'password', 'required autocomplete="new-password"')
         . '<button class="btn" type="submit">Hesabı aç</button></form>', false);
 }
 
@@ -517,7 +517,7 @@ function page_account(bool $isPost): void
         $cur = post_raw('current');
         $new = post_raw('new');
         if (!password_verify($cur, $u['pass_hash'])) flash('Mevcut şifre yanlış.', 'error');
-        elseif (mb_strlen($new) < 10) flash('Yeni şifre en az 10 karakter olmalı.', 'error');
+        elseif ($new === '') flash('Yeni şifreyi girin.', 'error');
         elseif ($new !== post_raw('new2')) flash('Yeni şifreler aynı değil.', 'error');
         else {
             db_run('UPDATE users SET pass_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]);
@@ -530,7 +530,7 @@ function page_account(bool $isPost): void
     page('Hesabım', '<div class="head"><h1>Hesabım</h1></div><section class="card narrow"><dl class="facts"><dt>Ad</dt><dd>' . h($u['name']) . '</dd><dt>E-posta</dt><dd>' . h($u['email']) . '</dd><dt>Yetki</dt><dd>' . h(ROLES[$u['role']]) . '</dd></dl>'
         . '<h2>Şifre değiştir</h2><form method="post" class="stack">' . csrf_field()
         . field('current', 'Mevcut şifre', '', 'password', 'required autocomplete="current-password"')
-        . field('new', 'Yeni şifre (en az 10 karakter)', '', 'password', 'required minlength="10" autocomplete="new-password"')
-        . field('new2', 'Yeni şifre (tekrar)', '', 'password', 'required minlength="10" autocomplete="new-password"')
+        . field('new', 'Yeni şifre', '', 'password', 'required autocomplete="new-password"')
+        . field('new2', 'Yeni şifre (tekrar)', '', 'password', 'required autocomplete="new-password"')
         . '<button class="btn" type="submit">Şifreyi değiştir</button></form></section>');
 }
