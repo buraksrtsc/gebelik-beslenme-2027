@@ -2,7 +2,8 @@ name: Deploy to simpleevent.com.tr/gebes2027
 
 # Her main push'unda: test → build → dist/ klasörünü FTP ile sunucuya yükler.
 # Gerekli repo secret'ları: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
-# İsteğe bağlı repo variable: FTP_DIR (varsayılan: public_html/gebes2027/)
+# FTP hesabının kök dizini public_html/gebes2027 olmalı (cPanel'de sadece bu site için açılan hesap).
+# İsteğe bağlı repo variable: FTP_DIR (varsayılan: ./ = FTP hesabının kökü)
 
 on:
   push:
@@ -48,4 +49,4 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
           local-dir: ./dist/
-          server-dir: ${{ vars.FTP_DIR || 'public_html/gebes2027/' }}
+          server-dir: ${{ vars.FTP_DIR || './' }}
