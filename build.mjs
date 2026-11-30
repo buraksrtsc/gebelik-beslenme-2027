@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, rmSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createT } from './src/i18n.mjs';
@@ -19,6 +20,25 @@ export function makeMedia(manifest, lang, prefix) {
   };
 }
 
+// Files under a directory, recursively (relative paths, sorted so the hash is stable).
+const filesIn = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true })
+  .filter((d) => d.isFile()).map((d) => join(d.parentPath ?? d.path, d.name)).sort();
+
+// The server caches CSS and JS for 30 days, so every build gives them a new URL:
+// ?v=<hash of their contents> on styles.css, site.mjs and every module import.
+export function assetVersion() {
+  const h = createHash('sha256');
+  for (const f of [join(ROOT, 'src/styles.css'), ...filesIn(join(ROOT, 'src/js'))]) h.update(readFileSync(f));
+  return h.digest('hex').slice(0, 10);
+}
+
+function versionImports(jsDir, v) {
+  for (const f of filesIn(jsDir).filter((x) => x.endsWith('.mjs'))) {
+    const src = readFileSync(f, 'utf8');
+    writeFileSync(f, src.replace(/(\.mjs)(['"`])/g, `$1?v=${v}$2`));
+  }
+}
+
 async function loadPage(id) {
   const f = join(ROOT, 'src/pages', `${id}.mjs`);
   const mod = await import(pathToFileURL(existsSync(f) ? f : join(ROOT, 'src/pages/_stub.mjs')).href + `?v=${Date.now()}`);
@@ -30,6 +50,7 @@ export async function build({ outDir = join(ROOT, 'dist'), overrides = {} } = {}
   mkdirSync(outDir, { recursive: true });
   const manifest = readJSON('content/media.json');
   const sponsors = overrides.sponsors ?? (existsSync(join(ROOT, 'content/sponsors.json')) ? readJSON('content/sponsors.json') : { tiers: [] });
+  const v = assetVersion();
   const chrome = existsSync(join(ROOT, 'src/chrome.mjs')) ? await import(pathToFileURL(join(ROOT, 'src/chrome.mjs')).href + `?v=${Date.now()}`) : null;
 
   for (const lang of LANGS) {
@@ -38,7 +59,7 @@ export async function build({ outDir = join(ROOT, 'dist'), overrides = {} } = {}
     const prefix = lang === 'tr' ? '' : '../';
     for (const page of PAGES) {
       const ctx = {
-        lang, prefix, pageId: page.id, selfFile: page.file, dict, sponsors,
+        lang, prefix, v, pageId: page.id, selfFile: page.file, dict, sponsors,
         altHref: lang === 'tr' ? `en/${page.file}` : `../${page.file}`,
         media: makeMedia(manifest, lang, prefix),
       };
@@ -55,6 +76,7 @@ export async function build({ outDir = join(ROOT, 'dist'), overrides = {} } = {}
   for (const [src, dst] of [['src/styles.css', 'styles.css'], ['src/js', 'js'], ['src/data', 'data'], ['media', 'media']]) {
     if (existsSync(join(ROOT, src))) cpSync(join(ROOT, src), join(outDir, dst), { recursive: true });
   }
+  versionImports(join(outDir, 'js'), v);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

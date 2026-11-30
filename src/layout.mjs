@@ -19,7 +19,7 @@ export function layout({ t, lang, pageId, title, body, ctx }) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="${prefix}styles.css">
+<link rel="stylesheet" href="${prefix}styles.css${ctx.v ? `?v=${ctx.v}` : ''}">
 </head>
 <body data-page="${pageId}">
 ${ctx.header ? ctx.header() : ''}
@@ -27,7 +27,7 @@ ${ctx.header ? ctx.header() : ''}
 ${body}
 </main>
 ${ctx.footer ? ctx.footer() : ''}
-<script type="module" src="${prefix}js/site.mjs"></script>
+<script type="module" src="${prefix}js/site.mjs${ctx.v ? `?v=${ctx.v}` : ''}"></script>
 </body>
 </html>
 `;
