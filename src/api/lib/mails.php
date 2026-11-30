@@ -61,8 +61,45 @@ function mail_frame(string $lang, string $title, string $inner): string
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4f4"><tr><td align="center" style="padding:24px 12px">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:18px">'
         . '<tr><td style="padding:28px 32px 8px;font-size:13px;font-weight:700;color:#0952b2">' . h($site['name']) . '<br><span style="font-weight:500;color:#4a5f80">' . h($site['dates'] . ', ' . $site['city']) . '</span></td></tr>'
-        . '<tr><td style="padding:8px 32px 32px;font-size:15px;line-height:1.6">' . $inner . '</td></tr>'
+        . '<tr><td style="padding:8px 32px 24px;font-size:15px;line-height:1.6">' . $inner . '</td></tr>'
+        . '<tr><td style="padding:0 32px 32px">' . mail_signature_html($lang) . '</td></tr>'
         . '</table></td></tr></table></body></html>';
+}
+
+// The secretariat signature (docs/mail-imzasi.html), at the foot of every e-mail.
+const SIGN_TEXT = [
+    'tr' => ['label' => 'Kongre Sekretaryası', 'name' => '2. Ulusal Gebelik ve Beslenme Kongresi', 'when' => '3–4 Aralık 2027 · Ankara'],
+    'en' => ['label' => 'Congress Secretariat', 'name' => '2nd National Congress on Pregnancy and Nutrition', 'when' => '3–4 December 2027 · Ankara'],
+];
+const SIGN_COMPANY = ['Simple Event Tur. Org. Eğt. Ter. ve Oto. Tic. Ltd. Şti.', 'Seyranbağları Mah. Kayık Sk. No:1/A Çankaya / Ankara'];
+
+function mail_signature_html(string $lang): string
+{
+    $s = SIGN_TEXT[$lang === 'en' ? 'en' : 'tr'];
+    $img = 'https://simpleevent.com.tr/gebes2027/media/email/';
+    $site = 'https://simpleevent.com.tr/gebes2027/';
+    return '<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;border-top:1px solid #d7e3e4;font-family:Montserrat,Arial,Helvetica,sans-serif;color:#061e6b"><tr>'
+        . '<td valign="middle" style="padding:24px 16px 0 0"><a href="' . $site . '" style="text-decoration:none"><img src="' . $img . 'gebes-logo.png" width="90" height="84" alt="Gebelik ve Beslenme Derneği" style="display:block;border:0;width:90px;height:84px"></a></td>'
+        . '<td valign="top" style="padding:24px 0 0"><div style="border-left:2px solid #ef7e79;padding:0 0 0 14px;word-break:break-word;overflow-wrap:anywhere">'
+        . '<p style="margin:0;font-size:11px;line-height:16px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#ef7e79">' . h($s['label']) . '</p>'
+        . '<p style="margin:4px 0 0;font-size:16px;line-height:21px;font-weight:800;color:#061e6b">' . h($s['name']) . '</p>'
+        . '<p style="margin:2px 0 0;font-size:13px;line-height:19px;font-weight:600;color:#2f6e28">' . h($s['when']) . '</p>'
+        . '<p style="margin:10px 0 0;font-size:13px;line-height:20px;color:#4a5f80">'
+        . '<a href="tel:+908502597850" style="color:#061e6b;text-decoration:none;font-weight:600">+90 850 259 78 50</a><br>'
+        . '<a href="mailto:gebelikvebeslenme@simpleevent.com.tr" style="color:#061e6b;text-decoration:none;font-weight:600;word-break:break-all">gebelikvebeslenme@simpleevent.com.tr</a><br>'
+        . '<a href="' . $site . '" style="color:#0952b2;text-decoration:none">simpleevent.com.tr/gebes2027</a></p></div></td></tr>'
+        . '<tr><td colspan="2" style="padding:16px 0 0"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;border-top:1px solid #d7e3e4"><tr>'
+        . '<td valign="middle" style="padding:14px 16px 0 0"><a href="https://www.simpleevent.com.tr" style="text-decoration:none"><img src="' . $img . 'simpleevent-logo.png" width="90" height="29" alt="Simple Event" style="display:block;border:0;width:90px;height:29px"></a></td>'
+        . '<td valign="middle" style="padding:14px 0 0;font-size:11px;line-height:16px;color:#5a6880"><span style="font-weight:700;color:#061e6b">' . h(SIGN_COMPANY[0]) . '</span><br>' . h(SIGN_COMPANY[1]) . '<br>'
+        . '<a href="https://www.simpleevent.com.tr" style="color:#5a6880;text-decoration:none">www.simpleevent.com.tr</a></td>'
+        . '</tr></table></td></tr></table>';
+}
+
+function mail_signature_text(string $lang): string
+{
+    $s = SIGN_TEXT[$lang === 'en' ? 'en' : 'tr'];
+    return "\n--\n{$s['label']}\n{$s['name']}\n{$s['when']}\n+90 850 259 78 50\ngebelikvebeslenme@simpleevent.com.tr\nhttps://simpleevent.com.tr/gebes2027/\n\n"
+        . SIGN_COMPANY[0] . "\n" . SIGN_COMPANY[1] . "\nwww.simpleevent.com.tr\n";
 }
 
 function mail_items_html(array $row, string $lang): string
@@ -108,13 +145,12 @@ function mail_received(array $row): array
         . '<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px">';
     foreach ($bankRows as [$k, $v]) $html .= '<tr><td style="padding:4px 16px 4px 0;color:#4a5f80;vertical-align:top">' . h($k) . '</td><td style="padding:4px 0;font-weight:600">' . h($v) . '</td></tr>';
     $html .= '</table><p>' . h(mail_t($lang, 'afterPay')) . '</p>'
-        . '<p style="color:#4a5f80;font-size:13px">' . h(mail_t($lang, 'questions', ['email' => $sec['email']])) . '</p>'
-        . '<p>' . h(mail_t($lang, 'sign')) . '<br>' . h($sec['company']) . '</p>';
+        . '<p style="color:#4a5f80;font-size:13px">' . h(mail_t($lang, 'questions', ['email' => $sec['email']])) . '</p>';
 
     $text = mail_t($lang, 'hello', ['name' => $name]) . "\n\n$lead\n\n" . mail_t($lang, 'items') . "\n" . mail_items_text($row, $lang)
         . "\n" . mail_t($lang, 'payTitle') . "\n" . mail_t($lang, 'payText', ['due' => $due]) . "\n$code\n\n";
     foreach ($bankRows as [$k, $v]) $text .= "$k: $v\n";
-    $text .= "\n" . mail_t($lang, 'afterPay') . "\n\n" . mail_t($lang, 'questions', ['email' => $sec['email']]) . "\n\n" . mail_t($lang, 'sign') . "\n" . $sec['company'] . "\n";
+    $text .= "\n" . mail_t($lang, 'afterPay') . "\n\n" . mail_t($lang, 'questions', ['email' => $sec['email']]) . "\n" . mail_signature_text($lang);
 
     return ['to' => $row['email'], 'subject' => $subject, 'html' => mail_frame($lang, $subject, $html), 'text' => $text, 'replyTo' => $sec['email']];
 }
@@ -133,11 +169,10 @@ function mail_confirmed(array $row): array
     $html = '<p>' . h(mail_t($lang, 'hello', ['name' => $name])) . '</p><p>' . h($lead) . '</p>'
         . '<p style="background:#eef4f4;border-radius:10px;padding:12px 16px"><strong>' . h(mail_t($lang, 'ref')) . ': ' . h($row['ref']) . '</strong><br>' . h($paid) . '</p>'
         . '<h2 style="font-size:17px;margin:24px 0 8px">' . h(mail_t($lang, 'items')) . '</h2>' . mail_items_html($row, $lang)
-        . '<p style="color:#4a5f80;font-size:13px;margin-top:24px">' . h(mail_t($lang, 'questions', ['email' => $sec['email']])) . '</p>'
-        . '<p>' . h(mail_t($lang, 'sign')) . '<br>' . h($sec['company']) . '</p>';
+        . '<p style="color:#4a5f80;font-size:13px;margin-top:24px">' . h(mail_t($lang, 'questions', ['email' => $sec['email']])) . '</p>';
     $text = mail_t($lang, 'hello', ['name' => $name]) . "\n\n$lead\n\n" . mail_t($lang, 'ref') . ': ' . $row['ref'] . "\n$paid\n\n"
         . mail_t($lang, 'items') . "\n" . mail_items_text($row, $lang) . "\n" . mail_t($lang, 'questions', ['email' => $sec['email']])
-        . "\n\n" . mail_t($lang, 'sign') . "\n" . $sec['company'] . "\n";
+        . "\n" . mail_signature_text($lang);
 
     return ['to' => $row['email'], 'subject' => $subject, 'html' => mail_frame($lang, $subject, $html), 'text' => $text, 'replyTo' => $sec['email']];
 }
@@ -167,7 +202,7 @@ function mail_notify(array $row): ?array
         . '<p style="margin-top:24px"><a href="' . h($link) . '" style="display:inline-block;background:#0952b2;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px">Kaydı panelde aç</a></p>';
     $text = "Siteden yeni bir kayıt geldi.\n\n";
     foreach ($facts as [$k, $v]) $text .= "$k: $v\n";
-    $text .= "\nSeçimler\n" . mail_items_text($row, 'tr') . "\nPanelde aç: $link\n";
+    $text .= "\nSeçimler\n" . mail_items_text($row, 'tr') . "\nPanelde aç: $link\n" . mail_signature_text('tr');
     return ['to' => $to, 'subject' => $subject, 'html' => mail_frame('tr', $subject, $html), 'text' => $text, 'replyTo' => $row['email']];
 }
 
