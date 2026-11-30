@@ -189,9 +189,9 @@ function reg_create(array $clean, string $lang, string $token, string $ip): arra
     $pdo = db();
     $pdo->beginTransaction();
     try {
-        db_run('INSERT INTO registrations (token, lang, status, first_name, last_name, email, phone, category, total, data, ip, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [$token, $lang, 'pending', $clean['firstName'], $clean['lastName'], mb_strtolower($clean['email']),
+        db_run('INSERT INTO registrations (token, lang, status, first_name, last_name, email, id_no, phone, category, total, data, ip, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [$token, $lang, 'pending', $clean['firstName'], $clean['lastName'], mb_strtolower($clean['email']), reg_id_no($clean),
              $clean['phone'], $clean['category'], $price['total'], $data, $ip, now(), now()]);
         $id = (int) $pdo->lastInsertId();
         db_run('UPDATE registrations SET ref = ? WHERE id = ?', [reg_ref($id), $id]);
@@ -255,4 +255,10 @@ function reg_due_date(array $row): string
 {
     $days = (int) (reg_cfg()['payment']['dueDays'] ?? 7);
     return date('Y-m-d', strtotime(substr($row['created_at'], 0, 10) . " +$days days"));
+}
+
+// The identity number a registration is known by: the T.C. kimlik no, or the passport number for a foreigner.
+function reg_id_no(array $clean): string
+{
+    return $clean['nationality'] === 'foreign' ? 'P:' . strtoupper(preg_replace('/\s+/', '', $clean['passport'])) : $clean['tckn'];
 }

@@ -560,6 +560,7 @@
       "tooLong": "Bu alan çok uzun.",
       "full": "Seçtiğiniz kursun kontenjanı doldu; lütfen seçiminizi değiştirin.",
       "duplicate": "Bu e-posta adresiyle zaten kayıt var. Değişiklik için kongre sekretaryasına yazın.",
+      "duplicateId": "Bu kimlik numarasıyla zaten kayıt var. Değişiklik için kongre sekretaryasına yazın.",
       "busy": "Şu an çok fazla kayıt geliyor. Birkaç dakika sonra yeniden deneyin.",
       "closed": "Online kayıt şu an kapalı. Kayıt için kongre sekretaryasına yazın.",
       "server": "Kaydınız gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin; sorun sürerse kongre sekretaryasına yazın.",

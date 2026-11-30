@@ -58,10 +58,12 @@ try {
     if ($byIp(600) >= 5 || $byIp(86400) >= 20 || $all >= 60) reply(429, ['ok' => false, 'error' => 'rate']);
 
     [$clean, $errors] = reg_validate($in, $lang, today());
-    // The same person twice: one e-mail address holds at most two live registrations.
+    // One person, one live registration: the same e-mail or the same T.C./passport number is refused.
     if (!$errors) {
-        $same = db_one("SELECT COUNT(*) AS n FROM registrations WHERE email = ? AND status <> 'cancelled'", [mb_strtolower($clean['email'])]);
-        if ((int) $same['n'] >= 2) $errors['email'] = reg_txt($lang)['reg']['err']['duplicate'];
+        $E = reg_txt($lang)['reg']['err'];
+        $live = fn(string $col, string $v) => (int) db_one("SELECT COUNT(*) AS n FROM registrations WHERE $col = ? AND status <> 'cancelled'", [$v])['n'];
+        if ($live('email', mb_strtolower($clean['email'])) > 0) $errors['email'] = $E['duplicate'];
+        if ($live('id_no', reg_id_no($clean)) > 0) $errors[$clean['nationality'] === 'foreign' ? 'passport' : 'tckn'] = $E['duplicateId'];
     }
     if (!$errors && $clean['courses']) {
         $full = reg_full_courses($clean['courses']);

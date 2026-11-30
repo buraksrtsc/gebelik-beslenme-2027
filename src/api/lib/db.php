@@ -35,7 +35,7 @@ function db_migrate(PDO $pdo): void
         'registrations' => "id $id, ref VARCHAR(20) NULL UNIQUE, token VARCHAR(64) NOT NULL UNIQUE,
             lang VARCHAR(2) NOT NULL, status VARCHAR(12) NOT NULL,
             first_name VARCHAR(80) NOT NULL, last_name VARCHAR(80) NOT NULL, email VARCHAR(190) NOT NULL,
-            phone VARCHAR(40) NOT NULL, category VARCHAR(40) NOT NULL, total INT NOT NULL,
+            id_no VARCHAR(30) NOT NULL DEFAULT '', phone VARCHAR(40) NOT NULL, category VARCHAR(40) NOT NULL, total INT NOT NULL,
             paid_amount INT NULL, paid_at VARCHAR(10) NULL, payment_note TEXT NULL,
             confirmed_at $ts NULL, confirmed_by INT NULL, note TEXT NULL, data TEXT NOT NULL,
             ip VARCHAR(45) NOT NULL, created_at $ts NOT NULL, updated_at $ts NOT NULL",
@@ -46,7 +46,7 @@ function db_migrate(PDO $pdo): void
             ok SMALLINT NOT NULL, error TEXT NULL, created_at $ts NOT NULL",
     ];
     $indexes = [
-        'registrations' => ['ix_reg_created' => 'created_at', 'ix_reg_ip' => 'ip, created_at', 'ix_reg_status' => 'status'],
+        'registrations' => ['ix_reg_created' => 'created_at', 'ix_reg_ip' => 'ip, created_at', 'ix_reg_status' => 'status', 'ix_reg_email' => 'email', 'ix_reg_idno' => 'id_no'],
         'audit' => ['ix_audit_reg' => 'registration_id'],
         'login_attempts' => ['ix_login_ip' => 'ip, created_at', 'ix_login_email' => 'email, created_at'],
         'mail_log' => ['ix_mail_reg' => 'registration_id'],

@@ -560,6 +560,7 @@
       "tooLong": "This field is too long.",
       "full": "The course you chose is full; please change your selection.",
       "duplicate": "There is already a registration with this e-mail address. Write to the congress secretariat to change it.",
+      "duplicateId": "There is already a registration with this ID number. Write to the congress secretariat to change it.",
       "busy": "Too many registrations are arriving right now. Try again in a few minutes.",
       "closed": "Online registration is closed right now. Write to the congress secretariat to register.",
       "server": "Your registration could not be sent. Check your connection and try again; if it keeps failing, write to the congress secretariat.",
