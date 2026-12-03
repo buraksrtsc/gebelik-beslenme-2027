@@ -1,17 +1,14 @@
 import { onScroll, REDUCED } from './lib/scroll.mjs';
 
-// Loop with a pause: starts 1.4 s after load, waits 15 s after each end, pauses when off screen.
+// Continuous loop (the `loop` attribute): starts 1.4 s after load, pauses when off screen.
 export function init() {
   const hero = document.querySelector('.hero');
   if (!hero) return;
   const video = hero.querySelector('[data-hero-video]');
   if (video && !REDUCED) {
-    let visible = true, waiting = null, started = false;
-    const play = () => { if (visible && !waiting) video.play().catch(() => {}); };
+    let visible = true, started = false;
+    const play = () => { if (visible) video.play().catch(() => {}); };
     setTimeout(() => { started = true; play(); }, 1400);
-    video.addEventListener('ended', () => {
-      waiting = setTimeout(() => { waiting = null; video.currentTime = 0; play(); }, 15000);
-    });
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (!visible) video.pause(); else if (started) play();

@@ -27,7 +27,7 @@ export function hero(t, ctx) {
   const v = ctx.media('heroVideo');
   const disc = v.placeholder
     ? `<img class="hero-media" src="${v.poster}" alt="" width="1920" height="1080">`
-    : `<video class="hero-media" muted playsinline preload="metadata" poster="${v.poster}" data-hero-video><source src="${v.src}" type="video/mp4"></video>`;
+    : `<video class="hero-media" muted loop playsinline preload="metadata" poster="${v.poster}" data-hero-video><source src="${v.src}" type="video/mp4"></video>`;
   return `<section class="hero" data-module="hero-video" aria-labelledby="hero-title">
   <div class="wrap hero-grid">
     <div class="hero-copy">

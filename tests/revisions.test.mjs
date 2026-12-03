@@ -96,7 +96,7 @@ test('no page mentions the first 1000 days, in the text or the meta description'
 test('the hero disc plays the real clip, muted, with a poster frame', () => {
   for (const [f, pre] of [['index.html', ''], ['en/index.html', '../']]) {
     const hero = read(f).match(/<section class="hero[\s\S]*?<\/section>/)[0];
-    assert.match(hero, new RegExp(`<video class="hero-media" muted playsinline preload="metadata" poster="${pre}media/hero/hero-poster\\.webp" data-hero-video><source src="${pre}media/hero/hero\\.mp4" type="video/mp4"></video>`), f);
+    assert.match(hero, new RegExp(`<video class="hero-media" muted loop playsinline preload="metadata" poster="${pre}media/hero/hero-poster\\.webp" data-hero-video><source src="${pre}media/hero/hero\\.mp4" type="video/mp4"></video>`), f);
     assert.doesNotMatch(hero, /placeholders\/heroPoster/, f);
   }
   for (const p of ['media/hero/hero.mp4', 'media/hero/hero-poster.webp']) assert.ok(readFileSync(join(out, p)).length > 1000, p);
