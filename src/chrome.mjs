@@ -49,7 +49,7 @@ export function header(t, ctx) {
     <nav class="nav" aria-label="${esc(t('chrome.nav'))}"><ul>${homeLink(t, ctx, 'nav-link')}${navLinks(t, ctx, 'nav-link')}</ul></nav>
     <div class="header-actions">
       ${langSwitch(t, ctx)}
-      <a class="btn btn-primary btn-sm register" href="${esc(t('site.registerUrl'))}">${esc(t('chrome.register'))}</a>
+      <a class="btn btn-primary btn-sm register" href="${esc(t('site.registerUrl'))}" target="_blank" rel="noopener">${esc(t('chrome.register'))}</a>
       <button class="burger" type="button" data-menu-toggle aria-controls="menu" aria-expanded="false" aria-label="${esc(t('chrome.menuOpen'))}" data-open="${esc(t('chrome.menuOpen'))}" data-close="${esc(t('chrome.menuClose'))}"><span></span><span></span></button>
     </div>
   </div>
@@ -58,7 +58,7 @@ export function header(t, ctx) {
   <nav class="menu-in wrap" aria-label="${esc(t('chrome.nav'))}">
     <ul class="menu-list">${homeLink(t, ctx, 'menu-link')}${navLinks(t, ctx, 'menu-link')}</ul>
     <div class="menu-foot">
-      <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}">${esc(t('chrome.register'))}</a>
+      <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}" target="_blank" rel="noopener">${esc(t('chrome.register'))}</a>
       ${langSwitch(t, ctx, 'lang-lg')}
     </div>
   </nav>

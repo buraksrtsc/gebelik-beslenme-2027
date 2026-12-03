@@ -12,7 +12,7 @@ export function heroCountdown(t) {
       <div class="hero-cd-card" data-enter style="--e:5">
         <p id="cd-title" class="cd-title">${esc(t('countdown.title'))}</p>
         <dl class="cd-units">${unit('d', left.d)}${unit('h', left.h)}${unit('m', left.m)}${unit('s', left.s)}</dl>
-        <a class="cd-cta" href="${esc(t('site.registerUrl'))}"><span>${esc(t('chrome.register'))}</span><span class="cd-cta-ic">${icon('arrow')}</span></a>
+        <a class="cd-cta" href="${esc(t('site.registerUrl'))}" target="_blank" rel="noopener"><span>${esc(t('chrome.register'))}</span><span class="cd-cta-ic">${icon('arrow')}</span></a>
         <p class="sr-only" aria-live="polite" data-cd-live></p>
       </div>
     </div>

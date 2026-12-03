@@ -37,7 +37,7 @@ export function dates(t, ctx) {
   <div class="wrap dates-grid">
     ${head('dates-title', t, 'dates', `
       <div class="dates-cta">
-        <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}">${esc(t('chrome.register'))}${icon('arrow')}</a>
+        <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}" target="_blank" rel="noopener">${esc(t('chrome.register'))}${icon('arrow')}</a>
         <a class="btn btn-ghost" href="bildiriler.html">${esc(t('dates.abstracts'))}</a>
       </div>`)}
     <ol class="date-list" data-rv data-stagger>${items}</ol>

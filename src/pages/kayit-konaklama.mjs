@@ -12,7 +12,7 @@ export default (t) => {
     ${tbaBlocks(t, k.blocks)}
     <div class="cta-band" data-rv>
       <div><h2>${esc(k.ctaTitle)}</h2><p>${esc(k.ctaText)} ${mailLink(t)}</p></div>
-      <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}">${esc(t('chrome.register'))}${icon('arrow')}</a>
+      <a class="btn btn-primary" href="${esc(t('site.registerUrl'))}" target="_blank" rel="noopener">${esc(t('chrome.register'))}${icon('arrow')}</a>
     </div>
   </div>
 </section>`;

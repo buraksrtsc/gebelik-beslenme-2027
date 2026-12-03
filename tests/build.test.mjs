@@ -105,3 +105,16 @@ test('committee anchors linked from the homepage exist on kurullar.html', () => 
 test('inner pages are no longer stubs', () => {
   for (const f of all) assert.ok(!read(f).includes('page-stub'), f);
 });
+
+test('every register button opens the form in a new tab', () => {
+  let count = 0;
+  for (const f of all) {
+    for (const [a] of read(f).matchAll(/<a [^>]*href="[^"]*kayit-formu\.html"[^>]*>/g)) {
+      if (!/class="(btn|cd-cta)/.test(a)) continue;
+      count++;
+      assert.match(a, /target="_blank"/, `${f}: ${a}`);
+      assert.match(a, /rel="noopener"/, `${f}: ${a}`);
+    }
+  }
+  assert.ok(count > 0, 'no register button found');
+});
