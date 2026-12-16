@@ -136,8 +136,13 @@ function login_blocked(string $email): bool
     return (int) $ip['n'] >= 8 || (int) $acc['n'] >= 30;
 }
 
+// CRM'den gelen hesaplar ("crm:<kullanıcı adı>") yalnız CRM ile giriş yapar (sso.php).
+function is_crm_email(string $email): bool { return str_starts_with(strtolower(trim($email)), 'crm:'); }
+function is_crm_user(array $u): bool { return is_crm_email((string) $u['email']); }
+
 function login_try(string $email, string $pass): ?array
 {
+    if (is_crm_email($email)) return null;
     $u = db_one('SELECT * FROM users WHERE email = ?', [$email]);
     // Same work whether or not the account exists, so timing does not reveal accounts.
     // A real hash of a random string, so an unknown e-mail costs the same check as a real one.

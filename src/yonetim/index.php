@@ -96,8 +96,11 @@ function page_login(bool $isPost): void
     }
     page('Giriş', '<h1>Kayıt paneli</h1><p class="lead">2. Ulusal Gebelik ve Beslenme Kongresi kayıtları</p>'
         . ($err ? '<p class="flash flash-error" role="alert">' . h($err) . '</p>' : '')
+        . '<div class="stack card"><a class="btn" href="sso.php">CRM hesabıyla giriş</a>'
+        . '<p class="muted">Simple Event ekibi CRM hesabıyla şifre girmeden girer.</p></div>'
+        . '<h2>Dış kullanıcı girişi</h2>'
         . '<form method="post" action="?p=giris" class="stack card">' . csrf_field()
-        . field('email', 'E-posta', $email, 'email', 'required autocomplete="username" autofocus')
+        . field('email', 'E-posta', $email, 'email', 'required autocomplete="username"')
         . field('password', 'Şifre', '', 'password', 'required autocomplete="current-password"')
         . '<button class="btn" type="submit">Giriş yap</button></form>', false);
 }
@@ -439,6 +442,7 @@ function page_users(bool $isPost): void
             $email = mb_strtolower(post('email', 190));
             $role = post_raw('role');
             if ($name === '' || !is_valid_email($email) || !isset(ROLES[$role])) flash('Ad, geçerli bir e-posta ve yetki seçin.', 'error');
+            elseif (is_crm_email($email)) flash('CRM hesapları CRM ile girişte kendiliğinden açılır.', 'error');
             elseif (db_one('SELECT id FROM users WHERE email = ?', [$email])) flash('Bu e-posta ile bir kullanıcı zaten var.', 'error');
             else {
                 $pass = new_password();
@@ -453,6 +457,10 @@ function page_users(bool $isPost): void
         if (!$u) go('?p=kullanicilar');
         $admins = (int) db_one("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND active = 1")['n'];
         $lastAdmin = $u['role'] === 'admin' && (int) $u['active'] === 1 && $admins <= 1;
+        if (is_crm_user($u) && in_array($a, ['role', 'reset'], true)) {
+            flash('CRM hesaplarının yetkisi ve girişi CRM\'den yönetilir.', 'error');
+            go('?p=kullanicilar');
+        }
         if ($a === 'role') {
             $role = post_raw('role');
             if (!isset(ROLES[$role])) flash('Geçersiz yetki.', 'error');
@@ -496,11 +504,12 @@ function page_users(bool $isPost): void
     $html .= '<div class="table-wrap"><table class="table"><thead><tr><th>Ad</th><th>Yetki</th><th>Son giriş</th><th>Durum</th><th></th></tr></thead><tbody>';
     foreach (db_all('SELECT * FROM users ORDER BY active DESC, name') as $u) {
         $self = (int) $u['id'] === $meId;
+        $crm = is_crm_user($u);
         $form = fn($a, $inner) => '<form method="post" class="inline">' . csrf_field() . '<input type="hidden" name="a" value="' . $a . '"><input type="hidden" name="id" value="' . (int) $u['id'] . '">' . $inner . '</form>';
         $html .= '<tr' . ((int) $u['active'] ? '' : ' class="off"') . '><td>' . h($u['name']) . ($self ? ' <small class="tag">siz</small>' : '') . '<small>' . h($u['email']) . '</small></td><td>'
-            . ($self ? h(ROLES[$u['role']]) : $form('role', $roleSelect($u['role']) . ' <button class="btn btn-quiet btn-sm" type="submit">Kaydet</button>'))
+            . ($self || $crm ? h(ROLES[$u['role']]) . ($crm ? ' <small class="tag">CRM</small>' : '') : $form('role', $roleSelect($u['role']) . ' <button class="btn btn-quiet btn-sm" type="submit">Kaydet</button>'))
             . '</td><td>' . h(dt($u['last_login_at'])) . '</td><td>' . ((int) $u['active'] ? 'Etkin' : 'Kapalı') . '</td><td class="actions">'
-            . ($self ? '' : $form('reset', '<button class="btn btn-quiet btn-sm" type="submit" data-confirm="' . h($u['name']) . ' için yeni geçici şifre oluşturulsun mu? Eski şifre çalışmaz.">Şifre sıfırla</button>')
+            . ($self ? '' : ($crm ? '' : $form('reset', '<button class="btn btn-quiet btn-sm" type="submit" data-confirm="' . h($u['name']) . ' için yeni geçici şifre oluşturulsun mu? Eski şifre çalışmaz.">Şifre sıfırla</button>'))
                 . $form('toggle', '<button class="btn btn-quiet btn-sm" type="submit"' . ((int) $u['active'] ? ' data-confirm="' . h($u['name']) . ' artık giriş yapamayacak. Devam edilsin mi?">Kapat' : '>Etkinleştir') . '</button>'))
             . '</td></tr>';
     }
@@ -513,6 +522,8 @@ function page_users(bool $isPost): void
 function page_account(bool $isPost): void
 {
     $u = me();
+    $crm = is_crm_user($u);
+    if ($isPost && $crm) go('?p=hesap');
     if ($isPost) {
         $cur = post_raw('current');
         $new = post_raw('new');
@@ -528,9 +539,10 @@ function page_account(bool $isPost): void
         go('?p=hesap');
     }
     page('Hesabım', '<div class="head"><h1>Hesabım</h1></div><section class="card narrow"><dl class="facts"><dt>Ad</dt><dd>' . h($u['name']) . '</dd><dt>E-posta</dt><dd>' . h($u['email']) . '</dd><dt>Yetki</dt><dd>' . h(ROLES[$u['role']]) . '</dd></dl>'
-        . '<h2>Şifre değiştir</h2><form method="post" class="stack">' . csrf_field()
+        . ($crm ? '<p class="muted">Bu hesap CRM ile giriş yapar; şifresi ve yetkisi CRM\'den yönetilir.</p></section>' : '')
+        . ($crm ? '' : '<h2>Şifre değiştir</h2><form method="post" class="stack">' . csrf_field()
         . field('current', 'Mevcut şifre', '', 'password', 'required autocomplete="current-password"')
         . field('new', 'Yeni şifre', '', 'password', 'required autocomplete="new-password"')
         . field('new2', 'Yeni şifre (tekrar)', '', 'password', 'required autocomplete="new-password"')
-        . '<button class="btn" type="submit">Şifreyi değiştir</button></form></section>');
+        . '<button class="btn" type="submit">Şifreyi değiştir</button></form></section>'));
 }

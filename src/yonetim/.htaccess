@@ -1,6 +1,6 @@
 Options -Indexes
 DirectoryIndex index.php
-<FilesMatch "^lib\.php$">
+<FilesMatch "^(lib|crm-sso)\.php$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
