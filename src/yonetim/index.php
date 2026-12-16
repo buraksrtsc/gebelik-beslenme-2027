@@ -45,8 +45,9 @@ try {
 
 function page_setup(bool $isPost): void
 {
+    $crm = '<div class="stack card"><a class="btn" href="sso.php">CRM hesabıyla giriş</a><p class="muted">Simple Event ekibi CRM hesabıyla şifre girmeden girer; hesabı ilk girişte kendiliğinden açılır.</p></div>';
     $token = (string) (app_config()['setupToken'] ?? '');
-    if ($token === '') page('Kurulum', '<h1>Kurulum</h1><p>İlk yönetici hesabını açmak için sunucu ayarlarına bir kurulum anahtarı (SETUP_TOKEN) eklenmeli.</p>', false);
+    if ($token === '') page('Kurulum', '<h1>Kurulum</h1>' . $crm . '<p class="muted">Kurulum anahtarıyla yönetici hesabı açmak için sunucu ayarlarına bir kurulum anahtarı (SETUP_TOKEN) eklenmeli.</p>', false);
     $err = '';
     if ($isPost) {
         $name = post('name', 120);
@@ -68,7 +69,8 @@ function page_setup(bool $isPost): void
             go('?');
         }
     }
-    page('Kurulum', '<h1>İlk yönetici hesabı</h1><p class="lead">Panelde henüz kullanıcı yok. Kurulum anahtarıyla ilk yönetici hesabını açın.</p>'
+    page('Kurulum', '<h1>İlk yönetici hesabı</h1><p class="lead">Panelde henüz kullanıcı yok.</p>'
+        . $crm . '<h2>Kurulum anahtarıyla yönetici hesabı</h2>'
         . ($err ? '<p class="flash flash-error" role="alert">' . h($err) . '</p>' : '')
         . '<form method="post" class="stack card">' . csrf_field()
         . field('token', 'Kurulum anahtarı', '', 'password', 'autocomplete="off" required')
