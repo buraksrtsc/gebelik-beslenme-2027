@@ -1,0 +1,150 @@
+/* Liste, filtre ve yazdırma biçimleri. Renkler admin.css değişkenlerinden gelir.
+   FEKBES, GEBES ve Farmakoloji panellerinde aynı dosya durur. */
+
+/* Aynı satırdaki kutu ve düğmeler aynı yükseklikte */
+:root { --ctl-h: 2.5rem; }
+input:not([type=checkbox], [type=radio], [type=hidden], [type=file]), select { height: var(--ctl-h); padding-block: 0; }
+.btn { min-height: var(--ctl-h); padding-block: 0; }
+.btn-sm { min-height: 2rem; }
+textarea { min-height: calc(var(--ctl-h) * 2); }
+input[type=checkbox], input[type=radio] { width: 1.05rem; height: 1.05rem; margin: 0; flex: none; accent-color: var(--primary); }
+.row-end .chk { min-height: var(--ctl-h); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Özet kutuları ve ayrıntı kartları */
+.stats { grid-auto-rows: 1fr; }
+.stats div { display: flex; flex-direction: column; justify-content: space-between; gap: .35rem; min-width: 0; }
+.stats span { line-height: 1.3; }
+.stats b { line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.head .tools { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.head .tools form { margin: 0; }
+
+/* Hazır listeler */
+.presets { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.presets a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.1rem; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--white); font-size: .86rem; font-weight: 500; text-decoration: none; }
+.presets a b { font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.presets a:hover { border-color: var(--primary); }
+.presets a[aria-current] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.presets a[aria-current] b { color: inherit; }
+
+/* Filtreler */
+.finder { display: block; padding: 1rem; margin-bottom: 1rem; }
+.finder .filters { margin: 0; }
+.finder .search { max-width: none; }
+.finder details { border-top: 1px solid var(--line); margin-top: .85rem; padding-top: .7rem; }
+.finder details + details { margin-top: .7rem; }
+.finder summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--primary); width: fit-content; }
+.finder details > .btn { margin-top: 1rem; }
+.fgroup { margin-top: 1rem; }
+.fgroup h3 { margin: 0 0 .5rem; font-size: .85rem; color: var(--muted); font-weight: 600; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .75rem; }
+.fpicks { display: flex; flex-wrap: wrap; gap: .75rem 2rem; }
+.fgrid + .fpicks { margin-top: .75rem; }
+.range { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .4rem; }
+.range input { padding-inline: .5rem; }
+.pick { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+.pick legend { padding: 0; margin-bottom: .3rem; font-size: .85rem; font-weight: 600; color: var(--navy); }
+.pick label { display: inline-flex; align-items: center; gap: .4rem; min-height: 1.75rem; font-size: .88rem; }
+.finder details > .pick { margin-top: .75rem; }
+.ftags { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0 0 1rem; }
+.ftags a { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: 1.9rem; padding: 0 .65rem; border-radius: 6px; background: var(--tint); font-size: .84rem; text-decoration: none; }
+.ftags a:hover { background: var(--line); }
+.ftags .clear { background: none; text-decoration: underline; }
+.table td small { display: block; color: var(--muted); font-size: .8rem; margin-top: .1rem; }
+.table td.tight { white-space: nowrap; }
+.table-wrap .table td { padding-inline: .7rem; }
+.table-wrap .table th { padding-inline: .7rem; }
+.table th.num { text-align: right; }
+
+/* Kayıt sayfası: uzun satır (IBAN, e-posta) sütunu genişletmesin */
+.detail > *, .detail .card { min-width: 0; }
+.detail .facts dd { overflow-wrap: anywhere; }
+.btn { white-space: nowrap; }
+
+/* Mailler */
+.mails { list-style: none; margin: 0; padding: 0; }
+.mails li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+.mails li:first-child { border-top: 0; padding-top: 0; }
+.mails li > div:first-child { flex: 1 1 11rem; min-width: 0; }
+.mails b { display: block; font-weight: 600; }
+.mails small { color: var(--muted); font-size: .82rem; }
+.mails .tools { display: flex; gap: .4rem; }
+.mails form { margin: 0; }
+.warn { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 8px; background: #fff4dc; color: #6b4a00; font-size: .9rem; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.bulk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1rem; align-items: start; }
+.bulk > * { min-width: 0; }
+.bulk .btn-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.bulk .mail-frame { max-width: none; }
+.bulk details { margin-top: .9rem; }
+.people { margin: .5rem 0 0; padding: 0; list-style: none; max-height: 18rem; overflow: auto; font-size: .9rem; }
+.people li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .35rem 0; border-top: 1px solid var(--line); }
+.people small { color: var(--muted); }
+@media (max-width: 860px) { .bulk { grid-template-columns: minmax(0, 1fr); } }
+.top nav { flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .top-in { justify-content: space-between; gap: .5rem 1rem; }
+  .top nav { order: 3; flex: 1 0 100%; margin: 0 -.6rem; gap: .1rem; }
+  .top nav a { padding: .45rem .6rem; }
+}
+.bulk .field + .field { margin-top: .9rem; }
+.table-wrap + h2 { margin-top: 1.5rem; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: .75rem; align-items: end; }
+.pair label { margin: 0; }
+.table form { margin: 0; }
+.table td.act { text-align: right; }
+@media (max-width: 640px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+.mail-meta { max-width: 700px; }
+.mail-frame { display: block; width: 100%; max-width: 700px; height: 75vh; border: 1px solid var(--line); border-radius: var(--r); background: var(--white); }
+
+/* Kapıda giriş: telefonda rahat basılsın */
+.door-find { display: flex; gap: .5rem; margin-bottom: 1rem; }
+.door-find input { flex: 1; min-width: 0; height: 2.9rem; font-size: 1.05rem; }
+.door-find .btn { min-height: 2.9rem; }
+.door { list-style: none; margin: 0; padding: 0; background: var(--white); border: 1px solid var(--line); border-radius: var(--r); }
+.door li { display: flex; align-items: center; gap: 1rem; padding: .6rem .9rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+.door li:first-child { border-top: 0; }
+.door li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.door b { display: block; }
+.door small { color: var(--muted); }
+.door form { margin: 0; }
+.door .btn { min-height: 2.9rem; min-width: 6.5rem; }
+.door .here { background: #eaf6ef; }
+.door .here small { color: #1c6b41; }
+
+/* Yaka kartı: A4'te 2 x 5, kart 90 x 55 mm */
+.badges { display: grid; grid-template-columns: 90mm 90mm; width: 180mm; margin: 0 auto; background: var(--white); }
+.badges + .badges { margin-top: 1rem; }
+.badge-card { box-sizing: border-box; width: 90mm; height: 55mm; padding: 6mm 5mm; border: .2mm dashed #b5b5b5; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; overflow: hidden; color: #000; break-inside: avoid; }
+.badge-card p { margin: 0; font-size: 9pt; line-height: 1.25; }
+.badge-card strong { font-size: 18pt; line-height: 1.15; overflow-wrap: anywhere; }
+.badge-card .uzun { font-size: 14.5pt; }
+.badge-card .cok-uzun { font-size: 12pt; }
+.badge-card .org { font-size: 10.5pt; max-height: 2.5em; overflow: hidden; }
+
+/* Yazdırma görünümü */
+.sheet-head { margin-bottom: 1rem; }
+.sheet-head h1 { margin: .1rem 0; }
+.sheet-head p { margin: 0; color: var(--muted); font-size: .9rem; }
+.baski .sheet { background: var(--white); border: 1px solid var(--line); }
+.baski .main { overflow-x: auto; }
+@page { size: A4 portrait; margin: 12mm; }
+@page yatay { size: A4 landscape; margin: 10mm; }
+@page yaka { size: A4 portrait; margin: 11mm 15mm 10mm; }
+@media print {
+  body { background: #fff; font-size: 10pt; }
+  .top, .no-print, .flash { display: none !important; }
+  .main, .baski .main { max-width: none; margin: 0; padding: 0; overflow: visible; }
+  .genis { page: yatay; }
+  .yaka { page: yaka; }
+  .yaka .sheet-head { display: none; }
+  .badges, .badges + .badges { margin: 0; }
+  .badges + .badges { break-before: page; }
+  .sheet-head h1 { font-size: 15pt; }
+  .sheet-head p { font-size: 9pt; color: #333; }
+  .table, .baski .sheet { font-size: 8.5pt; border: 0; }
+  .genis .table { font-size: 7.5pt; }
+  .table th, .table td { padding: 1.2mm 1.6mm; border: .2mm solid #999; background: none; color: #000; white-space: normal; }
+  .table thead { display: table-header-group; }
+  .table tr { break-inside: avoid; }
+}

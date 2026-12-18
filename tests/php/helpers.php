@@ -65,3 +65,40 @@ function seed_pay(int $id, int $amount, string $on = '2027-06-01', string $note 
     payment_sync($id);
     return $pid;
 }
+
+// ---------------------------------------------------------------- panel pages
+
+function panel_boot(): void
+{
+    global $ROOT;
+    require_once "$ROOT/api/lib/bootstrap.php";
+    require_once "$ROOT/api/lib/bulk.php";
+    require_once "$ROOT/yonetim/lib.php";
+    foreach (['panel-kit', 'fields', 'pages-lists', 'pages-mail', 'pages-rooms', 'pages-people', 'pages-edit'] as $f) require_once "$ROOT/yonetim/$f.php";
+    $_SESSION = ['csrf' => 'x'];
+}
+
+// Wants to share a double room and names nobody.
+const LONE = ['roommateType' => 'participant', 'roommate' => '', 'matchOk' => true];
+
+function reply_to(string $lang = 'tr'): string { return reg_txt($lang)['secretariat']['email']; }
+
+function signed(array $m, string $lang = 'tr'): bool
+{
+    return str_contains($m['html'], mail_signature_html($lang)) && str_contains($m['text'], trim(mail_signature_text($lang)));
+}
+
+// Paid in full; paid in full with a companion; half paid; cancelled.
+function seed_all(): array
+{
+    $a = seed_reg(['firstName' => 'Çağrı', 'lastName' => 'Işık', 'room' => 'single', 'roommateType' => '', 'roommate' => '', 'transfer' => 'both', 'flightNo' => 'TK2100', 'flightTime' => '10:30', 'courses' => ['course-1'], 'gala' => true, 'guests' => 1]);
+    seed_pay((int) $a['id'], (int) $a['total']);
+    $b = seed_reg(['firstName' => 'Şule', 'lastName' => 'Öztürk', 'roommateType' => 'companion', 'companionName' => 'Ali Öztürk', 'roommate' => '',
+        'invType' => 'corporate', 'invName' => '', 'invTckn' => '', 'company' => 'Örnek A.Ş.', 'taxOffice' => 'Çankaya', 'taxNo' => '1234567890', 'efatura' => true, 'payer' => 'institution']);
+    seed_pay((int) $b['id'], (int) $b['total']);
+    $c = seed_reg(['firstName' => 'İrem', 'lastName' => 'Ünal', 'nationality' => 'foreign', 'tckn' => '', 'passport' => 'U1234567', 'payer' => 'sponsor', 'sponsorName' => 'Örnek İlaç'] + LONE);
+    seed_pay((int) $c['id'], 1000, '2027-06-01', 'dekont 1');
+    $d = seed_reg(['firstName' => 'Iptal', 'lastName' => 'Edilen', 'room' => 'single', 'roommateType' => '', 'roommate' => '', 'transfer' => 'both', 'flightNo' => 'TK1', 'flightTime' => '09:00', 'gala' => true]);
+    db_run("UPDATE registrations SET status = 'cancelled' WHERE id = ?", [(int) $d['id']]);
+    return [$a, $b, $c, $d];
+}

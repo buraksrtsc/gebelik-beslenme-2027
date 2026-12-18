@@ -1,8 +1,11 @@
 <?php
-// Registration admin panel. Roles: viewer (reads, exports), editor (+ payments, mails,
-// cancel, notes), admin (+ users). Every change is written to the audit table.
+// Registration admin panel. Roles: viewer (reads, prints, exports), editor (+ payments, mails, edits,
+// rooms, check-in, cancel, notes), admin (+ users). Every change is written to the audit table.
+// The list, mail, room and people pages live in pages-*.php; the columns and filters in fields.php.
 require dirname(__DIR__) . '/api/lib/bootstrap.php';
 require __DIR__ . '/lib.php';
+require dirname(__DIR__) . '/api/lib/bulk.php';
+foreach (['panel-kit', 'fields', 'pages-lists', 'pages-mail', 'pages-rooms', 'pages-people', 'pages-edit'] as $f) require __DIR__ . "/$f.php";
 
 if (!app_ready()) {
     panel_headers();
@@ -28,9 +31,20 @@ try {
     }
     if (!me()) page_login($isPost);
 
+    payments_import_legacy();
     switch ($p) {
         case 'kayit': page_detail($isPost);
+        case 'duzenle': page_edit($isPost);
         case 'csv': page_csv();
+        case 'yazdir': page_print();
+        case 'onizleme': page_mail_preview($isPost);
+        case 'yaka': page_badges();
+        case 'giris': page_checkin($isPost);
+        case 'odalar': page_rooms($isPost);
+        case 'oda-listesi': page_room_list();
+        case 'geceler': page_nights();
+        case 'toplu': page_bulk($isPost);
+        case 'toplu-is': page_bulk_job($isPost);
         case 'kullanicilar': page_users($isPost);
         case 'hesap': page_account($isPost);
         default: page_list();
@@ -112,89 +126,28 @@ function field(string $name, string $label, string $value = '', string $type = '
     return '<label class="field"><span>' . h($label) . '</span><input type="' . h($type) . '" name="' . h($name) . '" value="' . h($value) . '" ' . $attrs . '></label>';
 }
 
-// ---------------------------------------------------------------- list
-
-function list_filter(): array
+// Whole lira, as people write it: "12.500", "12500,00" or "12 500".
+function parse_amount(string $s): ?int
 {
-    $status = is_string($_GET['durum'] ?? null) && in_array($_GET['durum'], REG_STATUSES, true) ? $_GET['durum'] : '';
-    $q = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 80) : '';
-    $where = [];
-    $args = [];
-    if ($status) { $where[] = 'status = ?'; $args[] = $status; }
-    if ($q !== '') {
-        $where[] = "(ref LIKE ? OR first_name LIKE ? OR last_name LIKE ? OR email LIKE ? OR phone LIKE ? OR (first_name || ' ' || last_name) LIKE ?)";
-        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
-        array_push($args, $like, $like, $like, $like, $like, $like);
-    }
-    return [$status, $q, $where ? 'WHERE ' . implode(' AND ', $where) : '', $args];
+    $s = preg_replace('/[\s.]/', '', $s);
+    $s = preg_replace('/,00?$/', '', $s);
+    if (!preg_match('/^\d{1,9}$/', $s) || (int) $s < 1) return null;
+    return (int) $s;
 }
 
-function page_list(): void
+function load_reg(): array
 {
-    [$status, $q, $where, $args] = list_filter();
-    if (db_is_mysql(db())) $where = str_replace("(first_name || ' ' || last_name)", "CONCAT(first_name, ' ', last_name)", $where);
-    $per = 50;
-    $total = (int) db_one("SELECT COUNT(*) AS n FROM registrations $where", $args)['n'];
-    $pages = max(1, (int) ceil($total / $per));
-    $pg = min($pages, max(1, (int) ($_GET['s'] ?? 1)));
-    $rows = db_all("SELECT * FROM registrations $where ORDER BY id DESC LIMIT $per OFFSET " . (($pg - 1) * $per), $args);
-
-    $counts = array_fill_keys(REG_STATUSES, 0);
-    $sum = ['total' => 0, 'paid' => 0];
-    foreach (db_all('SELECT status, COUNT(*) AS n, SUM(total) AS t, SUM(paid_amount) AS pd FROM registrations GROUP BY status') as $r) {
-        $counts[$r['status']] = (int) $r['n'];
-        if ($r['status'] !== 'cancelled') { $sum['total'] += (int) $r['t']; $sum['paid'] += (int) $r['pd']; }
-    }
-    $all = array_sum($counts);
-    $cats = reg_txt('tr')['reg']['congress']['categories'];
-
-    $tabs = '<a href="?' . h(http_build_query(array_filter(['q' => $q]))) . '"' . ($status === '' ? ' aria-current="true"' : '') . '>Tümü <b>' . $all . '</b></a>';
-    foreach (REG_STATUSES as $s) {
-        $tabs .= '<a href="?' . h(http_build_query(array_filter(['durum' => $s, 'q' => $q]))) . '"' . ($status === $s ? ' aria-current="true"' : '') . '>'
-            . h(STATUS_LABEL[$s]) . ' <b>' . $counts[$s] . '</b></a>';
-    }
-    $html = '<div class="head"><h1>Kayıtlar</h1><a class="btn btn-quiet" href="?' . h(http_build_query(array_filter(['p' => 'csv', 'durum' => $status, 'q' => $q]))) . '">Excel için indir (CSV)</a></div>'
-        . '<div class="stats"><div><span>Toplam kayıt</span><b>' . ($all - $counts['cancelled']) . '</b></div>'
-        . '<div><span>Toplam tutar</span><b>' . money($sum['total']) . '</b></div>'
-        . '<div><span>Bekleyen ödeme</span><b>' . money(max(0, $sum['total'] - $sum['paid'])) . '</b></div>'
-        . '<div><span>Alınan ödeme</span><b>' . money($sum['paid']) . '</b></div>'
-        . '<div><span>Onay maili bekleyen</span><b>' . $counts['paid'] . '</b></div></div>'
-        . '<form class="filters" method="get"><input type="hidden" name="durum" value="' . h($status) . '">'
-        . '<label class="search"><span class="sr">Ara</span><input type="search" name="q" value="' . h($q) . '" placeholder="Kayıt no, ad, e-posta ya da telefon"></label>'
-        . '<button class="btn btn-quiet" type="submit">Ara</button></form>'
-        . '<nav class="tabs" aria-label="Duruma göre">' . $tabs . '</nav>';
-
-    if (!$rows) {
-        $html .= '<p class="empty">' . ($q !== '' || $status ? 'Bu filtreye uyan kayıt yok.' : 'Henüz kayıt gelmedi. Site üzerinden gelen kayıtlar burada listelenir.') . '</p>';
-    } else {
-        $html .= '<div class="table-wrap"><table class="table"><thead><tr><th>Kayıt no</th><th>Ad soyad</th><th>Kategori</th><th class="num">Tutar</th><th class="num">Ödenen</th><th>Durum</th><th>Tarih</th></tr></thead><tbody>';
-        foreach ($rows as $r) {
-            $html .= '<tr><td><a href="?p=kayit&amp;id=' . (int) $r['id'] . '"><b>' . h($r['ref']) . '</b></a></td>'
-                . '<td>' . h($r['first_name'] . ' ' . $r['last_name']) . '<small>' . h($r['email']) . '</small></td>'
-                . '<td>' . h($cats[$r['category']] ?? $r['category']) . '</td>'
-                . '<td class="num">' . money($r['total']) . '</td>'
-                . '<td class="num">' . ($r['paid_amount'] !== null ? money($r['paid_amount']) : '–') . '</td>'
-                . '<td>' . status_badge($r['status']) . '</td><td>' . h(dt($r['created_at'])) . '</td></tr>';
-        }
-        $html .= '</tbody></table></div>';
-        if ($pages > 1) {
-            $html .= '<nav class="pager" aria-label="Sayfalar">';
-            for ($i = 1; $i <= $pages; $i++) {
-                $html .= '<a href="?' . h(http_build_query(array_filter(['durum' => $status, 'q' => $q, 's' => $i > 1 ? $i : null]))) . '"' . ($i === $pg ? ' aria-current="page"' : '') . '>' . $i . '</a>';
-            }
-            $html .= '</nav>';
-        }
-    }
-    page('Kayıtlar', $html);
+    $r = db_one('SELECT * FROM registrations WHERE id = ?', [(int) ($_GET['id'] ?? 0)]);
+    if (!$r) { flash('Kayıt bulunamadı.', 'error'); go('?'); }
+    return $r;
 }
 
 // ---------------------------------------------------------------- detail
 
 function page_detail(bool $isPost): void
 {
-    $id = (int) ($_GET['id'] ?? 0);
-    $row = db_one('SELECT * FROM registrations WHERE id = ?', [$id]);
-    if (!$row) { flash('Kayıt bulunamadı.', 'error'); go('?'); }
+    $row = load_reg();
+    $id = (int) $row['id'];
     $back = '?p=kayit&id=' . $id;
     if ($isPost) {
         require_role('editor');
@@ -227,7 +180,7 @@ function page_detail(bool $isPost): void
         ['Bildiri sunacak', $yes(($in['abstract'] ?? '') === 'yes') . (($in['abstractNo'] ?? '') !== '' ? ' (no: ' . $in['abstractNo'] . ')' : '')],
     ]) . $sec('Konaklama', ($in['stay'] ?? '') === 'yes' ? [
         ['Otel', $hotel['name'] ?? ($in['hotel'] ?? '')], ['Oda', ($in['room'] ?? '') === 'double' ? 'Çift kişilik' : 'Tek kişilik'],
-        ['Giriş – çıkış', ($in['checkIn'] ?? '') . ' – ' . ($in['checkOut'] ?? '')],
+        ['Giriş – çıkış', implode(' – ', array_map(fn($x) => fmt_date($x, 'tr'), array_filter([$in['checkIn'] ?? '', $in['checkOut'] ?? ''])))],
         ['Oda arkadaşı', ['participant' => 'Kongre katılımcısı', 'companion' => 'Refakatçi'][$in['roommateType'] ?? ''] ?? ''],
         ['Refakatçi adı', $in['companionName'] ?? ''], ['Oda arkadaşı adı', $in['roommate'] ?? ''],
         ['Eşleştirme', !empty($in['matchOk']) ? 'Sekretarya eşleştirsin (onay verdi)' : ''],
@@ -249,45 +202,17 @@ function page_detail(bool $isPost): void
     $items .= '<tr class="sum"><td>Toplam</td><td class="num">' . money($row['total']) . '</td></tr></table>';
 
     $s = $row['status'];
-    $paid = $row['paid_amount'] !== null;
-    $pay = '<section class="card card-pay"><h2>Ödeme ve durum</h2><p class="status-line">' . status_badge($s)
-        . ($paid ? ' <span>' . money($row['paid_amount']) . ' alındı, ' . h(dt($row['paid_at'])) . '</span>' : '') . '</p>'
-        . ($paid && (int) $row['paid_amount'] !== (int) $row['total'] ? '<p class="warn">Alınan tutar kayıt tutarından farklı (fark: ' . money((int) $row['total'] - (int) $row['paid_amount']) . ').</p>' : '')
-        . ($row['payment_note'] ? '<p class="muted">Ödeme notu: ' . h($row['payment_note']) . '</p>' : '')
-        . ($row['confirmed_at'] ? '<p class="muted">Onay maili: ' . h(dt($row['confirmed_at'])) . ($row['confirmed_by'] ? ', ' . h(user_name((int) $row['confirmed_by'])) : '') . '</p>' : '')
-        . $items;
-
-    if (can('editor') && $s !== 'cancelled') {
-        $pay .= '<form method="post" class="stack pay-form">' . csrf_field() . '<input type="hidden" name="a" value="payment">'
-            . '<h3>' . ($paid ? 'Ödemeyi düzelt' : 'Ödeme gir') . '</h3><div class="row">'
-            . field('amount', 'Alınan tutar (₺)', (string) ($row['paid_amount'] ?? $row['total']), 'number', 'min="0" max="10000000" step="1" required inputmode="numeric"')
-            . field('paid_at', 'Ödeme tarihi', (string) ($row['paid_at'] ?? today()), 'date', 'required')
-            . '</div>' . field('payment_note', 'Not (banka, dekont açıklaması…)', (string) ($row['payment_note'] ?? ''), 'text', 'maxlength="300"')
-            . '<button class="btn btn-quiet" type="submit">' . ($paid ? 'Ödemeyi güncelle' : 'Ödemeyi kaydet') . '</button></form>';
-        if ($paid) {
-            $again = $s === 'confirmed';
-            $pay .= '<form method="post" class="confirm-box">' . csrf_field() . '<input type="hidden" name="a" value="confirm_mail">'
-                . '<p>' . ($again ? 'Onay maili gönderildi. Gerekirse yeniden gönderebilirsiniz.' : 'Ödeme girildi. Katılımcıya kaydının kesinleştiğini bildiren maili gönderin.') . '</p>'
-                . '<button class="btn" type="submit" data-confirm="' . h($row['email'] . ' adresine "Kaydınız kesinleşti" maili gönderilecek. Devam edilsin mi?') . '">'
-                . ($again ? 'Onay mailini yeniden gönder' : 'Kayıt kesinleşti maili gönder') . '</button></form>';
-        } else {
-            $pay .= '<p class="muted">"Kayıt kesinleşti" maili, ödeme girildikten sonra gönderilebilir.</p>';
-        }
-    }
-    $pay .= '</section>';
+    $edit = can('editor');
+    $pay = payments_card($row, $edit && $s !== 'cancelled') . '<section class="card"><h2>Ücret kalemleri</h2>' . $items . '</section>' . mail_card($row, $edit);
 
     $mails = db_all('SELECT * FROM mail_log WHERE registration_id = ? ORDER BY id DESC', [$id]);
-    $kinds = ['received' => 'Kayıt alındı + ödeme talimatı', 'notify' => 'Sekretarya bildirimi', 'confirmed' => 'Kayıt kesinleşti'];
-    $ml = '<section class="card"><h2>Gönderilen mailler</h2>';
+    $ml = '<section class="card"><h2>Gönderim geçmişi</h2>';
     if ($mails) {
         $ml .= '<ul class="log">';
-        foreach ($mails as $m) $ml .= '<li><span class="dot ' . ($m['ok'] ? 'dot-ok' : 'dot-bad') . '"></span>' . h($kinds[$m['kind']] ?? $m['kind']) . ' → ' . h($m['recipient'])
+        foreach ($mails as $m) $ml .= '<li><span class="dot ' . ($m['ok'] ? 'dot-ok' : 'dot-bad') . '"></span>' . h($m['kind'] === 'notify' ? 'Sekretarya bildirimi' : mail_kind_label($m['kind'])) . ' → ' . h($m['recipient'])
             . '<small>' . h(dt($m['created_at'])) . ($m['ok'] ? '' : ' · gönderilemedi: ' . h($m['error'])) . '</small></li>';
         $ml .= '</ul>';
     } else $ml .= '<p class="muted">Mail kaydı yok.</p>';
-    if (can('editor') && $s !== 'cancelled') {
-        $ml .= '<form method="post">' . csrf_field() . '<input type="hidden" name="a" value="resend_received"><button class="btn btn-quiet" type="submit" data-confirm="Ödeme talimatı maili yeniden gönderilsin mi?">Ödeme talimatı mailini yeniden gönder</button></form>';
-    }
     $ml .= '</section>';
 
     $notes = '<section class="card"><h2>İç not</h2>';
@@ -297,10 +222,8 @@ function page_detail(bool $isPost): void
     $notes .= '</section>';
 
     $hist = db_all('SELECT a.*, u.name FROM audit a LEFT JOIN users u ON u.id = a.user_id WHERE a.registration_id = ? ORDER BY a.id DESC LIMIT 50', [$id]);
-    $acts = ['created' => 'Kayıt oluşturuldu', 'payment' => 'Ödeme girildi', 'confirm_mail' => 'Onay maili gönderildi', 'confirm_fail' => 'Onay maili gönderilemedi',
-        'resend_received' => 'Ödeme talimatı yeniden gönderildi', 'cancel' => 'İptal edildi', 'restore' => 'İptal geri alındı', 'note' => 'Not güncellendi'];
     $hl = '<section class="card"><h2>İşlem geçmişi</h2><ul class="log">';
-    foreach ($hist as $a) $hl .= '<li>' . h($acts[$a['action']] ?? $a['action']) . ($a['detail'] && $a['action'] !== 'created' ? ': ' . h($a['detail']) : '') . '<small>' . h(dt($a['created_at'])) . ' · ' . h($a['name'] ?? 'Site') . '</small></li>';
+    foreach ($hist as $a) $hl .= '<li>' . h(AUDIT_LABEL[$a['action']] ?? $a['action']) . ($a['detail'] && $a['action'] !== 'created' ? ': ' . h($a['detail']) : '') . '<small>' . h(dt($a['created_at'])) . ' · ' . h($a['name'] ?? 'Site') . '</small></li>';
     $hl .= '</ul></section>';
 
     $danger = '';
@@ -310,14 +233,38 @@ function page_detail(bool $isPost): void
             : '<input type="hidden" name="a" value="cancel"><button class="btn btn-danger" type="submit" data-confirm="Bu kayıt iptal edilsin mi? Katılımcıya mail gitmez.">Kaydı iptal et</button>') . '</form>';
     }
 
-    page($row['ref'], '<p class="crumb"><a href="?">← Kayıtlar</a></p><div class="head"><h1>' . h($row['ref']) . ' · ' . h($row['first_name'] . ' ' . $row['last_name']) . '</h1>'
-        . '<p class="muted">' . h(dt($row['created_at'])) . ' · ' . strtoupper(h($row['lang'])) . ' form</p></div>'
+    page($row['ref'], '<p class="crumb"><a href="?">← Kayıtlar</a></p><div class="head"><div><h1>' . h($row['ref']) . ' · ' . h($row['first_name'] . ' ' . $row['last_name']) . '</h1>'
+        . '<p class="status-line">' . status_badge($s) . ' <span>' . h(dt($row['created_at'])) . ' · ' . strtoupper(h($row['lang'])) . ' form</span></p></div>'
+        . ($edit ? '<a class="btn btn-quiet" href="?p=duzenle&amp;id=' . $id . '">Kaydı düzenle</a>' : '') . '</div>'
         . '<div class="detail"><div class="col-main">' . $info . '</div><div class="col-side">' . $pay . $ml . $notes . $hl . $danger . '</div></div>');
 }
 
-function user_name(int $id): string
+// What is owed, what came in, every payment, and the form for the next one.
+function payments_card(array $row, bool $edit): string
 {
-    return (string) (db_one('SELECT name FROM users WHERE id = ?', [$id])['name'] ?? '');
+    $b = reg_balance($row);
+    $list = db_all('SELECT p.*, u.name AS who FROM payments p LEFT JOIN users u ON u.id = p.created_by WHERE p.registration_id = ? ORDER BY p.paid_on, p.id', [(int) $row['id']]);
+    $facts = [['Ödenmesi gereken', money($b['due'])], ['Toplam ödenen', money($b['paid'])], [$b['left'] < 0 ? 'Fazla ödenen' : 'Kalan', money(abs($b['left']))]];
+    $o = '<section class="card card-pay"><h2>Ödemeler</h2><dl class="facts">';
+    foreach ($facts as [$k, $v]) $o .= '<dt>' . $k . '</dt><dd><b>' . $v . '</b></dd>';
+    $o .= '<dt>Durum</dt><dd>' . pay_badge($b['state']) . '</dd></dl>';
+    if ($list) {
+        $o .= '<div class="table-wrap"><table class="table"><thead><tr><th>Tarih</th><th class="num">Tutar</th><th>Not</th><th>Giren</th>' . ($edit ? '<th></th>' : '') . '</tr></thead><tbody>';
+        foreach ($list as $p) {
+            $o .= '<tr><td>' . h(dt($p['paid_on'])) . '</td><td class="num">' . money($p['amount']) . '</td><td>' . h($p['note'] ?? '') . '</td><td>' . h($p['who'] ?? '–') . '</td>'
+                . ($edit ? '<td class="actions"><form method="post" class="inline">' . csrf_field() . '<input type="hidden" name="a" value="pay_del"><input type="hidden" name="pid" value="' . (int) $p['id'] . '">'
+                    . '<button class="btn btn-danger btn-sm" type="submit" data-confirm="' . h(money($p['amount']) . ' tutarındaki ödeme silinsin mi?') . '">Sil</button></form></td>' : '') . '</tr>';
+        }
+        $o .= '</tbody></table></div>';
+    } else $o .= '<p class="muted">Henüz ödeme girilmedi.</p>';
+    if ($edit) {
+        $o .= '<form method="post" class="stack pay-form">' . csrf_field() . '<input type="hidden" name="a" value="pay_add"><h3>Ödeme ekle</h3><div class="row">'
+            . field('paid_on', 'Tarih', today(), 'date', 'required max="' . today() . '"')
+            . field('amount', 'Tutar (TL)', $b['left'] > 0 ? (string) $b['left'] : '', 'text', 'required inputmode="numeric" autocomplete="off"') . '</div>'
+            . field('note', 'Not (banka, dekont açıklaması…)', '', 'text', 'maxlength="300"')
+            . '<div><button class="btn" type="submit">Ödemeyi kaydet</button></div></form>';
+    }
+    return $o . '</section>';
 }
 
 function detail_action(array $row, string $a, int $uid): void
@@ -325,44 +272,42 @@ function detail_action(array $row, string $a, int $uid): void
     $id = (int) $row['id'];
     $s = $row['status'];
     switch ($a) {
-        case 'payment':
+        case 'pay_add':
             if ($s === 'cancelled') { flash('İptal edilmiş kayda ödeme girilemez. Önce iptali geri alın.', 'error'); return; }
-            $amount = filter_var($_POST['amount'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 10000000]]);
-            $date = post('paid_at', 10);
-            if ($amount === false || !is_iso_date($date) || $date > today()) { flash('Geçerli bir tutar ve bugünden ileri olmayan bir tarih girin.', 'error'); return; }
-            db_run('UPDATE registrations SET paid_amount = ?, paid_at = ?, payment_note = ?, status = ?, updated_at = ? WHERE id = ?',
-                [$amount, $date, post('payment_note', 300), $s === 'confirmed' ? 'confirmed' : 'paid', now(), $id]);
-            audit($uid, $id, 'payment', money($amount) . ', ' . dt($date));
-            flash('Ödeme kaydedildi.' . ($s === 'confirmed' ? '' : ' Şimdi "Kayıt kesinleşti" mailini gönderebilirsiniz.'));
+            $amount = parse_amount(post('amount', 20));
+            $date = post('paid_on', 10);
+            if (!is_iso_date($date) || $date > today()) { flash('Geçerli, bugünden ileri olmayan bir ödeme tarihi girin.', 'error'); return; }
+            if ($amount === null) { flash('Tutar 1 TL veya daha fazla, tam sayı olmalı.', 'error'); return; }
+            db_run('INSERT INTO payments (registration_id, paid_on, amount, note, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+                [$id, $date, $amount, post('note', 300), $uid, now()]);
+            payment_sync($id);
+            audit($uid, $id, 'payment_add', money($amount) . ', ' . dt($date) . (post('note', 300) !== '' ? ', ' . post('note', 300) : ''));
+            $b = reg_balance($row);
+            flash('Ödeme eklendi: ' . money($amount) . '. ' . ($b['left'] > 0 ? 'Kalan: ' . money($b['left']) . '.' : 'Ödeme tamamlandı; "' . mail_kind_label(MAIL_PAID_KIND) . '" mailini gönderebilirsiniz.'));
             return;
-        case 'confirm_mail':
-            if ($row['paid_amount'] === null || !in_array($s, ['paid', 'confirmed'], true)) { flash('Önce ödemeyi girin.', 'error'); return; }
-            if (deliver($row, 'confirmed', mail_confirmed($row))) {
-                db_run('UPDATE registrations SET status = ?, confirmed_at = ?, confirmed_by = ?, updated_at = ? WHERE id = ?', ['confirmed', now(), $uid, now(), $id]);
-                audit($uid, $id, 'confirm_mail', $row['email']);
-                flash($row['email'] . ' adresine "Kayıt kesinleşti" maili gönderildi.');
-            } else {
-                audit($uid, $id, 'confirm_fail', $row['email']);
-                flash('Mail gönderilemedi; kayıt durumu değişmedi. Ayrıntı "Gönderilen mailler" bölümünde. Biraz sonra yeniden deneyin.', 'error');
-            }
+        case 'pay_del':
+            $p = db_one('SELECT * FROM payments WHERE id = ? AND registration_id = ?', [(int) post('pid', 12), $id]);
+            if (!$p) { flash('Ödeme bulunamadı.', 'error'); return; }
+            db_run('DELETE FROM payments WHERE id = ?', [(int) $p['id']]);
+            payment_sync($id);
+            audit($uid, $id, 'payment_del', money($p['amount']) . ', ' . dt($p['paid_on']) . ($p['note'] ? ', ' . $p['note'] : ''));
+            flash('Ödeme silindi.');
             return;
-        case 'resend_received':
-            if ($s === 'cancelled') return;
-            $ok = deliver($row, 'received', mail_received($row));
-            audit($uid, $id, 'resend_received', $ok ? 'ok' : 'hata');
-            flash($ok ? 'Ödeme talimatı maili yeniden gönderildi.' : 'Mail gönderilemedi. Ayrıntı "Gönderilen mailler" bölümünde.', $ok ? 'ok' : 'error');
+        case 'mail_send':
+            mail_send_action($row);
             return;
         case 'cancel':
             if ($s === 'cancelled') return;
             db_run('UPDATE registrations SET status = ?, updated_at = ? WHERE id = ?', ['cancelled', now(), $id]);
+            pair_remove($id);
             audit($uid, $id, 'cancel', STATUS_LABEL[$s]);
             flash('Kayıt iptal edildi.');
             return;
         case 'restore':
             if ($s !== 'cancelled') return;
-            $to = $row['confirmed_at'] ? 'confirmed' : ($row['paid_amount'] !== null ? 'paid' : 'pending');
-            db_run('UPDATE registrations SET status = ?, updated_at = ? WHERE id = ?', [$to, now(), $id]);
-            audit($uid, $id, 'restore', STATUS_LABEL[$to]);
+            db_run('UPDATE registrations SET status = ?, updated_at = ? WHERE id = ?', [$row['confirmed_at'] ? 'confirmed' : 'pending', now(), $id]);
+            payment_sync($id);
+            audit($uid, $id, 'restore', STATUS_LABEL[db_one('SELECT status FROM registrations WHERE id = ?', [$id])['status']]);
             flash('İptal geri alındı.');
             return;
         case 'note':
@@ -372,63 +317,6 @@ function detail_action(array $row, string $a, int $uid): void
             return;
     }
     flash('Bilinmeyen işlem.', 'error');
-}
-
-// ---------------------------------------------------------------- CSV
-
-function csv_cell($v): string
-{
-    $v = (string) $v;
-    if ($v !== '' && strpbrk($v[0], "=+-@\t\r") !== false) $v = "'" . $v;
-    return '"' . str_replace('"', '""', $v) . '"';
-}
-
-function page_csv(): void
-{
-    [, , $where, $args] = list_filter();
-    if (db_is_mysql(db())) $where = str_replace("(first_name || ' ' || last_name)", "CONCAT(first_name, ' ', last_name)", $where);
-    $rows = db_all("SELECT * FROM registrations $where ORDER BY id", $args);
-    $t = reg_txt('tr')['reg'];
-    $hotels = array_column(reg_cfg()['hotels'], 'name', 'id');
-    audit((int) me()['id'], null, 'export', count($rows) . ' kayıt');
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="kayitlar-' . date('Y-m-d') . '.csv"');
-    header('Cache-Control: no-store');
-    header('X-Content-Type-Options: nosniff');
-    $out = fopen('php://output', 'w');
-    fwrite($out, "\xEF\xBB\xBF");
-    $head = ['Kayıt no', 'Durum', 'Kayıt tarihi', 'Dil', 'Unvan', 'Ad', 'Soyad', 'Uyruk', 'T.C./Pasaport', 'Doğum tarihi', 'E-posta', 'Telefon',
-        'Meslek', 'Kurum', 'Şehir', 'Kategori', 'Dönem', 'Bildiri', 'Otel', 'Oda', 'Oda arkadaşı tipi', 'Refakatçi/oda arkadaşı', 'Eşleştirme onayı',
-        'Giriş', 'Çıkış', 'Transfer', 'Uçuş', 'Kurslar', 'Gala', 'Gala misafir', 'Fatura tipi', 'Fatura ad/unvan', 'Fatura T.C./vergi no', 'Vergi dairesi',
-        'e-Fatura', 'Fatura adresi', 'Ödeyen', 'Sponsor', 'Tutar', 'Ödenen', 'Ödeme tarihi', 'Ödeme notu', 'Onay maili', 'Duyuru izni', 'İç not'];
-    fwrite($out, implode(';', array_map('csv_cell', $head)) . "\r\n");
-    foreach ($rows as $r) {
-        $d = reg_data($r);
-        $i = $d['input'];
-        $corp = ($i['invType'] ?? '') === 'corporate';
-        $stay = ($i['stay'] ?? '') === 'yes';
-        $line = [$r['ref'], STATUS_LABEL[$r['status']] ?? $r['status'], dt($r['created_at']), strtoupper($r['lang']), $i['title'] ?? '', $r['first_name'], $r['last_name'],
-            ($i['nationality'] ?? '') === 'foreign' ? 'Yabancı' : 'T.C.', ($i['nationality'] ?? '') === 'foreign' ? ($i['passport'] ?? '') : ($i['tckn'] ?? ''),
-            $i['birthDate'] ?? '', $r['email'], $r['phone'], $i['profession'] ?? '', $i['institution'] ?? '', $i['city'] ?? '',
-            $t['congress']['categories'][$r['category']] ?? $r['category'], ($d['price']['period'] ?? '') === 'early' ? 'Erken' : 'Normal',
-            ($i['abstract'] ?? '') === 'yes' ? 'Evet ' . ($i['abstractNo'] ?? '') : 'Hayır',
-            $stay ? ($hotels[$i['hotel'] ?? ''] ?? ($i['hotel'] ?? '')) : '', $stay ? (($i['room'] ?? '') === 'double' ? 'Çift' : 'Tek') : '',
-            ['participant' => 'Katılımcı', 'companion' => 'Refakatçi'][$i['roommateType'] ?? ''] ?? '',
-            ($i['companionName'] ?? '') ?: ($i['roommate'] ?? ''), !empty($i['matchOk']) ? 'Evet' : '',
-            $stay ? ($i['checkIn'] ?? '') : '', $stay ? ($i['checkOut'] ?? '') : '',
-            ['none' => '', 'arrival' => 'Geliş', 'departure' => 'Dönüş', 'both' => 'Geliş+dönüş'][$i['transfer'] ?? 'none'] ?? '',
-            trim(($i['flightNo'] ?? '') . ' ' . ($i['flightTime'] ?? '')),
-            implode(', ', array_map(fn($c) => $t['extras']['courseNames'][$c] ?? $c, $i['courses'] ?? [])),
-            !empty($i['gala']) ? 'Evet' : '', !empty($i['gala']) ? (int) ($i['guests'] ?? 0) : '',
-            $corp ? 'Kurumsal' : 'Bireysel', $corp ? ($i['company'] ?? '') : ($i['invName'] ?? ''), $corp ? ($i['taxNo'] ?? '') : ($i['invTckn'] ?? ''),
-            $corp ? ($i['taxOffice'] ?? '') : '', $corp ? (!empty($i['efatura']) ? 'Evet' : 'Hayır') : '', $i['invAddress'] ?? '',
-            $t['invoice']['payers'][$i['payer'] ?? 'self'] ?? '', $i['sponsorName'] ?? '',
-            (int) $r['total'], $r['paid_amount'] ?? '', $r['paid_at'] ? dt($r['paid_at']) : '', $r['payment_note'] ?? '',
-            $r['confirmed_at'] ? dt($r['confirmed_at']) : '', !empty($i['marketing']) ? 'Evet' : 'Hayır', $r['note'] ?? ''];
-        fwrite($out, implode(';', array_map('csv_cell', $line)) . "\r\n");
-    }
-    fclose($out);
-    exit;
 }
 
 // ---------------------------------------------------------------- users

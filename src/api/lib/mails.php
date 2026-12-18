@@ -1,8 +1,11 @@
 <?php
 defined('GEBES') or exit;
 
-// The three e-mails: "received + how to pay" and "confirmed" to the registrant
-// (in the language they filled the form in), and the new-registration notice to the secretariat.
+// The e-mails to the registrant, in the language they filled the form in: "received + how to pay",
+// "payment received, confirmed", payment reminder and announcement; and the new-registration notice to the secretariat.
+
+// The e-mail that tells a person the payment is complete.
+const MAIL_PAID_KIND = 'confirmed';
 
 const MAIL_TEXT = [
     'tr' => [
@@ -20,6 +23,14 @@ const MAIL_TEXT = [
         'total' => 'Toplam (KDV dahil)',
         'questions' => 'Sorularınız için bu e-postayı yanıtlayabilir ya da {email} adresine yazabilirsiniz.',
         'sign' => 'Kongre sekretaryası',
+        'reminderSubject' => 'Ödeme hatırlatması: {ref}',
+        'reminderLead' => '{congress} kaydınız için {left} tutarında ödemenizi bekliyoruz.',
+        'reminderDue' => 'Son ödeme tarihi: {due}.',
+        'reminderLate' => 'Kaydınızın kesinleşmesi için ödemenizi tamamlamanızı rica ederiz.',
+        'reminderIgnore' => 'Ödemenizi yaptıysanız bu e-postayı dikkate almayınız.',
+        'codeText' => 'Havale/EFT açıklamasına şunu yazın:',
+        'dueAmount' => 'Ödenmesi gereken',
+        'left' => 'Kalan tutar',
     ],
     'en' => [
         'receivedSubject' => 'Registration received: {ref}',
@@ -36,6 +47,14 @@ const MAIL_TEXT = [
         'total' => 'Total (VAT included)',
         'questions' => 'If you have any questions, reply to this e-mail or write to {email}.',
         'sign' => 'Congress secretariat',
+        'reminderSubject' => 'Payment reminder: {ref}',
+        'reminderLead' => 'We are waiting for your payment of {left} for your registration to the {congress}.',
+        'reminderDue' => 'Payment is due by {due}.',
+        'reminderLate' => 'Please complete your payment so that we can confirm your registration.',
+        'reminderIgnore' => 'If you have already paid, please ignore this e-mail.',
+        'codeText' => 'Please use this reference in the transfer description:',
+        'dueAmount' => 'Amount due',
+        'left' => 'Amount remaining',
     ],
 ];
 
@@ -164,7 +183,7 @@ function mail_confirmed(array $row): array
     $name = trim(($d['input']['title'] ?? '') . ' ' . $row['first_name'] . ' ' . $row['last_name']);
     $subject = mail_t($lang, 'confirmedSubject', ['ref' => $row['ref']]) . ' | ' . $site['short'];
     $lead = mail_t($lang, 'confirmedLead', ['congress' => $site['name'], 'dates' => $site['dates'], 'city' => $site['city']]);
-    $paid = mail_t($lang, 'paid') . ': ' . money($row['paid_amount'], $lang) . ($row['paid_at'] ? ' (' . fmt_date($row['paid_at'], $lang) . ')' : '');
+    $paid = mail_t($lang, 'paid') . ': ' . money(reg_balance($row)['paid'], $lang) . ($row['paid_at'] ? ' (' . fmt_date($row['paid_at'], $lang) . ')' : '');
 
     $html = '<p>' . h(mail_t($lang, 'hello', ['name' => $name])) . '</p><p>' . h($lead) . '</p>'
         . '<p style="background:#eef4f4;border-radius:10px;padding:12px 16px"><strong>' . h(mail_t($lang, 'ref')) . ': ' . h($row['ref']) . '</strong><br>' . h($paid) . '</p>'
@@ -175,6 +194,107 @@ function mail_confirmed(array $row): array
         . "\n" . mail_signature_text($lang);
 
     return ['to' => $row['email'], 'subject' => $subject, 'html' => mail_frame($lang, $subject, $html), 'text' => $text, 'replyTo' => $sec['email']];
+}
+
+// ---------------------------------------------------------------- sent from the panel
+
+// The kinds a person can get, in the order the panel lists them.
+function mail_kinds(): array
+{
+    return ['received' => 'Kayıt alındı, ödeme talimatı', 'confirmed' => 'Ödemeniz alındı, kayıt kesinleşti', 'reminder' => 'Ödeme hatırlatması', 'announce' => 'Duyuru'];
+}
+
+// Why this e-mail cannot go to this person now, or null when it can.
+function mail_block(array $row, string $kind): ?string
+{
+    if (!isset(mail_kinds()[$kind])) return 'Bilinmeyen mail türü.';
+    if ($row['status'] === 'cancelled') return 'Kayıt iptal edilmiş.';
+    if (!is_valid_email($row['email'])) return 'E-posta adresi geçersiz.';
+    if ($kind !== MAIL_PAID_KIND && $kind !== 'reminder') return null;
+    $b = reg_balance($row);
+    if ($kind === 'reminder') return $b['left'] > 0 ? null : 'Ödemesi tamam, kalan tutar yok.';
+    if ($b['left'] > 0) return ($b['paid'] > 0 ? 'Ödeme tamamlanmadı. ' : 'Ödeme girilmedi. ') . 'Kalan: ' . money($b['left']);
+    return null;
+}
+
+// Builds the message of one kind. An announcement takes its subject and text from $extra.
+function mail_make(array $row, string $kind, array $extra = []): array
+{
+    return match ($kind) {
+        'received' => mail_received($row),
+        'confirmed' => mail_confirmed($row),
+        'reminder' => mail_reminder($row),
+        'announce' => mail_announce($row, (string) ($extra['subject'] ?? ''), (string) ($extra['text'] ?? '')),
+    };
+}
+
+// When this kind last reached the person, or null.
+function mail_last(int $regId, string $kind): ?string
+{
+    return db_one('SELECT MAX(created_at) AS t FROM mail_log WHERE registration_id = ? AND kind = ? AND ok = 1', [$regId, $kind])['t'] ?? null;
+}
+
+// The person was told the payment is complete, but now something is owed (a payment was deleted or the total went up).
+function mail_stale(array $row): bool
+{
+    return $row['status'] !== 'cancelled' && mail_last((int) $row['id'], MAIL_PAID_KIND) !== null && reg_balance($row)['left'] > 0;
+}
+
+function mail_person(array $row): string
+{
+    return trim((reg_data($row)['input']['title'] ?? '') . ' ' . $row['first_name'] . ' ' . $row['last_name']);
+}
+
+// Greeting, body, the questions line and the signed frame around them.
+function mail_person_msg(array $row, string $subject, string $html, string $text): array
+{
+    $lang = $row['lang'];
+    $email = reg_txt($lang)['secretariat']['email'];
+    $hello = mail_t($lang, 'hello', ['name' => mail_person($row)]);
+    $ask = mail_t($lang, 'questions', ['email' => $email]);
+    $html = '<p>' . h($hello) . '</p>' . $html . '<p style="color:#4a5f80;font-size:13px;margin-top:24px">' . h($ask) . '</p>';
+    return ['to' => $row['email'], 'subject' => $subject, 'html' => mail_frame($lang, $subject, $html),
+        'text' => "$hello\n\n$text\n\n$ask\n" . mail_signature_text($lang), 'replyTo' => $email];
+}
+
+function mail_reminder(array $row): array
+{
+    $lang = $row['lang'];
+    $site = reg_txt($lang)['site'];
+    $done = reg_txt($lang)['reg']['done'];
+    $acc = reg_account(reg_data($row)['input']);
+    $b = reg_balance($row);
+    $m = fn(int $n) => money($n, $lang);
+    $due = reg_due_date($row);
+    $lead = mail_t($lang, 'reminderLead', ['congress' => $site['name'], 'left' => $m($b['left'])]);
+    $when = $due >= today() ? mail_t($lang, 'reminderDue', ['due' => fmt_date($due, $lang)]) : mail_t($lang, 'reminderLate');
+    $code = $row['ref'] . ' ' . $row['first_name'] . ' ' . $row['last_name'];
+    $facts = [[mail_t($lang, 'ref'), $row['ref']], [mail_t($lang, 'dueAmount'), $m($b['due'])], [mail_t($lang, 'paid'), $m($b['paid'])], [mail_t($lang, 'left'), $m($b['left'])]];
+    $bank = [[$done['holder'], $acc['holder']], [$done['bank'], $acc['bank'] . ' (' . $acc['currency'] . ')'], [$done['iban'], iban_format($acc['iban'])]];
+    $html = '<p>' . h($lead) . '</p><p>' . h($when) . '</p>' . mail_facts_html($facts)
+        . '<h2 style="font-size:17px;margin:28px 0 8px">' . h(mail_t($lang, 'payTitle')) . '</h2>' . mail_facts_html($bank)
+        . '<p>' . h(mail_t($lang, 'codeText')) . '</p>'
+        . '<p style="background:#eef4f4;border-radius:10px;padding:12px 16px;font-weight:700;font-size:16px">' . h($code) . '</p>'
+        . '<p>' . h(mail_t($lang, 'reminderIgnore')) . '</p>';
+    $lines = fn(array $rows) => implode("\n", array_map(fn($x) => "$x[0]: $x[1]", $rows));
+    $text = "$lead\n$when\n\n" . $lines($facts) . "\n\n" . mail_t($lang, 'payTitle') . "\n" . $lines($bank) . "\n\n" . mail_t($lang, 'codeText') . "\n$code\n\n" . mail_t($lang, 'reminderIgnore');
+    return mail_person_msg($row, mail_t($lang, 'reminderSubject', ['ref' => $row['ref']]) . ' | ' . $site['short'], $html, $text);
+}
+
+function mail_facts_html(array $rows): string
+{
+    $out = '<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px">';
+    foreach ($rows as [$k, $v]) $out .= '<tr><td style="padding:4px 16px 4px 0;color:#4a5f80;vertical-align:top">' . h($k) . '</td><td style="padding:4px 0;font-weight:600">' . h($v) . '</td></tr>';
+    return $out . '</table>';
+}
+
+// Plain text written in the panel; {ad} becomes the person's name.
+function mail_announce(array $row, string $subject, string $text): array
+{
+    $fill = fn(string $s) => str_replace('{ad}', mail_person($row), $s);
+    $subject = trim(preg_replace('/\s+/u', ' ', $fill($subject)));
+    $text = trim(str_replace("\r\n", "\n", $fill($text)));
+    return mail_person_msg($row, $subject, '<p>' . nl2br(h($text)) . '</p>', $text);
 }
 
 // To the secretariat, always in Turkish, with a link to the record in the panel.
@@ -206,7 +326,7 @@ function mail_notify(array $row): ?array
     return ['to' => $to, 'subject' => $subject, 'html' => mail_frame('tr', $subject, $html), 'text' => $text, 'replyTo' => $row['email']];
 }
 
-// Sends and records the attempt in mail_log.
+// Sends and records the attempt in mail_log. The registration is confirmed once its confirmation has left.
 function deliver(array $row, string $kind, ?array $msg): bool
 {
     if (!$msg) return false;
@@ -214,5 +334,9 @@ function deliver(array $row, string $kind, ?array $msg): bool
     db_run('INSERT INTO mail_log (registration_id, kind, recipient, ok, error, created_at) VALUES (?, ?, ?, ?, ?, ?)',
         [(int) $row['id'], $kind, $msg['to'], $r['ok'] ? 1 : 0, $r['error'] === '' ? null : mb_substr($r['error'], 0, 500), now()]);
     if (!$r['ok']) error_log("gebes mail $kind #{$row['id']} failed: {$r['error']}");
+    elseif ($kind === MAIL_PAID_KIND) {
+        $uid = function_exists('me') ? (me()['id'] ?? null) : null;
+        db_run("UPDATE registrations SET status = 'confirmed', confirmed_at = ?, confirmed_by = ?, updated_at = ? WHERE id = ? AND status <> 'cancelled'", [now(), $uid, now(), (int) $row['id']]);
+    }
     return $r['ok'];
 }

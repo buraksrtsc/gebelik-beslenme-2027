@@ -31,6 +31,15 @@ function db_migrate(PDO $pdo): void
     $tables = [
         'payments' => "id $id, registration_id INT NOT NULL, paid_on VARCHAR(10) NOT NULL, amount INT NOT NULL,
             note VARCHAR(300) NULL, created_by INT NULL, created_at $ts NOT NULL",
+        // Bulk sending from the panel: one job, one line per person.
+        'mail_jobs' => "id $id, kind VARCHAR(20) NOT NULL, subject VARCHAR(200) NOT NULL DEFAULT '', body TEXT NULL,
+            created_by INT NULL, created_at $ts NOT NULL",
+        'mail_job_items' => "id $id, job_id INT NOT NULL, registration_id INT NOT NULL, state VARCHAR(10) NOT NULL,
+            error TEXT NULL, updated_at $ts NOT NULL, UNIQUE (job_id, registration_id)",
+        // Two people sharing a double room; a_id is always the smaller id.
+        'room_pairs' => "id $id, a_id INT NOT NULL UNIQUE, b_id INT NOT NULL UNIQUE, created_by INT NULL, created_at $ts NOT NULL",
+        // Arrival at the door; person is self or companion.
+        'checkins' => "registration_id INT NOT NULL, person VARCHAR(12) NOT NULL, at $ts NOT NULL, by_user INT NULL, PRIMARY KEY (registration_id, person)",
         'users' => "id $id, email VARCHAR(190) NOT NULL UNIQUE, name VARCHAR(120) NOT NULL,
             role VARCHAR(10) NOT NULL, pass_hash VARCHAR(255) NOT NULL, active SMALLINT NOT NULL DEFAULT 1,
             created_at $ts NOT NULL, last_login_at $ts NULL",

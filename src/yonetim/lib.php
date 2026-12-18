@@ -6,7 +6,21 @@ defined('GEBES') or exit;
 const ROLES = ['viewer' => 'Görüntüleyen', 'editor' => 'Düzenleyen', 'admin' => 'Yönetici'];
 const ROLE_RANK = ['viewer' => 1, 'editor' => 2, 'admin' => 3];
 const STATUS_LABEL = ['pending' => 'Ödeme bekleniyor', 'paid' => 'Ödendi', 'confirmed' => 'Kesinleşti', 'cancelled' => 'İptal'];
+const PAY_LABEL = ['none' => 'Ödenmedi', 'short' => 'Eksik', 'exact' => 'Tam', 'over' => 'Fazla'];
+const PANEL_TITLE = 'Kayıt paneli';
 const IDLE_LIMIT = 7200;
+
+// Registrations with what has been paid so far: "FROM registrations r", paid sum in p.paid.
+const PAID_SUB = '(SELECT registration_id, SUM(amount) AS paid FROM payments GROUP BY registration_id)';
+const REG_FROM = 'registrations r LEFT JOIN ' . PAID_SUB . ' p ON p.registration_id = r.id';
+
+// Audit actions in Turkish; payment, confirm_mail, confirm_fail and resend_received are from before the payments list.
+const AUDIT_LABEL = [
+    'created' => 'Kayıt oluşturuldu', 'payment' => 'Ödeme girildi', 'payment_add' => 'Ödeme eklendi', 'payment_del' => 'Ödeme silindi',
+    'edit' => 'Kayıt düzenlendi', 'mail' => 'Mail gönderimi', 'confirm_mail' => 'Onay maili gönderildi', 'confirm_fail' => 'Onay maili gönderilemedi',
+    'resend_received' => 'Ödeme talimatı yeniden gönderildi', 'cancel' => 'İptal edildi', 'restore' => 'İptal geri alındı', 'note' => 'Not güncellendi',
+    'room_pair' => 'Oda eşleştirildi', 'room_split' => 'Oda ayrıldı',
+];
 
 function panel_headers(): void
 {
@@ -173,7 +187,17 @@ function dt(?string $s): string
     return strlen($s) > 10 ? $d . ' ' . substr($s, 11, 5) : $d;
 }
 
-function page(string $title, string $body, bool $chrome = true): void
+function pay_badge(string $state): string
+{
+    return '<span class="badge badge-' . h($state) . '">' . h(PAY_LABEL[$state] ?? $state) . '</span>';
+}
+
+function pay_state(int $paid, int $due): string
+{
+    return $paid === 0 ? 'none' : ($paid < $due ? 'short' : ($paid === $due ? 'exact' : 'over'));
+}
+
+function page(string $title, string $body, bool $chrome = true, string $class = ''): void
 {
     panel_headers();
     $u = me();
@@ -187,16 +211,18 @@ function page(string $title, string $body, bool $chrome = true): void
             return '<a href="' . h($href) . '"' . ($on ? ' aria-current="page"' : '') . '>' . h($label) . '</a>';
         };
         $nav = '<header class="top"><div class="top-in"><a class="brand" href="?">Kayıt paneli<span>Gebelik ve Beslenme 2027</span></a><nav>'
-            . $link('?', 'Kayıtlar', in_array($p, ['', 'kayit'], true))
+            . $link('?', 'Kayıtlar', in_array($p, ['', 'kayit', 'duzenle', 'yazdir', 'onizleme', 'toplu', 'toplu-is', 'yaka'], true))
+            . $link('?p=odalar', 'Odalar', in_array($p, ['odalar', 'oda-listesi', 'geceler'], true))
+            . $link('?p=giris', 'Kapıda giriş', $p === 'giris')
             . (can('admin') ? $link('?p=kullanicilar', 'Kullanıcılar', $p === 'kullanicilar') : '')
             . $link('?p=hesap', 'Hesabım', $p === 'hesap')
             . '</nav><form method="post" action="?p=cikis" class="logout">' . csrf_field()
             . '<span>' . h($u['name']) . ' · ' . h(ROLES[$u['role']]) . '</span><button type="submit" class="btn btn-quiet">Çıkış</button></form></div></header>';
     }
     echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-        . '<meta name="robots" content="noindex, nofollow"><title>' . h($title) . ' · Kayıt paneli</title>'
+        . '<meta name="robots" content="noindex, nofollow"><title>' . h($title) . ' · ' . PANEL_TITLE . '</title>'
         . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">'
-        . '<link rel="stylesheet" href="admin.css?v=2"><script src="admin.js?v=1" defer></script></head><body>'
+        . '<link rel="stylesheet" href="admin.css?v=3"><link rel="stylesheet" href="panel-kit.css?v=3"><script src="admin.js?v=2" defer></script></head><body' . ($class !== '' ? ' class="' . h($class) . '"' : '') . '>'
         . $nav . '<main class="main' . ($chrome && $u ? '' : ' main-narrow') . '">' . $flash . $body . '</main></body></html>';
     exit;
 }
