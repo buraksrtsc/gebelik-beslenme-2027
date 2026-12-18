@@ -29,6 +29,8 @@ function db_migrate(PDO $pdo): void
     $tail = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
     $ts = 'VARCHAR(19)';
     $tables = [
+        'payments' => "id $id, registration_id INT NOT NULL, paid_on VARCHAR(10) NOT NULL, amount INT NOT NULL,
+            note VARCHAR(300) NULL, created_by INT NULL, created_at $ts NOT NULL",
         'users' => "id $id, email VARCHAR(190) NOT NULL UNIQUE, name VARCHAR(120) NOT NULL,
             role VARCHAR(10) NOT NULL, pass_hash VARCHAR(255) NOT NULL, active SMALLINT NOT NULL DEFAULT 1,
             created_at $ts NOT NULL, last_login_at $ts NULL",
@@ -47,6 +49,7 @@ function db_migrate(PDO $pdo): void
     ];
     $indexes = [
         'registrations' => ['ix_reg_created' => 'created_at', 'ix_reg_ip' => 'ip, created_at', 'ix_reg_status' => 'status', 'ix_reg_email' => 'email', 'ix_reg_idno' => 'id_no'],
+        'payments' => ['ix_pay_reg' => 'registration_id'],
         'audit' => ['ix_audit_reg' => 'registration_id'],
         'login_attempts' => ['ix_login_ip' => 'ip, created_at', 'ix_login_email' => 'email, created_at'],
         'mail_log' => ['ix_mail_reg' => 'registration_id'],

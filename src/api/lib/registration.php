@@ -5,7 +5,8 @@ const REG_STATUSES = ['pending', 'paid', 'confirmed', 'cancelled'];
 
 // Checks a submitted form against the same rules and conditions as the page.
 // Returns [clean values, errors by field name]. Hidden fields come back empty.
-function reg_validate(array $in, string $lang, string $todayIso): array
+// $staff: an edit in the panel. The e-mail is not typed twice and the consents are not asked again.
+function reg_validate(array $in, string $lang, string $todayIso, bool $staff = false): array
 {
     $cfg = reg_cfg();
     $t = reg_txt($lang)['reg'];
@@ -54,7 +55,7 @@ function reg_validate(array $in, string $lang, string $todayIso): array
     if ($out['birthDate'] !== '' && !is_valid_birth_date($out['birthDate'], $todayIso)) $err['birthDate'] = $E['birthDate'];
     $out['email'] = $need('email', 190);
     if ($out['email'] !== '' && !is_valid_email($out['email'])) $err['email'] = $E['email'];
-    $email2 = $need('email2', 190);
+    $email2 = $staff ? '' : $need('email2', 190);
     if ($email2 !== '' && !isset($err['email']) && mb_strtolower($email2) !== mb_strtolower($out['email'])) $err['email2'] = $E['emailMatch'];
     $out['phone'] = $need('phone', 40);
     if ($out['phone'] !== '' && !is_valid_phone($out['phone'], $foreign)) $err['phone'] = $E['phone'];
@@ -81,7 +82,7 @@ function reg_validate(array $in, string $lang, string $todayIso): array
             if ($out['roommateType'] === 'participant') {
                 $out['roommate'] = $str('roommate', 120);
                 if ($out['roommate'] === '') {
-                    $out['matchOk'] = $bool('matchOk');
+                    $out['matchOk'] = $staff || $bool('matchOk');
                     if (!$out['matchOk']) $err['matchOk'] = $E['consent'];
                 }
             }
@@ -136,7 +137,7 @@ function reg_validate(array $in, string $lang, string $todayIso): array
     // 6. Consents
     foreach (['kvkk', 'terms'] as $k) {
         $out[$k] = $bool($k);
-        if (!$out[$k]) $err[$k] = $E['consent'];
+        if (!$out[$k] && !$staff) $err[$k] = $E['consent'];
     }
     $out['marketing'] = $bool('marketing');
 
@@ -157,9 +158,9 @@ function reg_selection(array $c): array
 function reg_course_counts(): array
 {
     $n = [];
-    // An unpaid registration holds its seat only until its payment is due.
+    // An unpaid registration holds its seat only until its payment is due; a part payment keeps it.
     $due = date('Y-m-d H:i:s', time() - 86400 * ((int) (reg_cfg()['payment']['dueDays'] ?? 7) + 1));
-    foreach (db_all("SELECT data FROM registrations WHERE status <> 'cancelled' AND (status <> 'pending' OR created_at > ?)", [$due]) as $r) {
+    foreach (db_all("SELECT data FROM registrations WHERE status <> 'cancelled' AND (status <> 'pending' OR created_at > ? OR paid_amount > 0)", [$due]) as $r) {
         $d = json_decode($r['data'], true);
         foreach ($d['input']['courses'] ?? [] as $id) $n[$id] = ($n[$id] ?? 0) + 1;
     }
@@ -203,6 +204,92 @@ function reg_create(array $clean, string $lang, string $token, string $ip): arra
         throw $e;
     }
     return [db_one('SELECT * FROM registrations WHERE id = ?', [$id]), true];
+}
+
+// ---------------------------------------------------------------- payments
+
+// Before the payments table there was one amount on the registration. It moves over as one payment.
+// One statement: two requests at the same moment cannot both write it. A moved payment that is
+// deleted later does not come back, because payment_sync() empties paid_amount.
+function payments_import_legacy(): int
+{
+    return db_run('INSERT INTO payments (registration_id, paid_on, amount, note, created_by, created_at)
+        SELECT r.id, COALESCE(r.paid_at, SUBSTR(r.created_at, 1, 10)), r.paid_amount, SUBSTR(r.payment_note, 1, 300), NULL, ?
+        FROM registrations r WHERE r.paid_amount > 0 AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.registration_id = r.id)', [now()]);
+}
+
+// Money received against what is owed. state: none | short | exact | over.
+function reg_balance(array $row): array
+{
+    $paid = (int) (db_one('SELECT COALESCE(SUM(amount), 0) AS s FROM payments WHERE registration_id = ?', [(int) $row['id']])['s'] ?? 0);
+    $due = (int) $row['total'];
+    $state = $paid === 0 ? 'none' : ($paid < $due ? 'short' : ($paid === $due ? 'exact' : 'over'));
+    return ['due' => $due, 'paid' => $paid, 'left' => $due - $paid, 'state' => $state];
+}
+
+// Copies the sum of the payments onto the registration and moves its status with it.
+// A confirmed or cancelled registration keeps its status.
+function payment_sync(int $regId): void
+{
+    $r = db_one('SELECT * FROM registrations WHERE id = ?', [$regId]);
+    if (!$r) return;
+    $b = reg_balance($r);
+    $last = db_one('SELECT MAX(paid_on) AS d FROM payments WHERE registration_id = ?', [$regId])['d'] ?? null;
+    $status = in_array($r['status'], ['confirmed', 'cancelled'], true) ? $r['status'] : ($b['paid'] > 0 && $b['left'] <= 0 ? 'paid' : 'pending');
+    db_run('UPDATE registrations SET paid_amount = ?, paid_at = ?, status = ?, updated_at = ? WHERE id = ?',
+        [$b['paid'] > 0 ? $b['paid'] : null, $last, $status, now(), $regId]);
+}
+
+// ---------------------------------------------------------------- edit
+
+// The registration as form fields, ready to be changed and given to reg_update().
+function reg_edit_input(array $row): array
+{
+    $in = reg_data($row)['input'] ?? [];
+    return $in + [
+        'title' => '', 'firstName' => $row['first_name'], 'lastName' => $row['last_name'], 'nationality' => 'citizen', 'tckn' => '', 'passport' => '',
+        'birthDate' => '', 'email' => $row['email'], 'phone' => $row['phone'], 'profession' => '', 'institution' => '', 'city' => '',
+        'category' => $row['category'], 'abstract' => 'no', 'abstractNo' => '', 'stay' => 'no', 'hotel' => '', 'room' => '', 'roommateType' => '',
+        'companionName' => '', 'roommate' => '', 'matchOk' => false, 'checkIn' => '', 'checkOut' => '', 'transfer' => 'none', 'flightNo' => '',
+        'flightTime' => '', 'courses' => [], 'gala' => false, 'guests' => 0, 'invType' => 'personal', 'invName' => '', 'invTckn' => '', 'company' => '',
+        'taxOffice' => '', 'taxNo' => '', 'efatura' => false, 'invAddress' => '', 'payer' => 'self', 'sponsorName' => '',
+        'kvkk' => false, 'terms' => false, 'marketing' => false,
+    ];
+}
+
+// Saves an edit made in the panel. The price is worked out again only when something priced changed,
+// with the prices of the day the registration was made. Consents stay as the person gave them.
+// Returns errors, changed field names, repriced, old and new totals and the clean values.
+function reg_update(array $row, array $in): array
+{
+    $id = (int) $row['id'];
+    $d = reg_data($row);
+    $old = reg_edit_input($row);
+    [$clean, $err] = reg_validate($in, 'tr', today(), true);
+    foreach (['kvkk', 'terms', 'marketing'] as $k) $clean[$k] = $old[$k];
+    $E = reg_txt('tr')['reg']['err'];
+    $other = fn(string $col, string $v) => db_one("SELECT id FROM registrations WHERE id <> ? AND $col = ? AND status <> 'cancelled'", [$id, $v]) !== null;
+    $idKey = $clean['nationality'] === 'foreign' ? 'passport' : 'tckn';
+    if (!isset($err['email']) && $other('email', mb_strtolower($clean['email']))) $err['email'] = 'Bu e-posta ile başka bir kayıt var.';
+    if (!isset($err[$idKey]) && $other('id_no', reg_id_no($clean))) $err[$idKey] = 'Bu numara ile başka bir kayıt var.';
+    $added = array_values(array_diff($clean['courses'], (array) $old['courses']));
+    if (!isset($err['courses']) && reg_full_courses($added)) $err['courses'] = $E['full'];
+    $res = ['errors' => $err, 'changed' => [], 'repriced' => false, 'old' => (int) $row['total'], 'new' => (int) $row['total'], 'clean' => $clean];
+    if ($err) return $res;
+
+    $price = $d['price'];
+    if (empty($price['items']) || reg_selection($old) != reg_selection($clean)) {
+        $price = compute_price(reg_cfg(), reg_selection($clean), substr($row['created_at'], 0, 10));
+        $res['repriced'] = true;
+    }
+    foreach ($clean as $k => $v) if ($v !== $old[$k]) $res['changed'][] = $k;
+    $res['new'] = (int) $price['total'];
+    if ($res['new'] !== $res['old']) $res['changed'][] = 'total';
+    db_run('UPDATE registrations SET first_name = ?, last_name = ?, email = ?, id_no = ?, phone = ?, category = ?, total = ?, data = ?, updated_at = ? WHERE id = ?',
+        [$clean['firstName'], $clean['lastName'], mb_strtolower($clean['email']), reg_id_no($clean), $clean['phone'], $clean['category'], $price['total'],
+         json_encode(['input' => array_merge($old, $clean), 'price' => $price] + $d, JSON_UNESCAPED_UNICODE), now(), $id]);
+    payment_sync($id);
+    return $res;
 }
 
 function reg_ref(int $id): string
