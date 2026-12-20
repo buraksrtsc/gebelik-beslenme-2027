@@ -202,6 +202,21 @@ function panel_presets(): array
     ];
 }
 
+/** CRM özetine giden toplamlar (ozet.php): iptaller yalnız sayılır, fazla ödeme başkasının borcundan düşülmez. */
+function panel_summary(array $rows): array
+{
+    $on = array_values(array_filter($rows, fn(array $r) => !panel_off($r)));
+    return [
+        'registrations' => count($on),
+        'cancelled' => count($rows) - count($on),
+        'paid' => array_sum(array_column($on, '_paid')),
+        'due' => array_sum(array_column($on, '_due')),
+        'left' => array_sum(array_map(fn(int $left) => max(0, $left), array_column($on, '_left'))),
+        'currency' => 'TRY',
+        'paidCount' => count(array_filter($on, fn(array $r) => in_array($r['_pay'], ['exact', 'over'], true))),
+    ];
+}
+
 /** Listenin üstündeki sayılar; iptaller sayılmaz. */
 function panel_stats(array $rows): array
 {

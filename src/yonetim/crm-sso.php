@@ -4,7 +4,7 @@ declare(strict_types=1);
 // CRM ile giriş: panel tarafı (biletin doğrulanması).
 //
 // Bu dosyanın asıl kopyası CRM deposunda: tools/sso/crm-sso-client.php. Panellerdeki kopyalar
-// (GEBES, Farmakoloji, SEAS, Beach Sprint) bununla aynı tutulur; değişiklik önce burada yapılır.
+// (GEBES, Farmakoloji, 35.FEKBES, SEAS, Beach Sprint) bununla aynı tutulur; değişiklik önce burada yapılır.
 //
 // Panel yapılandırması ($c):
 //   aud          CRM'deki kayıt adı (ör. 'gebes2027')
@@ -23,6 +23,7 @@ if (count(get_included_files()) === 1) { http_response_code(404); exit; }
 final class CrmSsoError extends RuntimeException {}
 
 const CRMSSO_ISSUER = 'simple-crm';
+const CRMSSO_SUMMARY_ISSUER = 'simple-crm-summary';
 const CRMSSO_MAX_AGE = 120;     // biletin verilişinden bu yana en çok geçebilecek süre (sn)
 const CRMSSO_SKEW = 30;         // saat farkı payı (sn)
 const CRMSSO_STATE_TTL = 600;   // panelden CRM'e gidip dönme süresi (sn)
@@ -92,14 +93,11 @@ function crmsso_take_state(array $c): array
 }
 
 /**
- * Bileti doğrular. Başarıda ['claims' => [...], 'next' => '...'] döner; her hatada CrmSsoError atar.
- * claims: sub (CRM kullanıcı adı), name, role ('admin' | 'viewer'), crmRole.
+ * İki bilet türünün ortak denetimi: biçim, imza, veren ($issuer), hedef (aud) ve süre. Tek kullanım
+ * burada işaretlenmez; çağıran kendi denetimlerini bitirince crmsso_burn ile işaretler.
  */
-function crmsso_finish(array $c, string $token): array
+function crmsso_claims(array $c, string $token, string $issuer): array
 {
-    [$state, $next] = crmsso_take_state($c);
-    if ($state === '') throw new CrmSsoError('Giriş isteği bulunamadı ya da süresi doldu. Yeniden deneyin.');
-
     if (strlen($token) > 4096) throw new CrmSsoError('Bilet biçimi bozuk.');
     $parts = explode('.', $token);
     if (count($parts) !== 4 || $parts[0] !== 'v1' || !preg_match('/^[0-9a-f]{16}$/', $parts[1])) {
@@ -107,7 +105,7 @@ function crmsso_finish(array $c, string $token): array
     }
     [, $kid, $payloadB64, $sigB64] = $parts;
     $sig = crmsso_unb64u($sigB64);
-    if (strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES) throw new CrmSsoError('Bilet imzası geçersiz.');
+    if (strlen($sig) !== 64) throw new CrmSsoError('Bilet imzası geçersiz.');
 
     $publicKey = crmsso_public_key($c, $kid);
     if (!sodium_crypto_sign_verify_detached($sig, 'v1.' . $kid . '.' . $payloadB64, $publicKey)) {
@@ -119,24 +117,99 @@ function crmsso_finish(array $c, string $token): array
     $now = time();
     $iat = (int)($claims['iat'] ?? 0);
     $exp = (int)($claims['exp'] ?? 0);
-    if (($claims['iss'] ?? '') !== CRMSSO_ISSUER) throw new CrmSsoError('Bilet bu CRM\'den değil.');
+    if (($claims['iss'] ?? '') !== $issuer) throw new CrmSsoError('Bilet bu CRM\'den değil.');
     if (($claims['aud'] ?? '') !== (string)$c['aud']) throw new CrmSsoError('Bilet bu panel için verilmemiş.');
     if ($exp < $now - CRMSSO_SKEW || $iat > $now + CRMSSO_SKEW || $iat < $now - CRMSSO_MAX_AGE) {
         throw new CrmSsoError('Biletin süresi doldu. Yeniden deneyin.');
     }
+    return $claims;
+}
+
+/** Bileti bir daha kullanılamaz yapar; numarası bozuksa ya da kullanılmışsa hata atar. */
+function crmsso_burn(array $c, array $claims): void
+{
+    $jti = is_string($claims['jti'] ?? null) ? $claims['jti'] : '';
+    if (!preg_match('/^[A-Za-z0-9_-]{16,64}$/', $jti)) throw new CrmSsoError('Bilet biçimi bozuk.');
+    if (!crmsso_consume($c, $jti, (int)($claims['exp'] ?? 0))) throw new CrmSsoError('Bu bilet daha önce kullanılmış.');
+}
+
+/**
+ * Giriş biletini doğrular. Başarıda ['claims' => [...], 'next' => '...'] döner; her hatada CrmSsoError atar.
+ * claims: sub (CRM kullanıcı adı), name, role ('admin' | 'viewer'), crmRole.
+ */
+function crmsso_finish(array $c, string $token): array
+{
+    [$state, $next] = crmsso_take_state($c);
+    if ($state === '') throw new CrmSsoError('Giriş isteği bulunamadı ya da süresi doldu. Yeniden deneyin.');
+
+    $claims = crmsso_claims($c, $token, CRMSSO_ISSUER);
     if (!is_string($claims['nonce'] ?? null) || !hash_equals($state, $claims['nonce'])) {
         throw new CrmSsoError('Giriş isteği bu tarayıcıda başlatılmamış. Yeniden deneyin.');
     }
     $sub = (string)($claims['sub'] ?? '');
     if (!preg_match('/^[A-Za-z0-9._@-]{1,120}$/', $sub)) throw new CrmSsoError('Bilette kullanıcı adı geçersiz.');
     if (!in_array($claims['role'] ?? '', ['admin', 'viewer'], true)) throw new CrmSsoError('Bilette rol geçersiz.');
-    $jti = (string)($claims['jti'] ?? '');
-    if (!preg_match('/^[A-Za-z0-9_-]{16,64}$/', $jti)) throw new CrmSsoError('Bilet biçimi bozuk.');
-    if (!crmsso_consume($c, $jti, $exp)) throw new CrmSsoError('Bu bilet daha önce kullanılmış.');
+    crmsso_burn($c, $claims);
 
     $claims['name'] = trim(preg_replace('/[\x00-\x1F\x7F]/u', '', (string)($claims['name'] ?? '')) ?? '');
     if ($claims['name'] === '') $claims['name'] = $sub;
     return ['claims' => $claims, 'next' => $next];
+}
+
+// ---------- Özet (CRM panelindeki "İşlerin özeti") ----------
+// CRM sunucusu panelin özet adresine ayrı türde (iss = simple-crm-summary) bir biletle istek atar.
+// Panel yalnız toplam sayı döner; kişi bilgisi dönmez. Giriş bileti burada, özet bileti girişte geçmez.
+
+/** Özet biletini doğrular ve kullanılmış yapar. Her hatada CrmSsoError atar. */
+function crmsso_verify_summary(array $c, string $token): array
+{
+    $claims = crmsso_claims($c, $token, CRMSSO_SUMMARY_ISSUER);
+    crmsso_burn($c, $claims);
+    return $claims;
+}
+
+/** Bilet yalnız başlıktan okunur (adreste dursa sunucu günlüğüne yazılırdı). Bazı sunucular Authorization'ı iletmez. */
+function crmsso_summary_token(): string
+{
+    foreach (['HTTP_AUTHORIZATION', 'REDIRECT_HTTP_AUTHORIZATION'] as $k) {
+        if (preg_match('/^Bearer\s+(\S+)$/i', (string)($_SERVER[$k] ?? ''), $m)) return $m[1];
+    }
+    return trim((string)($_SERVER['HTTP_X_CRM_TOKEN'] ?? ''));
+}
+
+/** Yanıtın biçimi: yalnız bu anahtarlar çıkar. Ödemesi olmayan işte tutar alanları null kalır. */
+function crmsso_summary_data(array $t): array
+{
+    $num = static fn(string $k) => isset($t[$k]) ? round((float)$t[$k], 2) : null;
+    return [
+        'v' => 1,
+        'registrations' => (int)($t['registrations'] ?? 0),
+        'cancelled' => (int)($t['cancelled'] ?? 0),
+        'paid' => $num('paid'),
+        'due' => $num('due'),
+        'left' => $num('left'),
+        'currency' => isset($t['currency']) ? (string)$t['currency'] : null,
+        'paidCount' => isset($t['paidCount']) ? (int)$t['paidCount'] : null,
+        'updatedAt' => date(DATE_ATOM),
+    ];
+}
+
+/** Özet adresinin tamamı: geçersiz bilette 403 ve boş gövde; geçerlide $totals() sonucunu JSON yazar. */
+function crmsso_summary_respond(array $c, callable $totals): void
+{
+    header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
+    header('X-Robots-Tag: noindex');
+    try {
+        crmsso_verify_summary($c, crmsso_summary_token());
+    } catch (CrmSsoError $e) {
+        http_response_code(403);
+        exit;
+    }
+    $json = json_encode(crmsso_summary_data($totals()));
+    header('Content-Type: application/json; charset=utf-8');
+    echo $json;
+    exit;
 }
 
 /** Açık anahtarı bulur: sabitlenmiş, önbellekte ya da CRM'den (yalnız kid değiştiyse, dakikada bir). */
