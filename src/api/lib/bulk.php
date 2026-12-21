@@ -53,7 +53,18 @@ function bulk_create(string $kind, array $ids, array $extra, int $uid): int
     return $job;
 }
 
-/** Sends the next lines of the job. Stops early after three failures in a row (mail server down).
+// The same announcement reached this person today through another job, for example from a second tab.
+function bulk_repeated(array $job, int $regId): bool
+{
+    return db_one("SELECT 1 AS x FROM mail_job_items i JOIN mail_jobs j ON j.id = i.job_id
+        WHERE i.registration_id = ? AND i.job_id <> ? AND i.state IN ('sent', 'sending') AND i.updated_at >= ? AND j.kind = 'announce' AND j.subject = ? AND j.body = ? LIMIT 1",
+        [$regId, (int) $job['id'], today() . ' 00:00:00', $job['subject'], $job['body']]) !== null;
+}
+
+function bulk_lock_file(): string { return sys_get_temp_dir() . '/panel-bulk-' . md5(__DIR__) . '.lock'; }
+
+/** Sends the next lines of the job. Runs one after another in the whole panel: two jobs for the same person
+ *  cannot both find that nothing was sent yet. Stops early after three failures in a row (mail server down).
  *  @return array{sent: int, failed: int, skipped: int, left: int, stopped: bool} */
 function bulk_run(int $jobId, int $limit = 10): array
 {
@@ -65,11 +76,14 @@ function bulk_run(int $jobId, int $limit = 10): array
         db_run('UPDATE mail_job_items SET state = ?, error = ?, updated_at = ? WHERE id = ?', [$state, $error, now(), $item]);
         $out[$state]++;
     };
+    $lock = @fopen(bulk_lock_file(), 'c');
+    if ($lock) flock($lock, LOCK_EX);
     $bad = 0;
     foreach (db_all("SELECT id, registration_id FROM mail_job_items WHERE job_id = ? AND state = 'pending' ORDER BY id LIMIT " . max(1, $limit), [$jobId]) as $item) {
         if (db_run("UPDATE mail_job_items SET state = 'sending', updated_at = ? WHERE id = ? AND state = 'pending'", [now(), (int) $item['id']]) !== 1) continue;
         $r = db_one('SELECT * FROM registrations WHERE id = ?', [(int) $item['registration_id']]);
         $why = $r ? bulk_block($r, $job['kind']) : 'Kayıt silinmiş.';
+        if ($why === null && $job['kind'] === 'announce' && bulk_repeated($job, (int) $r['id'])) $why = 'Bu duyuru bugün zaten gönderildi.';
         if ($why !== null) {
             $mark((int) $item['id'], 'skipped', $why);
             continue;
@@ -85,6 +99,7 @@ function bulk_run(int $jobId, int $limit = 10): array
             break;
         }
     }
+    if ($lock) fclose($lock);
     $out['left'] = bulk_status($jobId)['pending'];
     return $out;
 }

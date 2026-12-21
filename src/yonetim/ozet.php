@@ -22,4 +22,7 @@ crmsso_summary_respond([
     'keyUrl' => (string) ($cfg['keyUrl'] ?? ''),
     'publicKey' => (string) ($cfg['publicKey'] ?? ''),
     'dataDir' => dirname(__DIR__) . '/api/data',
-], static fn(): array => panel_summary(panel_rows()));
+], static function (): array {
+    payments_import_legacy();
+    return panel_summary(panel_rows());
+});

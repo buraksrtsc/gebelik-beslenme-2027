@@ -218,11 +218,16 @@ function payments_import_legacy(): int
         FROM registrations r WHERE r.paid_amount > 0 AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.registration_id = r.id)', [now()]);
 }
 
+// The panel used to accept 0 TL as "paid" (an invited guest). Such a record owes nothing until a payment
+// is entered; since the payments table, payment_sync() writes 0 for nobody else.
+function reg_waived(array $row, int $paid): bool { return $paid === 0 && $row['paid_amount'] !== null && (int) $row['paid_amount'] === 0; }
+
 // Money received against what is owed. state: none | short | exact | over.
 function reg_balance(array $row): array
 {
     $paid = (int) (db_one('SELECT COALESCE(SUM(amount), 0) AS s FROM payments WHERE registration_id = ?', [(int) $row['id']])['s'] ?? 0);
     $due = (int) $row['total'];
+    if (reg_waived($row, $paid)) return ['due' => $due, 'paid' => 0, 'left' => 0, 'state' => 'exact'];
     $state = $paid === 0 ? 'none' : ($paid < $due ? 'short' : ($paid === $due ? 'exact' : 'over'));
     return ['due' => $due, 'paid' => $paid, 'left' => $due - $paid, 'state' => $state];
 }
@@ -234,6 +239,7 @@ function payment_sync(int $regId): void
     $r = db_one('SELECT * FROM registrations WHERE id = ?', [$regId]);
     if (!$r) return;
     $b = reg_balance($r);
+    if (reg_waived($r, $b['paid'])) return;
     $last = db_one('SELECT MAX(paid_on) AS d FROM payments WHERE registration_id = ?', [$regId])['d'] ?? null;
     $status = in_array($r['status'], ['confirmed', 'cancelled'], true) ? $r['status'] : ($b['paid'] > 0 && $b['left'] <= 0 ? 'paid' : 'pending');
     db_run('UPDATE registrations SET paid_amount = ?, paid_at = ?, status = ?, updated_at = ? WHERE id = ?',

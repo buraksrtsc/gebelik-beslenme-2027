@@ -55,4 +55,20 @@ db_run("UPDATE registrations SET created_at = '2020-01-01 10:00:00' WHERE id = ?
 check('ödemesiz ve süresi geçmiş: yer boşalır', (reg_course_counts()['course-1'] ?? 0) === 0);
 seed_pay($kid, 500);
 check('kısmi ödeme kurs yerini tutar', (reg_course_counts()['course-1'] ?? 0) === 1);
+
+// Eski panelde bilerek 0 TL ile "Ödendi" yapılan kayıt (davetli) borçlu sayılmaz.
+$z = seed_reg(['email' => 'davetli@example.com']);
+$zid = (int) $z['id'];
+db_run("UPDATE registrations SET status = 'paid', paid_amount = 0, paid_at = '2027-05-04' WHERE id = ?", [$zid]);
+payments_import_legacy();
+$b = reg_balance(reg_row($zid));
+check('0 TL ödendi: kalan yok', [$b['paid'], $b['left'], $b['state']] === [0, 0, 'exact']);
+check('0 TL ödendi: hatırlatma gitmez', mail_block(reg_row($zid), 'reminder') !== null);
+payment_sync($zid);
+check('0 TL ödendi: düzenleme durumu bozmaz', reg_row($zid)['status'] === 'paid' && reg_balance(reg_row($zid))['left'] === 0);
+$pid = seed_pay($zid, 700);
+check('ödeme girilince olağan hesap', reg_balance(reg_row($zid))['left'] === (int) $z['total'] - 700 && reg_row($zid)['status'] === 'pending');
+db_run('DELETE FROM payments WHERE id = ?', [$pid]);
+payment_sync($zid);
+check('ödeme silinince borç geri gelir', reg_balance(reg_row($zid))['left'] === (int) $z['total']);
 finish();

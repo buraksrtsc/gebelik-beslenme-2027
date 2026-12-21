@@ -42,4 +42,15 @@ check('kişi bilgisi yok', !str_contains($body, '@') && !str_contains($body, (st
 foreach (['biletsiz' => '', 'ikinci kullanım' => $t, 'giriş bileti' => $ticket(['iss' => 'simple-crm']), 'başka panel' => $ticket(['aud' => 'seas']), 'süresi geçmiş' => $ticket(['iat' => time() - 300, 'exp' => time() - 240])] as $name => $bad) {
     check("$name: 403, gövde boş", $call($bad) === ['', '403']);
 }
+
+// Panel hiç açılmadan istenen özet, eski ödemeleri de sayar.
+$old = seed_reg(['email' => 'eski@example.com']);
+db_run("UPDATE registrations SET status = 'paid', paid_amount = 4000, paid_at = '2027-05-04' WHERE id = ?", [(int) $old['id']]);
+$free = seed_reg(['email' => 'davetli@example.com']);
+db_run("UPDATE registrations SET status = 'paid', paid_amount = 0 WHERE id = ?", [(int) $free['id']]);
+$j2 = json_decode($call($ticket())[0], true);
+check('özet eski ödemeyi sayar', (int) ($j2['paid'] ?? 0) === (int) ($json['paid'] ?? 0) + 4000);
+check('0 TL ödendi borçta yok, ödemesi tamam', (int) $j2['left'] === (int) $json['left'] + (int) $old['total'] - 4000 && $j2['paidCount'] === $json['paidCount'] + 1);
+$row = array_values(array_filter(panel_rows(), fn($r) => (int) $r['id'] === (int) $free['id']))[0];
+check('listede de kalan 0', $row['_left'] === 0 && $row['_pay'] === reg_balance($row)['state']);
 finish();

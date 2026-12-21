@@ -37,6 +37,7 @@ function panel_rows(): array
         $r['_due'] = (int) $r['total'];
         $r['_left'] = $r['_due'] - $r['_paid'];
         $r['_pay'] = pay_state($r['_paid'], $r['_due']);
+        if (reg_waived($r, $r['_paid'])) [$r['_left'], $r['_pay']] = [0, 'exact'];
         $r['_mate'] = $mate[$id] ?? '';
         $r['_here'] = $here[$id] ?? [];
         $r['_notes'] = implode(' · ', $notes[$id] ?? []);

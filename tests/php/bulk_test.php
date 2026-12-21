@@ -62,4 +62,30 @@ check('silinen kayıt atlanır', bulk_run($job)['skipped'] === 1);
 db_run("UPDATE mail_job_items SET state = 'failed' WHERE job_id = ?", [$j1]);
 bulk_retry($j1);
 check('yeniden dene sıraya alır', bulk_status($j1)['pending'] === 1);
+
+// Aynı duyuru iki sekmeden başlatılırsa herkes bir kez alır; metni değişen duyuru gider
+$one = seed_reg(['email' => 'tek@example.com']);
+$say = ['subject' => 'Aynı konu', 'text' => 'Aynı metin'];
+$n = $logs('announce');
+$j1 = bulk_create('announce', [(int) $one['id']], $say, 1);
+$j2 = bulk_create('announce', [(int) $one['id']], $say, 1);
+$a = bulk_run($j1);
+$b = bulk_run($j2);
+check('aynı duyuru iki işte bir kez', [$a['sent'], $b['sent'], $b['skipped']] === [1, 0, 1] && $logs('announce') === $n + 1);
+check('başka metin gider', bulk_run(bulk_create('announce', [(int) $one['id']], ['text' => 'Başka metin'] + $say, 1))['sent'] === 1);
+
+// Bir gönderim sürerken ikincisi sırasını bekler; yoksa ikisi de "daha önce gitmedi" görür
+$job = bulk_create('reminder', [(int) $one['id']], [], 1);
+$file = function_exists('bulk_lock_file') ? bulk_lock_file() : tempnam(sys_get_temp_dir(), 'yok');
+$lock = fopen($file, 'c');
+flock($lock, LOCK_EX);
+$n = $logs('reminder');
+$code = 'require $argv[1] . "/api/lib/bootstrap.php"; require_once $argv[1] . "/api/lib/bulk.php"; require_once $argv[1] . "/yonetim/lib.php"; bulk_run((int) $argv[2]);';
+$p = proc_open([PHP_BINARY, '-r', $code, '--', $ROOT, (string) $job], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $io);
+usleep(700000);
+check('ikinci gönderim bekler', proc_get_status($p)['running'] && $logs('reminder') === $n);
+flock($lock, LOCK_UN);
+$err = stream_get_contents($io[1]) . stream_get_contents($io[2]);
+proc_close($p);
+check('sırası gelince gönderir ' . $err, $logs('reminder') === $n + 1);
 finish();
