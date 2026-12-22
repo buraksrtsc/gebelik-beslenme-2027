@@ -9,6 +9,13 @@ declare(strict_types=1);
 defined('GEBES') || defined('FK_APP') || exit;
 
 const LIST_PAGE = 50;
+// Sekme olarak duran hazır listeler; ötekiler "Diğer listeler" altında açılır.
+const LIST_TABS = ['eksik', 'tamam', 'tek', 'cift', 'transfer'];
+const LIST_ICONS = [
+    'find' => '<circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/>',
+    'add' => '<path d="M10 4v12M4 10h12"/>',
+    'cols' => '<rect x="3" y="4" width="14" height="12" rx="2"/><path d="M8 4v12M12.5 4v12"/>',
+];
 const PRINT_WIDE = 8;
 
 /* ---------- Sorgu ---------- */
@@ -42,9 +49,14 @@ function list_text(array $field, array $row): string
 
 function list_table(array $fields, array $cols, array $rows): string
 {
-    $num = fn($k) => $fields[$k]['type'] === 'number' ? ' class="num"' : '';
+    // "ara": aramanın baktığı yazı alanı, eşleşen harfler burada boyanır; "kim": telefonda yerinde duran sütun.
+    $class = function (string $k, bool $head) use ($fields): string {
+        $f = $fields[$k];
+        $c = array_filter([$f['type'] === 'number' ? 'num' : (!$head && !empty($f['tight']) ? 'tight' : ''), !$head && $f['type'] === 'text' ? 'ara' : '', $k === 'ad_soyad' ? 'kim' : '']);
+        return $c ? ' class="' . implode(' ', $c) . '"' : '';
+    };
     $html = '<div class="table-wrap"><table class="table"><thead><tr>';
-    foreach ($cols as $k) $html .= '<th' . $num($k) . '>' . h($fields[$k]['head'] ?? $fields[$k]['label']) . '</th>';
+    foreach ($cols as $k) $html .= '<th' . $class($k, true) . '>' . h($fields[$k]['head'] ?? $fields[$k]['label']) . '</th>';
     $html .= '</tr></thead><tbody>';
     foreach ($rows as $r) {
         $html .= '<tr' . (panel_off($r) ? ' class="off"' : '') . '>';
@@ -53,69 +65,116 @@ function list_table(array $fields, array $cols, array $rows): string
             $cell = isset($f['html']) ? $f['html']($r) : h(list_text($f, $r));
             if (!empty($f['link'])) $cell = '<a href="?p=kayit&amp;id=' . (int) $r['id'] . '">' . $cell . '</a>';
             $small = isset($f['small']) ? $f['small']($r) : '';
-            $html .= '<td' . ($num($k) ?: (!empty($f['tight']) ? ' class="tight"' : '')) . '>' . $cell . ($small !== '' ? '<small>' . h($small) . '</small>' : '') . '</td>';
+            $html .= '<td' . $class($k, false) . '>' . $cell . ($small !== '' ? '<small>' . h($small) . '</small>' : '') . '</td>';
         }
         $html .= '</tr>';
     }
     return $html . '</tbody></table></div>';
 }
 
-/* ---------- Filtre formu ---------- */
+/* ---------- Filtre penceresi ---------- */
 
-function filter_control(string $key, array $f, $now): string
+function list_icon(string $name): string
+{
+    return '<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">' . LIST_ICONS[$name] . '</svg>';
+}
+
+function filter_control(string $key, array $f, $now, array $count): string
 {
     $name = 'f[' . $key . ']';
     if ($f['type'] === 'text') {
-        return '<label class="field"><span>' . h($f['label']) . '</span><input type="text" name="' . h($name) . '" value="' . h(is_string($now) ? $now : '') . '" maxlength="120"></label>';
+        return '<label class="in"><span>İçinde geçen</span><input type="text" name="' . h($name) . '" value="' . h(is_string($now) ? $now : '') . '" maxlength="120"></label>';
     }
     if ($f['type'] === 'select') {
-        $html = '<fieldset class="pick"><legend>' . h($f['label']) . '</legend>';
-        foreach ($f['options'] + (!empty($f['empty']) ? [PK_EMPTY => 'Boş'] : []) as $v => $label) {
-            $html .= '<label><input type="checkbox" name="' . h($name) . '[]" value="' . h((string) $v) . '"' . (in_array((string) $v, (array) $now, true) ? ' checked' : '') . '><span>' . h($label) . '</span></label>';
+        $html = '';
+        foreach ($f['options'] + (!empty($f['empty']) || isset($count[PK_EMPTY]) ? [PK_EMPTY => 'Boş'] : []) as $v => $label) {
+            $n = $count[$v] ?? 0;
+            $html .= '<label class="opt"><input type="checkbox" name="' . h($name) . '[]" value="' . h((string) $v) . '"' . (in_array((string) $v, (array) $now, true) ? ' checked' : '') . '>'
+                . '<span>' . h((string) $label) . '</span><em data-n="' . h($key . ':' . $v) . '">' . $n . '</em></label>';
         }
-        return $html . '</fieldset>';
+        return $html;
     }
-    $type = $f['type'] === 'date' ? 'date' : 'text';
-    $end = fn(string $side, string $say) => '<input type="' . $type . '" name="' . h($name) . '[' . $side . ']" value="' . h((string) ($now[$side] ?? '')) . '"'
-        . ($type === 'text' ? ' inputmode="numeric" placeholder="' . $say . '"' : '') . ' aria-label="' . h($f['label'] . ', ' . $say) . '">';
-    return '<div class="field"><span>' . h($f['label']) . '</span><div class="range">' . $end('min', 'en az') . $end('max', 'en çok') . '</div></div>';
+    $date = $f['type'] === 'date';
+    $end = fn(string $side, string $say) => '<label class="in"><span>' . $say . '</span><span class="unit"><input type="' . ($date ? 'date' : 'text') . '" name="' . h($name) . '[' . $side . ']" value="'
+        . h((string) ($now[$side] ?? '')) . '"' . ($date ? '' : ' inputmode="numeric"') . '>' . (isset($f['unit']) ? '<i>' . h($f['unit']) . '</i>' : '') . '</span></label>';
+    return '<div class="ends">' . $end('min', $date ? 'İlk gün' : 'En az') . $end('max', $date ? 'Son gün' : 'En çok') . '</div>';
 }
 
-function filter_groups(array $fields, array $query): string
+/** Solda alanlar, sağda seçilen alanın kutusu. admin.js yoksa bütün kutular alt alta açılır, "Tamam" uygular. */
+function filter_window(array $fields, array $query, array $all, array $rows): string
 {
     $by = [];
-    foreach ($fields as $k => $f) if ($f['filter'] ?? true) $by[$f['group']][$k] = $f;
-    $html = '';
+    foreach ($fields as $k => $f) if (($f['filter'] ?? true) && ($f['type'] !== 'select' || $f['options'])) $by[$f['group']][$k] = $f;
+    $left = $right = '';
     foreach ($by as $group => $items) {
-        // Önce yazı, tarih ve sayı kutuları, sonra seçenekler: aynı satırdakiler aynı yükseklikte kalır.
-        $boxes = $picks = '';
+        $left .= '<h4>' . h($group) . '</h4>';
         foreach ($items as $k => $f) {
-            $c = filter_control($k, $f, $query['f'][$k] ?? null);
-            if ($f['type'] === 'select') $picks .= $c; else $boxes .= $c;
+            // Sayılar öteki filtrelere göredir: bu seçenek işaretlenirse kaç kişi kalır.
+            $count = $f['type'] !== 'select' ? [] : pk_counts($f, isset($query['f'][$k]) ? pk_filter($all, $fields, pk_without($query, $k)) : $rows)
+                + array_fill_keys(array_keys(pk_counts($f, $all)), 0);
+            $left .= '<button type="button" data-f="' . h($k) . '">' . h($f['label']) . '</button>';
+            $right .= '<fieldset data-field="' . h($k) . '"><legend>' . h($f['label']) . '</legend>' . filter_control($k, $f, $query['f'][$k] ?? null, $count) . '</fieldset>';
         }
-        $html .= '<section class="fgroup"><h3>' . h($group) . '</h3>' . ($boxes !== '' ? '<div class="fgrid">' . $boxes . '</div>' : '') . ($picks !== '' ? '<div class="fpicks">' . $picks . '</div>' : '') . '</section>';
     }
-    return $html;
+    $n = '<b data-total>' . count($rows) . '</b>';
+    return '<div class="pop two" role="dialog" aria-label="Filtre ekle">' . window_head('Filtre ekle')
+        . '<div class="l"><label class="find">' . list_icon('find') . '<span class="sr">Alan veya seçenek ara</span><input type="search" data-fields placeholder="Alan veya seçenek ara"></label><div class="flds">' . $left . '</div><div class="hits" hidden></div></div>'
+        . '<div class="r">' . $right . '</div>'
+        . '<div class="ft"><span class="now">' . $n . ' kişi listeleniyor</span><button type="button" class="lnk" data-clear>Filtreyi kaldır</button>'
+        . '<button class="btn" type="submit"><span class="big">Tamam</span><span class="tel">' . $n . ' kişiyi göster</span></button></div></div>';
 }
 
-function column_picker(array $fields, array $cols): string
+function window_head(string $title): string
 {
-    $html = '<fieldset class="pick"><legend>Listede, çıktıda ve Excel dosyasında görünecek sütunlar</legend>';
-    foreach ($fields as $k => $f) $html .= '<label><input type="checkbox" name="c[]" value="' . h($k) . '"' . (in_array($k, $cols, true) ? ' checked' : '') . '><span>' . h($f['label']) . '</span></label>';
-    return $html . '</fieldset>';
+    return '<div class="hd"><button type="button" data-back aria-label="Alanlara dön">‹</button><b>' . h($title) . '</b><button type="button" data-close aria-label="Kapat">×</button></div>';
 }
 
-/** Uygulanan filtreler; her biri tek tıkla kaldırılır. */
-function filter_tags(array $fields, array $query): string
+function column_picker(array $fields, array $cols, array $query): string
 {
-    $tags = '';
-    $tag = fn(string $text, array $rest) => '<a href="?' . h(pk_query($rest)) . '">' . h($text) . '<span aria-hidden="true">×</span><span class="sr"> filtresini kaldır</span></a>';
-    if (isset($query['q'])) $tags .= $tag('Arama: ' . $query['q'], array_diff_key($query, ['q' => 1]));
-    foreach (pk_active($fields, $query) as $a) $tags .= $tag($a['label'] . ': ' . $a['text'], pk_without($query, $a['key']));
-    return $tags === '' ? '' : '<div class="ftags">' . $tags . '<a class="clear" href="?' . h(pk_query(array_intersect_key($query, ['c' => 1]))) . '">Filtreleri temizle</a></div>';
+    $by = [];
+    foreach ($fields as $k => $f) $by[$f['group']][$k] = $f;
+    $html = '<div class="pop colset" role="dialog" aria-label="Sütunlar">' . window_head('Sütunlar') . '<p>Listede, çıktıda ve Excel dosyasında görünecek sütunlar.</p><div class="r">';
+    foreach ($by as $group => $items) {
+        $html .= '<fieldset><legend>' . h($group) . '</legend>';
+        foreach ($items as $k => $f) $html .= '<label class="opt"><input type="checkbox" name="c[]" value="' . h($k) . '"' . (in_array($k, $cols, true) ? ' checked' : '') . '><span>' . h($f['label']) . '</span></label>';
+        $html .= '</fieldset>';
+    }
+    return $html . '</div><div class="ft"><a class="lnk" data-reset href="?' . h(pk_query(array_diff_key($query, ['c' => 1]))) . '">Varsayılan sütunlar</a><button class="btn" type="submit">Tamam</button></div></div>';
+}
+
+/** Uygulanan filtreler: adına basınca düzenlenir, × ile kalkar. */
+function filter_chips(array $fields, array $query, int $total, int $of): string
+{
+    if (!isset($query['q']) && empty($query['f'])) return '';
+    $html = '';
+    foreach (pk_active($fields, $query) as $a) {
+        $html .= '<span class="chip"><button type="button" data-edit="' . h($a['key']) . '">' . h($a['label']) . ': <b>' . h($a['text']) . '</b></button>'
+            . '<a href="?' . h(pk_query(pk_without($query, $a['key']))) . '" aria-label="' . h($a['label']) . ' filtresini kaldır">×</a></span>';
+    }
+    return $html . '<a class="lnk" href="?' . h(pk_query(array_intersect_key($query, ['c' => 1]))) . '">Hepsini temizle</a><span class="cnt"><b>' . $total . ' kayıt</b> / ' . $of . '</span>';
 }
 
 /* ---------- Ekranlar ---------- */
+
+/** Hazır listeler: en çok kullanılanlar sekmede, ötekiler açılır listede. */
+function list_tabs(array $fields, array $query, array $all): string
+{
+    $f = $query['f'] ?? [];
+    $keep = array_intersect_key($query, ['c' => 1]);
+    $link = fn(string $label, array $q, int $n, bool $on) => '<a href="?' . h(pk_query($q + $keep)) . '"' . ($on ? ' aria-current="true"' : '') . '>' . h($label) . ' <b>' . $n . '</b></a>';
+    $tabs = $link('Hepsi', [], count($all), !$f && !isset($query['q']));
+    $more = $name = '';
+    $presets = panel_presets();
+    $order = array_intersect_key($presets, array_flip(LIST_TABS));
+    foreach (array_replace(array_flip(array_intersect(LIST_TABS, array_keys($order))), $order) + $presets as $k => $p) {
+        $on = $f == $p['query']['f'] && !isset($query['q']);
+        $a = $link($p['label'], $p['query'], count(pk_filter($all, $fields, $p['query'])), $on);
+        if (isset($order[$k])) $tabs .= $a; else $more .= $a;
+        if ($on && !isset($order[$k])) $name = $p['label'];
+    }
+    return '<div class="tabbar"><nav class="tabs" aria-label="Hazır listeler">' . $tabs . '</nav>'
+        . ($more === '' ? '' : '<details class="drop more"><summary' . ($name !== '' ? ' class="on"' : '') . '>' . h($name ?: 'Diğer listeler') . '</summary><div class="pop">' . window_head('Diğer listeler') . '<nav aria-label="Diğer listeler">' . $more . '</nav></div></details>') . '</div>';
+}
 
 function page_list(): void
 {
@@ -137,35 +196,25 @@ function page_list(): void
     foreach (panel_stats($all) as [$label, $value]) $html .= '<div><span>' . h($label) . '</span><b>' . h($value) . '</b></div>';
     $html .= '</div>';
 
-    $f = $query['f'] ?? [];
-    $keep = array_intersect_key($query, ['c' => 1]);
-    $html .= '<nav class="presets" aria-label="Hazır listeler"><a href="?' . h(pk_query($keep)) . '"' . (!$f && !isset($query['q']) ? ' aria-current="true"' : '') . '>Hepsi <b>' . count($all) . '</b></a>';
-    $isPreset = false;
-    foreach (panel_presets() as $p) {
-        $on = $f == $p['query']['f'] && !isset($query['q']);
-        $isPreset = $isPreset || $on;
-        $html .= '<a href="?' . h(pk_query($p['query'] + $keep)) . '"' . ($on ? ' aria-current="true"' : '') . '>' . h($p['label']) . ' <b>' . count(pk_filter($all, $fields, $p['query'])) . '</b></a>';
-    }
-    $html .= '</nav>';
-
-    $html .= '<form class="card finder" method="get" data-clean><div class="filters">'
-        . '<label class="field search"><span>Ara</span><input type="search" name="q" value="' . h($query['q'] ?? '') . '" placeholder="Ad, kayıt no, e-posta, T.C., kurum, telefon"></label>'
-        . '<button class="btn" type="submit">Uygula</button></div>'
-        . '<details' . ($f && !$isPreset ? ' open' : '') . '><summary>Tüm filtreler</summary>' . filter_groups($fields, $query) . '<button class="btn" type="submit">Filtreleri uygula</button></details>'
-        . '<details><summary>Sütunlar</summary>' . column_picker($fields, $cols) . '<button class="btn" type="submit">Sütunları uygula</button></details></form>'
-        . filter_tags($fields, $query);
+    // admin.js bu kutuyu yerinde yeniler; data-url bu görünümün kısa adresidir.
+    $html .= '<section class="list" tabindex="-1" data-live data-url="?' . h(pk_query($query, ['s' => $at > 1 ? $at : null])) . '"><p class="sr" role="status"></p>' . list_tabs($fields, $query, $all)
+        . '<form class="finder" method="get" autocomplete="off" data-clean><div class="bar">'
+        . '<label class="find">' . list_icon('find') . '<span class="sr">Kayıtlarda ara</span><input type="search" name="q" value="' . h($query['q'] ?? '') . '" maxlength="120" placeholder="Ad, kayıt no, e-posta, kurum veya telefon ara" data-short="Ad, kayıt no veya telefon ara"></label>'
+        . '<details class="drop add"><summary class="b pri">' . list_icon('add') . 'Filtre ekle</summary>' . filter_window($fields, $query, $all, $rows) . '</details>'
+        . '<details class="drop cols"><summary class="b">' . list_icon('cols') . 'Sütunlar</summary>' . column_picker($fields, $cols, $query) . '</details></div></form>'
+        . '<div class="chips">' . filter_chips($fields, $query, $total, count($all)) . '</div><div class="result">';
 
     if (!$rows) {
         $html .= '<p class="empty">' . ($all ? 'Bu filtreye uyan kayıt yok.' : 'Henüz kayıt gelmedi. Site üzerinden gelen kayıtlar burada listelenir.') . '</p>';
     } else {
-        $html .= '<p class="muted">' . $total . ' kayıt</p>' . list_table($fields, $cols, array_slice($rows, ($at - 1) * LIST_PAGE, LIST_PAGE));
+        $html .= list_table($fields, $cols, array_slice($rows, ($at - 1) * LIST_PAGE, LIST_PAGE));
         if ($pages > 1) {
             $html .= '<nav class="pager" aria-label="Sayfalar">';
             for ($i = 1; $i <= $pages; $i++) $html .= '<a href="?' . h(pk_query($query, ['s' => $i > 1 ? $i : null])) . '"' . ($i === $at ? ' aria-current="page"' : '') . '>' . $i . '</a>';
             $html .= '</nav>';
         }
     }
-    page('Kayıtlar', $html);
+    page('Kayıtlar', $html . '</div></section>', true, 'wide');
 }
 
 /** Kâğıda gidecek sayfanın çerçevesi; liste, oda ve yaka çıktıları bunu kullanır. */

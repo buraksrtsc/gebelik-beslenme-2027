@@ -69,14 +69,26 @@ function pk_clean(array $fields, array $query): array
     return $out;
 }
 
-function pk_match(array $field, array $row, $want): bool
+/** Seçenekli alanda kaydın taşıdığı değerler; hiçbiri yoksa "Boş". */
+function pk_have(array $field, array $row): array
 {
     $v = $field['get']($row);
+    return array_values(array_map('strval', array_filter(is_array($v) ? $v : [$v], fn($x) => $x !== null && $x !== ''))) ?: [PK_EMPTY];
+}
+
+/** Her seçenekte kaç kayıt var: seçenek => sayı. */
+function pk_counts(array $field, array $rows): array
+{
+    $n = [];
+    foreach ($rows as $row) foreach (array_unique(pk_have($field, $row)) as $v) $n[$v] = ($n[$v] ?? 0) + 1;
+    return $n;
+}
+
+function pk_match(array $field, array $row, $want): bool
+{
+    if ($field['type'] === 'select') return (bool) array_intersect(pk_have($field, $row), $want);
+    $v = $field['get']($row);
     if ($field['type'] === 'text') return str_contains(pk_fold((string) $v), pk_fold($want));
-    if ($field['type'] === 'select') {
-        $have = array_map('strval', array_filter(is_array($v) ? $v : [$v], fn($x) => $x !== null && $x !== ''));
-        return $have ? (bool) array_intersect($have, $want) : in_array(PK_EMPTY, $want, true);
-    }
     if ($v === null || $v === '') return false;
     $v = $field['type'] === 'date' ? substr((string) $v, 0, 10) : (int) $v;
     return (!isset($want['min']) || $v >= $want['min']) && (!isset($want['max']) || $v <= $want['max']);

@@ -222,7 +222,7 @@ function page(string $title, string $body, bool $chrome = true, string $class = 
     echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow"><title>' . h($title) . ' · ' . PANEL_TITLE . '</title>'
         . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">'
-        . '<link rel="stylesheet" href="admin.css?v=3"><link rel="stylesheet" href="panel-kit.css?v=3"><script src="admin.js?v=2" defer></script></head><body' . ($class !== '' ? ' class="' . h($class) . '"' : '') . '>'
+        . '<link rel="stylesheet" href="admin.css?v=3"><link rel="stylesheet" href="panel-kit.css?v=4"><script src="admin.js?v=3" defer></script></head><body' . ($class !== '' ? ' class="' . h($class) . '"' : '') . '>'
         . $nav . '<main class="main' . ($chrome && $u ? '' : ' main-narrow') . '">' . $flash . $body . '</main></body></html>';
     exit;
 }

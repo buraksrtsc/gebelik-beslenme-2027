@@ -6,6 +6,9 @@ defined('GEBES') || defined('FK_APP') || exit;
 
 function mail_kind_label(string $kind): string { return (mail_kinds() + ['notify' => 'Sekretarya bildirimi'])[$kind] ?? $kind; }
 
+// Kinds sent from the registration page. "received" goes out by itself with the form, an announcement only in bulk.
+function mail_card_kinds(): array { return array_diff_key(mail_kinds(), ['received' => 1, 'announce' => 1]); }
+
 // Box on the registration page: one row per kind, with the reason when a mail cannot go out.
 function mail_card(array $r, bool $edit): string
 {
@@ -13,8 +16,7 @@ function mail_card(array $r, bool $edit): string
     $html = '<section class="card"><h2>Mailler</h2>';
     if (mail_stale($r)) $html .= '<p class="warn">“' . h(mail_kind_label(MAIL_PAID_KIND)) . '” maili gönderildi ama şu an kalan var: <b>' . h(money(reg_balance($r)['left'])) . '</b></p>';
     $html .= '<ul class="mails">';
-    foreach (mail_kinds() as $kind => $label) {
-        if ($kind === 'announce') continue;
+    foreach (mail_card_kinds() as $kind => $label) {
         $why = mail_block($r, $kind);
         $last = mail_last($id, $kind);
         $html .= '<li><div><b>' . h($label) . '</b><small>' . ($last ? 'Gönderildi: ' . h(dt($last)) : 'Gönderilmedi') . ($why !== null ? ' · ' . h($why) : '') . '</small></div>'
@@ -34,7 +36,7 @@ function mail_send_form(array $r, string $kind, ?string $why, ?string $last): st
 function mail_send_action(array $r): void
 {
     $kind = post('tur', 20);
-    $why = $kind === 'announce' ? 'Duyuru yalnız toplu gönderim ekranından gider.' : mail_block($r, $kind);
+    $why = isset(mail_card_kinds()[$kind]) ? mail_block($r, $kind) : 'Bu mail kayıt sayfasından gönderilmez.';
     if ($why !== null) {
         flash('Mail gönderilmedi. ' . $why, 'error');
         return;
@@ -69,7 +71,7 @@ function page_mail_preview(bool $isPost): void
     $self = '?p=kayit&id=' . (int) $r['id'];
     $why = mail_block($r, $kind);
     page('Mail önizleme', '<p class="crumb"><a href="' . h($self) . '">← ' . h($r['ref']) . '</a></p><div class="head"><h1>' . h(mail_kind_label($kind)) . '</h1><div class="tools">'
-        . (can('editor') ? mail_send_form($r, $kind, $why, mail_last((int) $r['id'], $kind)) : '') . '</div></div>'
+        . (can('editor') && isset(mail_card_kinds()[$kind]) ? mail_send_form($r, $kind, $why, mail_last((int) $r['id'], $kind)) : '') . '</div></div>'
         . ($why !== null ? '<p class="warn">Şu an gönderilemez. ' . h($why) . '</p>' : '')
         . '<dl class="facts mail-meta">' . '<dt>Kime</dt><dd>' . h($msg['to']) . '</dd><dt>Konu</dt><dd>' . h($msg['subject']) . '</dd></dl>'
         . '<iframe class="mail-frame" sandbox title="Mail önizlemesi" src="' . h('?p=onizleme&id=' . (int) $r['id'] . '&tur=' . $kind . '&ham=1') . '"></iframe>');
