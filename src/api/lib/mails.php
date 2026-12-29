@@ -237,7 +237,7 @@ function mail_kinds(): array
 function mail_block(array $row, string $kind): ?string
 {
     if (!isset(mail_kinds()[$kind])) return 'Bilinmeyen mail türü.';
-    if ($row['status'] === 'cancelled') return 'Kayıt iptal edilmiş.';
+    if ($row['status'] === 'cancelled' && $kind !== 'announce') return 'Kayıt iptal edilmiş.'; // an announcement may explain the cancellation
     if (!is_valid_email($row['email'])) return 'E-posta adresi geçersiz.';
     if ($kind !== MAIL_PAID_KIND && $kind !== 'reminder') return null;
     $b = reg_balance($row);

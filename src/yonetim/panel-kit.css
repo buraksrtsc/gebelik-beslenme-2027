@@ -236,6 +236,7 @@ mark { padding: 0 1px; border-radius: 3px; background: #ffe3a3; color: inherit; 
 .pick-list label { display: flex; flex: 1; align-items: center; gap: .7rem; min-width: 0; margin: 0; padding: .5rem 0; cursor: pointer; }
 .pick-list label span { min-width: 0; overflow-wrap: anywhere; }
 .pick-list b, .pick-list small { display: block; }
+.pick-off { margin-left: .3rem; color: #b42318; font-size: .75rem; font-style: normal; font-weight: 600; }
 @media (max-width: 860px) { .bulk { grid-template-columns: minmax(0, 1fr); } }
 .top nav { flex-wrap: wrap; }
 @media (max-width: 760px) {

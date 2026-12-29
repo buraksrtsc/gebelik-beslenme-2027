@@ -145,7 +145,8 @@ function page_bulk(bool $isPost): void
         $html .= '<div class="pick"><div class="pick-head"><button class="btn btn-quiet btn-sm" type="button" data-pick="all">Hepsini seç</button><button class="btn btn-quiet btn-sm" type="button" data-pick="none">Seçimi temizle</button><span data-count role="status">' . $c . ' / ' . $n . ' seçili</span></div><ul class="people pick-list">';
         foreach ($plan['ok'] as $r) {
             $id = (int) $r['id'];
-            $html .= '<li><label><input type="checkbox" value="' . $id . '"' . (isset($picked[$id]) ? ' checked' : '') . '><span><b>' . h(panel_name($r)) . '</b><small>' . h($r['email']) . '</small><small>Kayıt: ' . h(dt($r['created_at'])) . '</small></span></label><a href="?p=kayit&amp;id=' . $id . '" target="_blank" rel="noopener">Aç</a></li>';
+            $off = $r['status'] === 'cancelled';
+            $html .= '<li><label><input type="checkbox" value="' . $id . '"' . ($off ? ' data-cancelled' : '') . (isset($picked[$id]) ? ' checked' : '') . '><span><b>' . h(panel_name($r)) . ($off ? ' <em class="pick-off">İptal</em>' : '') . '</b><small>' . h($r['email']) . '</small><small>Kayıt: ' . h(dt($r['created_at'])) . '</small></span></label><a href="?p=kayit&amp;id=' . $id . '" target="_blank" rel="noopener">Aç</a></li>';
         }
         $html .= '</ul></div>';
     }

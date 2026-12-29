@@ -280,7 +280,10 @@ if (pick) {
   pick.addEventListener('click', (e) => {
     const b = e.target.closest('[data-pick]');
     if (!b) return;
-    boxes.forEach((i) => { i.checked = b.dataset.pick === 'all'; });
+    // "Select all" leaves cancelled ones to be ticked by hand, unless the list holds only those.
+    const live = boxes.filter((i) => !i.hasAttribute('data-cancelled'));
+    if (b.dataset.pick === 'all') (live.length ? live : boxes).forEach((i) => { i.checked = true; });
+    else boxes.forEach((i) => { i.checked = false; });
     sync();
   });
   window.addEventListener('pageshow', sync); // the browser may bring ticks back

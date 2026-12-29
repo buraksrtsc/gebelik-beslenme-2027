@@ -12,7 +12,7 @@ check('ödeme yok → kapalı', mail_block($hic, MAIL_PAID_KIND) !== null);
 check('eksik → kalan yazar', str_contains((string) mail_block($eksik, MAIL_PAID_KIND), 'Kalan'));
 check('tam → açık', mail_block($tam, MAIL_PAID_KIND) === null);
 check('fazla → açık', mail_block($fazla, MAIL_PAID_KIND) === null);
-check('iptal → hepsi kapalı', mail_block($iptal, MAIL_PAID_KIND) !== null && mail_block($iptal, 'reminder') !== null && mail_block($iptal, 'announce') !== null);
+check('iptal → yalnızca duyuru açık', mail_block($iptal, MAIL_PAID_KIND) !== null && mail_block($iptal, 'reminder') !== null && mail_block($iptal, 'announce') === null);
 check('borçsuza hatırlatma yok', mail_block($tam, 'reminder') !== null && mail_block($fazla, 'reminder') !== null);
 check('eksiğe ve hiç ödemeyene hatırlatma var', mail_block($eksik, 'reminder') === null && mail_block($hic, 'reminder') === null);
 check('bilinmeyen tür kapalı', mail_block($tam, 'xyz') !== null);

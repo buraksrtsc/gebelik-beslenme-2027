@@ -29,9 +29,9 @@ $job = bulk_create('announce', array_slice($ids, 0, 3), ['subject' => 'Program',
 db_run("UPDATE mail_job_items SET state = 'sending' WHERE job_id = ? AND registration_id = ?", [$job, $ids[0]]);
 db_run("UPDATE registrations SET status = 'cancelled' WHERE id = ?", [$ids[1]]);
 $a = bulk_run($job);
-check('sending yeniden gönderilmez, iptal atlanır', [$a['sent'], $a['skipped'], $a['left']] === [1, 1, 0] && $logs('announce') === 1);
+check('sending yeniden gönderilmez, iptale duyuru gider', [$a['sent'], $a['skipped'], $a['left']] === [2, 0, 0] && $logs('announce') === 2);
 $s = bulk_status($job);
-check('durum sayıları', [$s['sent'], $s['skipped'], $s['sending'], $s['pending'], $s['failed']] === [1, 1, 1, 0, 0]);
+check('durum sayıları', [$s['sent'], $s['skipped'], $s['sending'], $s['pending'], $s['failed']] === [2, 0, 1, 0, 0]);
 
 foreach ([['', 'x'], ['x', ' ']] as [$k, $m]) {
     $n = (int) db_one('SELECT COUNT(*) AS n FROM mail_jobs')['n'];
