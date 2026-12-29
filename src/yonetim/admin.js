@@ -258,3 +258,31 @@ if (live) {
   document.documentElement.classList.add('js');
   setup();
 }
+
+// Bulk mail: only the ticked people get it. The hidden list, the button and its question follow the ticks.
+const pick = document.querySelector('.pick');
+if (pick) {
+  const form = pick.closest('form');
+  const send = form.querySelector('[data-send]');
+  const boxes = [...pick.querySelectorAll('input[type="checkbox"]')];
+  const sync = () => {
+    const ids = boxes.filter((b) => b.checked).map((b) => b.value);
+    const n = ids.length;
+    form.elements.ids.value = ids.join(',');
+    pick.querySelector('[data-count]').textContent = `${n} / ${boxes.length} seçili`;
+    form.querySelector('[data-picked]').textContent = `${n} kişi`;
+    send.textContent = n ? send.dataset.send.replace('{n}', n) : send.dataset.empty;
+    send.dataset.confirm = send.dataset.ask.replace('{n}', n);
+    send.disabled = !n;
+    send.toggleAttribute('data-off', !n);
+  };
+  pick.addEventListener('change', sync);
+  pick.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pick]');
+    if (!b) return;
+    boxes.forEach((i) => { i.checked = b.dataset.pick === 'all'; });
+    sync();
+  });
+  window.addEventListener('pageshow', sync); // the browser may bring ticks back
+  sync();
+}

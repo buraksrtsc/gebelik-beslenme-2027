@@ -111,6 +111,10 @@ function page_bulk(bool $isPost): void
 
     $plan = bulk_plan(pk_filter(panel_rows(), $fields, $query), $kind);
     $n = count($plan['ok']);
+    // Nobody is picked until someone ticks them; after a refused send the ticks stay.
+    $picked = array_flip($isPost ? explode(',', post_raw('ids')) : []);
+    $chosen = array_values(array_filter(array_map(fn($r) => (int) $r['id'], $plan['ok']), fn($id) => isset($picked[$id])));
+    $c = count($chosen);
     $once = bin2hex(random_bytes(12));
     $_SESSION['bulk_once'] = array_slice($_SESSION['bulk_once'] ?? [], -20, null, true) + [$once => 1];
 
@@ -129,19 +133,27 @@ function page_bulk(bool $isPost): void
         return $s . '</ul>';
     };
     $html .= '<div class="bulk"><form class="card" method="post" action="' . h($self) . '">' . csrf_field()
-        . '<input type="hidden" name="once" value="' . $once . '"><input type="hidden" name="ids" value="' . implode(',', array_map(fn($r) => (int) $r['id'], $plan['ok'])) . '">'
-        . '<h2>' . h($kinds[$kind]) . '</h2><dl class="facts"><dt>Liste</dt><dd>' . h($active ? implode(' · ', $active) : 'Tüm kayıtlar') . '</dd><dt>Gidecek</dt><dd><b>' . $n . ' kişi</b></dd>'
+        . '<input type="hidden" name="once" value="' . $once . '"><input type="hidden" name="ids" value="' . implode(',', $chosen) . '">'
+        . '<h2>' . h($kinds[$kind]) . '</h2><dl class="facts"><dt>Liste</dt><dd>' . h($active ? implode(' · ', $active) : 'Tüm kayıtlar') . '</dd><dt>Gidecek</dt><dd><b data-picked>' . $c . ' kişi</b></dd>'
         . '<dt>Atlanacak</dt><dd>' . count($plan['skip']) . ' kişi</dd></dl>';
     if ($kind === 'announce') {
         $html .= '<label class="field"><span>Konu</span><input name="konu" maxlength="200" required value="' . h($subject) . '"></label>'
             . '<label class="field"><span>Metin</span><textarea name="metin" rows="9" maxlength="5000" required>' . h($text) . '</textarea></label>'
             . '<p class="muted">“Sayın …” ile başlayan selamlama, iletişim satırı ve imza kendiliğinden eklenir. Metinde {ad} yazarsanız yerine kişinin adı gelir.</p>';
     }
-    $html .= '<div class="btn-row"><button class="btn" type="submit"' . ($n ? ' data-confirm="' . h('“' . $kinds[$kind] . '” maili ' . $n . ' kişiye gönderilecek. Onaylıyor musunuz?') . '"' : ' disabled data-off') . '>' . ($n ? $n . ' kişiye gönder' : 'Gönderilecek kişi yok') . '</button>';
+    if ($n) {
+        $html .= '<div class="pick"><div class="pick-head"><button class="btn btn-quiet btn-sm" type="button" data-pick="all">Hepsini seç</button><button class="btn btn-quiet btn-sm" type="button" data-pick="none">Seçimi temizle</button><span data-count role="status">' . $c . ' / ' . $n . ' seçili</span></div><ul class="people pick-list">';
+        foreach ($plan['ok'] as $r) {
+            $id = (int) $r['id'];
+            $html .= '<li><label><input type="checkbox" value="' . $id . '"' . (isset($picked[$id]) ? ' checked' : '') . '><span><b>' . h(panel_name($r)) . '</b><small>' . h($r['email']) . '</small><small>Kayıt: ' . h(dt($r['created_at'])) . '</small></span></label><a href="?p=kayit&amp;id=' . $id . '" target="_blank" rel="noopener">Aç</a></li>';
+        }
+        $html .= '</ul></div>';
+    }
+    $ask = '“' . $kinds[$kind] . '” maili {n} kişiye gönderilecek. Onaylıyor musunuz?';
+    $html .= '<div class="btn-row"><button class="btn" type="submit"' . ($n ? ' data-send="{n} kişiye gönder" data-empty="Kişi seçin" data-ask="' . h($ask) . '" data-confirm="' . h(str_replace('{n}', (string) $c, $ask)) . '"' : '') . ($c ? '' : ' disabled data-off') . '>' . ($c ? $c . ' kişiye gönder' : ($n ? 'Kişi seçin' : 'Gönderilecek kişi yok')) . '</button>';
     $first = $n ? '?p=onizleme&id=' . (int) $plan['ok'][0]['id'] . '&tur=' . $kind . '&ham=1' : '';
     if ($n && $kind === 'announce') $html .= '<button class="btn btn-quiet" type="submit" formaction="' . h($first) . '" formtarget="onizle">Önizle</button>';
     $html .= '</div>';
-    if ($n) $html .= '<details><summary>Gidecek kişiler (' . $n . ')</summary>' . $people($plan['ok'], fn($r) => $r['email']) . '</details>';
     if ($plan['skip']) $html .= '<details><summary>Atlanacaklar (' . count($plan['skip']) . ')</summary>' . $people($plan['skip'], fn($x) => $x['why']) . '</details>';
     $html .= '</form><section class="card"><h2>Önizleme</h2>'
         . ($n ? '<p class="muted">' . h(panel_name($plan['ok'][0])) . ' için görünümü' . ($kind === 'announce' ? '. Metni yazıp “Önizle”ye basın.' : '.') . '</p><iframe class="mail-frame" sandbox name="onizle" title="Mail önizlemesi"' . ($kind === 'announce' ? '' : ' src="' . h($first) . '"') . '></iframe>' : '<p class="muted">Gönderilecek kişi olmadığı için önizleme yok.</p>')

@@ -227,6 +227,15 @@ mark { padding: 0 1px; border-radius: 3px; background: #ffe3a3; color: inherit; 
 .people { margin: .5rem 0 0; padding: 0; list-style: none; max-height: 18rem; overflow: auto; font-size: .9rem; }
 .people li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .35rem 0; border-top: 1px solid var(--line); }
 .people small { color: var(--muted); }
+/* Bulk mail: tick who gets it */
+.pick { margin-top: .9rem; }
+.pick-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.pick-head span { margin-left: auto; color: var(--muted); font-size: .85rem; }
+.pick-list { max-height: 24rem; padding-right: .75rem; }
+.people.pick-list li { flex-wrap: nowrap; align-items: center; gap: .8rem; padding: 0; }
+.pick-list label { display: flex; flex: 1; align-items: center; gap: .7rem; min-width: 0; margin: 0; padding: .5rem 0; cursor: pointer; }
+.pick-list label span { min-width: 0; overflow-wrap: anywhere; }
+.pick-list b, .pick-list small { display: block; }
 @media (max-width: 860px) { .bulk { grid-template-columns: minmax(0, 1fr); } }
 .top nav { flex-wrap: wrap; }
 @media (max-width: 760px) {
