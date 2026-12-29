@@ -99,9 +99,15 @@ function reg_validate(array $in, string $lang, string $todayIso, bool $staff = f
     // 4. Extras
     $out['transfer'] = $enum('transfer', ['none', 'arrival', 'departure', 'both'], 'none');
     $hasTransfer = in_array($out['transfer'], ['arrival', 'departure', 'both'], true);
-    $out['flightNo'] = $hasTransfer ? $need('flightNo', 20) : '';
-    $out['flightTime'] = $hasTransfer ? $need('flightTime', 5) : '';
-    if ($out['flightTime'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $out['flightTime'])) $err['flightTime'] = $E['invalid'];
+    // Flight details are never required; "send later" leaves them empty. The panel may still fill them in.
+    $out['flightLater'] = $hasTransfer && $bool('flightLater');
+    $asked = $hasTransfer && ($staff || !$out['flightLater']);
+    $out['flightNo'] = $asked ? $str('flightNo', 20) : '';
+    $out['arrivalTime'] = $asked && $out['transfer'] !== 'departure' ? $str('arrivalTime', 5) : '';
+    $out['departureTime'] = $asked && $out['transfer'] !== 'arrival' ? $str('departureTime', 5) : '';
+    foreach (['arrivalTime', 'departureTime'] as $k) {
+        if ($out[$k] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $out[$k])) $err[$k] = $E['invalid'];
+    }
     $courseIds = array_column($cfg['extras']['courses'], 'id');
     $courses = $in['courses'] ?? [];
     $courses = is_array($courses) ? array_values(array_unique(array_filter($courses, 'is_string'))) : [];
@@ -142,6 +148,17 @@ function reg_validate(array $in, string $lang, string $todayIso, bool $staff = f
     $out['marketing'] = $bool('marketing');
 
     return [$out, $err];
+}
+
+// Travel details of a person who asked for a transfer, by the direction asked; '' is still awaited.
+function reg_travel(array $in): array
+{
+    $t = $in['transfer'] ?? 'none';
+    if (!in_array($t, ['arrival', 'departure', 'both'], true)) return [];
+    $out = ['flightNo' => (string) ($in['flightNo'] ?? '')];
+    if ($t !== 'departure') $out['arrivalTime'] = (string) ($in['arrivalTime'] ?? '');
+    if ($t !== 'arrival') $out['departureTime'] = (string) ($in['departureTime'] ?? '');
+    return $out;
 }
 
 function reg_selection(array $c): array
@@ -257,7 +274,7 @@ function reg_edit_input(array $row): array
         'birthDate' => '', 'email' => $row['email'], 'phone' => $row['phone'], 'profession' => '', 'institution' => '', 'city' => '',
         'category' => $row['category'], 'abstract' => 'no', 'abstractNo' => '', 'stay' => 'no', 'hotel' => '', 'room' => '', 'roommateType' => '',
         'companionName' => '', 'roommate' => '', 'matchOk' => false, 'checkIn' => '', 'checkOut' => '', 'transfer' => 'none', 'flightNo' => '',
-        'flightTime' => '', 'courses' => [], 'gala' => false, 'guests' => 0, 'invType' => 'personal', 'invName' => '', 'invTckn' => '', 'company' => '',
+        'flightTime' => '', 'arrivalTime' => '', 'departureTime' => '', 'flightLater' => false, 'courses' => [], 'gala' => false, 'guests' => 0, 'invType' => 'personal', 'invName' => '', 'invTckn' => '', 'company' => '',
         'taxOffice' => '', 'taxNo' => '', 'efatura' => false, 'invAddress' => '', 'payer' => 'self', 'sponsorName' => '',
         'kvkk' => false, 'terms' => false, 'marketing' => false,
     ];
@@ -272,7 +289,7 @@ function reg_update(array $row, array $in): array
     $d = reg_data($row);
     $old = reg_edit_input($row);
     [$clean, $err] = reg_validate($in, 'tr', today(), true);
-    foreach (['kvkk', 'terms', 'marketing'] as $k) $clean[$k] = $old[$k];
+    foreach (['kvkk', 'terms', 'marketing', 'flightLater'] as $k) $clean[$k] = $old[$k];
     $E = reg_txt('tr')['reg']['err'];
     $other = fn(string $col, string $v) => db_one("SELECT id FROM registrations WHERE id <> ? AND $col = ? AND status <> 'cancelled'", [$id, $v]) !== null;
     $idKey = $clean['nationality'] === 'foreign' ? 'passport' : 'tckn';

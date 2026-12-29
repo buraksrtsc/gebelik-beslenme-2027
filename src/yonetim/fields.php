@@ -81,6 +81,7 @@ function panel_fields(): array
     $en = reg_txt('en')['reg'];
     $col = fn(string $c) => fn(array $r) => $r[$c] ?? '';
     $in = fn(string $k) => fn(array $r) => panel_in($r, $k);
+    $travel = fn(string $k) => function (array $r) use ($k) { $v = reg_travel($r['_in'] ?? reg_data($r)['input'])[$k] ?? null; return $v === null ? '' : ($v === '' ? 'Bekleniyor' : $v); };
     $yes = fn(string $k) => fn(array $r) => !empty(panel_in($r, $k)) ? '1' : '0';
     $stay = fn(string $k) => fn(array $r) => panel_stays($r) ? panel_in($r, $k) : '';
     $corp = fn(string $k) => fn(array $r) => panel_in($r, 'invType') === 'corporate' ? panel_in($r, $k) : '';
@@ -132,8 +133,10 @@ function panel_fields(): array
 
         'transfer' => ['label' => 'Transfer', 'group' => 'Transfer ve ekler', 'type' => 'select', 'options' => ['none' => 'İstemiyor', 'arrival' => 'Yalnız geliş', 'departure' => 'Yalnız dönüş', 'both' => 'Geliş ve dönüş'], 'get' => fn(array $r) => panel_in($r, 'transfer') ?: 'none', 'default' => true,
             'show' => fn(array $r) => ['arrival' => 'Geliş', 'departure' => 'Dönüş', 'both' => 'Geliş ve dönüş'][panel_in($r, 'transfer')] ?? ''],
-        'ucus' => ['label' => 'Uçuş no', 'group' => 'Transfer ve ekler', 'type' => 'text', 'get' => $in('flightNo'), 'tight' => true],
-        'ucus_saati' => ['label' => 'Uçuş saati', 'group' => 'Transfer ve ekler', 'type' => 'text', 'get' => $in('flightTime'), 'tight' => true],
+        'ucus' => ['label' => 'Uçuş no', 'group' => 'Transfer ve ekler', 'type' => 'text', 'get' => $travel('flightNo'), 'tight' => true],
+        'gelis_saati' => ['label' => 'Geliş saati', 'group' => 'Transfer ve ekler', 'type' => 'text', 'get' => $travel('arrivalTime'), 'tight' => true],
+        'hareket_saati' => ['label' => 'Hareket saati', 'group' => 'Transfer ve ekler', 'type' => 'text', 'get' => $travel('departureTime'), 'tight' => true],
+        'ucus_saati' => ['label' => 'Uçuş saati (eski kayıt)', 'group' => 'Transfer ve ekler', 'type' => 'text', 'get' => $in('flightTime'), 'tight' => true],
         'kurs' => ['label' => 'Kurslar', 'group' => 'Transfer ve ekler', 'type' => 'select', 'options' => $tr['extras']['courseNames'], 'get' => fn(array $r) => (array) (panel_in($r, 'courses') ?: [])],
         'gala' => ['label' => 'Gala', 'group' => 'Transfer ve ekler', 'type' => 'select', 'options' => $evet, 'get' => $yes('gala')],
         'gala_misafir' => ['label' => 'Gala misafir', 'group' => 'Transfer ve ekler', 'type' => 'number', 'get' => fn(array $r) => !empty(panel_in($r, 'gala')) ? (int) panel_in($r, 'guests') : '', 'unit' => 'kişi'],

@@ -488,7 +488,10 @@
       "transferDeparture": "Yalnız dönüş",
       "transferBoth": "Geliş ve dönüş",
       "flightNo": "Uçuş no",
-      "flightTime": "Uçuş saati",
+      "arrivalTime": "Ankara'ya geliş saati",
+      "departureTime": "Ankara'dan hareket saati",
+      "flightLater": "Uçuş bilgimi sonra göndereceğim",
+      "flightLaterNote": "Henüz bilet almadıysanız seçin.",
       "courses": "Kurs / workshop",
       "courseNames": {
         "course-1": "Kurs 1",

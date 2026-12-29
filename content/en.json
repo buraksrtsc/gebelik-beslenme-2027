@@ -488,7 +488,10 @@
       "transferDeparture": "Departure only",
       "transferBoth": "Arrival and departure",
       "flightNo": "Flight number",
-      "flightTime": "Flight time",
+      "arrivalTime": "Arrival time in Ankara",
+      "departureTime": "Departure time from Ankara",
+      "flightLater": "I will send my flight details later",
+      "flightLaterNote": "Choose this if you have not bought your ticket yet.",
       "courses": "Courses / workshops",
       "courseNames": {
         "course-1": "Course 1",

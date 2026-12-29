@@ -38,7 +38,7 @@ export function init() {
   const holds = (cond) => cond.split(';').every((part) => {
     const [name, want] = part.split('=');
     const v = val(name);
-    return want === undefined ? Boolean(v === true || (v && v !== 'no')) : want.split('|').includes(v);
+    return want === undefined ? Boolean(v === true || (v && v !== 'no')) : want.split('|').includes(String(v));
   });
   const refresh = () => {
     form.querySelectorAll('[data-show]').forEach((el) => { el.hidden = !holds(el.dataset.show); });

@@ -8,7 +8,7 @@ const EDIT_LABEL = ['title' => 'Unvan', 'firstName' => 'Ad', 'lastName' => 'Soya
     'birthDate' => 'Doğum tarihi', 'email' => 'E-posta', 'phone' => 'Telefon', 'profession' => 'Meslek', 'institution' => 'Kurum', 'city' => 'Şehir', 'category' => 'Kategori',
     'abstract' => 'Bildiri', 'abstractNo' => 'Bildiri no', 'stay' => 'Konaklama', 'hotel' => 'Otel', 'room' => 'Oda', 'roommateType' => 'Oda arkadaşı tipi',
     'companionName' => 'Refakatçi', 'roommate' => 'İstediği oda arkadaşı', 'matchOk' => 'Eşleştirme onayı', 'checkIn' => 'Giriş', 'checkOut' => 'Çıkış', 'transfer' => 'Transfer',
-    'flightNo' => 'Uçuş no', 'flightTime' => 'Uçuş saati', 'courses' => 'Kurslar', 'gala' => 'Gala', 'guests' => 'Gala misafiri', 'invType' => 'Fatura tipi', 'invName' => 'Fatura ad soyad',
+    'flightNo' => 'Uçuş no', 'flightTime' => 'Uçuş saati', 'arrivalTime' => 'Geliş saati', 'departureTime' => 'Hareket saati', 'flightLater' => 'Sonra gönderecek', 'courses' => 'Kurslar', 'gala' => 'Gala', 'guests' => 'Gala misafiri', 'invType' => 'Fatura tipi', 'invName' => 'Fatura ad soyad',
     'invTckn' => 'Fatura T.C. no', 'company' => 'Fatura unvanı', 'taxOffice' => 'Vergi dairesi', 'taxNo' => 'Vergi no', 'efatura' => 'e-Fatura', 'invAddress' => 'Fatura adresi',
     'payer' => 'Ödeyen', 'sponsorName' => 'Sponsor', 'total' => 'Tutar'];
 
@@ -87,7 +87,7 @@ function page_edit(bool $isPost): void
             $line($inp('checkIn', $days, 'date'), $inp('checkOut', $days, 'date')),
             $line($sel('roommateType', ['participant' => 'Kongre katılımcısı', 'companion' => 'Refakatçi'], 'Seçin'), $inp('companionName', 'maxlength="120"'), $inp('roommate', 'maxlength="120"')))
         . $card('Transfer ve ekler',
-            $line($sel('transfer', ['none' => 'İstemiyor', 'arrival' => 'Yalnız geliş', 'departure' => 'Yalnız dönüş', 'both' => 'Geliş ve dönüş']), $inp('flightNo', 'maxlength="20"'), $inp('flightTime', '', 'time')),
+            $line($sel('transfer', ['none' => 'İstemiyor', 'arrival' => 'Yalnız geliş', 'departure' => 'Yalnız dönüş', 'both' => 'Geliş ve dönüş']), $inp('flightNo', 'maxlength="20"'), $inp('arrivalTime', '', 'time'), $inp('departureTime', '', 'time')),
             $courses . $e('courses'), $chk('gala', 'Gala yemeğine katılacak'),
             $line($sel('guests', range(0, (int) $cfg['extras']['gala']['maxGuests']))))
         . $card('Fatura',

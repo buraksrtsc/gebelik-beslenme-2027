@@ -185,7 +185,8 @@ function page_detail(bool $isPost): void
         ['Refakatçi adı', $in['companionName'] ?? ''], ['Oda arkadaşı adı', $in['roommate'] ?? ''],
         ['Eşleştirme', !empty($in['matchOk']) ? 'Sekretarya eşleştirsin (onay verdi)' : ''],
     ] : [['Konaklama', 'İstemiyor']]) . $sec('Ek hizmetler', [
-        ['Transfer', $tr[$in['transfer'] ?? 'none'] ?? ''], ['Uçuş', trim(($in['flightNo'] ?? '') . ' ' . ($in['flightTime'] ?? ''))],
+        ['Transfer', $tr[$in['transfer'] ?? 'none'] ?? ''], ...array_map(fn($k, $v) => [['flightNo' => 'Uçuş no', 'arrivalTime' => 'Geliş saati', 'departureTime' => 'Hareket saati'][$k], $v === '' ? 'Bekleniyor' : $v], array_keys(reg_travel($in)), array_values(reg_travel($in))),
+        ['Uçuş saati (eski kayıt)', $in['flightTime'] ?? ''],
         ['Kurslar', implode(', ', $courseNames) ?: 'Yok'],
         ['Gala yemeği', !empty($in['gala']) ? 'Evet' . (($in['guests'] ?? 0) ? ' (+' . $in['guests'] . ' misafir)' : '') : 'Hayır'],
     ]) . $sec('Fatura', ($in['invType'] ?? '') === 'corporate' ? [

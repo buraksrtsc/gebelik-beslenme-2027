@@ -31,6 +31,12 @@ const MAIL_TEXT = [
         'codeText' => 'Havale/EFT açıklamasına şunu yazın:',
         'dueAmount' => 'Ödenmesi gereken',
         'left' => 'Kalan tutar',
+        'travel' => 'Transfer bilgileriniz',
+        'flightNo' => 'Uçuş no',
+        'arrivalTime' => 'Ankara\'ya geliş saati',
+        'departureTime' => 'Ankara\'dan hareket saati',
+        'awaited' => 'Bekleniyor',
+        'travelMissing' => 'Uçuş bilginizi bu e-postayı yanıtlayarak iletin.',
     ],
     'en' => [
         'receivedSubject' => 'Registration received: {ref}',
@@ -55,6 +61,12 @@ const MAIL_TEXT = [
         'codeText' => 'Please use this reference in the transfer description:',
         'dueAmount' => 'Amount due',
         'left' => 'Amount remaining',
+        'travel' => 'Your transfer details',
+        'flightNo' => 'Flight number',
+        'arrivalTime' => 'Arrival time in Ankara',
+        'departureTime' => 'Departure time from Ankara',
+        'awaited' => 'Awaited',
+        'travelMissing' => 'Please send us your flight details by replying to this e-mail.',
     ],
 ];
 
@@ -141,6 +153,20 @@ function mail_items_text(array $row, string $lang): string
     return $out . mail_t($lang, 'total') . ': ' . money($row['total'], $lang) . "\n";
 }
 
+// The travel block of an e-mail, or ['', ''] when no transfer was asked for.
+function mail_travel(array $row, string $lang): array
+{
+    $travel = reg_travel(reg_data($row)['input']);
+    if (!$travel) return ['', ''];
+    $rows = [];
+    foreach ($travel as $k => $v) $rows[] = [mail_t($lang, $k), $v === '' ? mail_t($lang, 'awaited') : $v];
+    $note = in_array('', $travel, true) ? mail_t($lang, 'travelMissing') : '';
+    $html = '<h2 style="font-size:17px;margin:24px 0 8px">' . h(mail_t($lang, 'travel')) . '</h2>' . mail_facts_html($rows)
+        . ($note === '' ? '' : '<p style="font-weight:700">' . h($note) . '</p>');
+    $text = "\n" . mail_t($lang, 'travel') . "\n" . implode('', array_map(fn($x) => "$x[0]: $x[1]\n", $rows)) . ($note === '' ? '' : "$note\n");
+    return [$html, $text];
+}
+
 function mail_received(array $row): array
 {
     $lang = $row['lang'];
@@ -154,10 +180,11 @@ function mail_received(array $row): array
     $due = fmt_date(reg_due_date($row), $lang);
     $subject = mail_t($lang, 'receivedSubject', ['ref' => $row['ref']]) . ' | ' . $site['short'];
     $lead = mail_t($lang, 'receivedLead', ['congress' => $site['name']]);
+    [$travelHtml, $travelText] = mail_travel($row, $lang);
     $bankRows = [[$done['ref'], $row['ref']], [$done['holder'], $acc['holder']], [$done['bank'], $acc['bank'] . ' (' . $acc['currency'] . ')'], [$done['iban'], iban_format($acc['iban'])]];
 
     $html = '<p>' . h(mail_t($lang, 'hello', ['name' => $name])) . '</p><p>' . h($lead) . '</p>'
-        . '<h2 style="font-size:17px;margin:24px 0 8px">' . h(mail_t($lang, 'items')) . '</h2>' . mail_items_html($row, $lang)
+        . '<h2 style="font-size:17px;margin:24px 0 8px">' . h(mail_t($lang, 'items')) . '</h2>' . mail_items_html($row, $lang) . $travelHtml
         . '<h2 style="font-size:17px;margin:28px 0 8px">' . h(mail_t($lang, 'payTitle')) . '</h2>'
         . '<p>' . h(mail_t($lang, 'payText', ['due' => $due])) . '</p>'
         . '<p style="background:#eef4f4;border-radius:10px;padding:12px 16px;font-weight:700;font-size:16px">' . h($code) . '</p>'
@@ -166,7 +193,7 @@ function mail_received(array $row): array
     $html .= '</table><p>' . h(mail_t($lang, 'afterPay')) . '</p>'
         . '<p style="color:#4a5f80;font-size:13px">' . h(mail_t($lang, 'questions', ['email' => $sec['email']])) . '</p>';
 
-    $text = mail_t($lang, 'hello', ['name' => $name]) . "\n\n$lead\n\n" . mail_t($lang, 'items') . "\n" . mail_items_text($row, $lang)
+    $text = mail_t($lang, 'hello', ['name' => $name]) . "\n\n$lead\n\n" . mail_t($lang, 'items') . "\n" . mail_items_text($row, $lang) . $travelText
         . "\n" . mail_t($lang, 'payTitle') . "\n" . mail_t($lang, 'payText', ['due' => $due]) . "\n$code\n\n";
     foreach ($bankRows as [$k, $v]) $text .= "$k: $v\n";
     $text .= "\n" . mail_t($lang, 'afterPay') . "\n\n" . mail_t($lang, 'questions', ['email' => $sec['email']]) . "\n" . mail_signature_text($lang);
@@ -185,12 +212,14 @@ function mail_confirmed(array $row): array
     $lead = mail_t($lang, 'confirmedLead', ['congress' => $site['name'], 'dates' => $site['dates'], 'city' => $site['city']]);
     $paid = mail_t($lang, 'paid') . ': ' . money(reg_balance($row)['paid'], $lang) . ($row['paid_at'] ? ' (' . fmt_date($row['paid_at'], $lang) . ')' : '');
 
+    [$travelHtml, $travelText] = mail_travel($row, $lang);
+
     $html = '<p>' . h(mail_t($lang, 'hello', ['name' => $name])) . '</p><p>' . h($lead) . '</p>'
         . '<p style="background:#eef4f4;border-radius:10px;padding:12px 16px"><strong>' . h(mail_t($lang, 'ref')) . ': ' . h($row['ref']) . '</strong><br>' . h($paid) . '</p>'
-        . '<h2 style="font-size:17px;margin:24px 0 8px">' . h(mail_t($lang, 'items')) . '</h2>' . mail_items_html($row, $lang)
+        . '<h2 style="font-size:17px;margin:24px 0 8px">' . h(mail_t($lang, 'items')) . '</h2>' . mail_items_html($row, $lang) . $travelHtml
         . '<p style="color:#4a5f80;font-size:13px;margin-top:24px">' . h(mail_t($lang, 'questions', ['email' => $sec['email']])) . '</p>';
     $text = mail_t($lang, 'hello', ['name' => $name]) . "\n\n$lead\n\n" . mail_t($lang, 'ref') . ': ' . $row['ref'] . "\n$paid\n\n"
-        . mail_t($lang, 'items') . "\n" . mail_items_text($row, $lang) . "\n" . mail_t($lang, 'questions', ['email' => $sec['email']])
+        . mail_t($lang, 'items') . "\n" . mail_items_text($row, $lang) . $travelText . "\n" . mail_t($lang, 'questions', ['email' => $sec['email']])
         . "\n" . mail_signature_text($lang);
 
     return ['to' => $row['email'], 'subject' => $subject, 'html' => mail_frame($lang, $subject, $html), 'text' => $text, 'replyTo' => $sec['email']];
@@ -316,6 +345,7 @@ function mail_notify(array $row): ?array
         ['Kategori', $t['congress']['categories'][$row['category']] ?? $row['category']],
         ['Dil', strtoupper($row['lang'])],
     ];
+    foreach (reg_travel($in) as $k => $v) $facts[] = [mail_t('tr', $k), $v === '' ? mail_t('tr', 'awaited') : $v];
     $html = '<p>Siteden yeni bir kayıt geldi.</p><table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px">';
     foreach ($facts as [$k, $v]) $html .= '<tr><td style="padding:4px 16px 4px 0;color:#4a5f80">' . h($k) . '</td><td style="padding:4px 0;font-weight:600">' . h($v) . '</td></tr>';
     $html .= '</table><h2 style="font-size:17px;margin:24px 0 8px">Seçimler</h2>' . mail_items_html($row, 'tr')

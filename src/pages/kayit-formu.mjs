@@ -115,8 +115,13 @@ export default (t, ctx) => {
      <p class="field field-wide reg-nights" data-show="stay=yes" hidden><output data-nights data-label="${esc(s.nights)}"></output></p>`,
     // 4. Extras
     `${radios('transfer', x.transfer, [['none', x.transferNone], ['arrival', x.transferArrival], ['departure', x.transferDeparture], ['both', x.transferBoth]], { checked: 'none' })}
-     ${input('flightNo', x.flightNo, { when: 'transfer=arrival|departure|both' })}
-     ${input('flightTime', x.flightTime, { type: 'time', when: 'transfer=arrival|departure|both' })}
+     <div class="field field-wide"${show('transfer=arrival|departure|both')}><div class="choices"><label class="choice">
+       <input type="checkbox" id="rf-flightLater" name="flightLater" value="yes">
+       <span class="choice-text">${esc(x.flightLater)}<span class="choice-extra">${esc(x.flightLaterNote)}</span></span></label></div></div>
+     ${input('flightNo', x.flightNo, { required: false, when: 'transfer=arrival|departure|both;flightLater=false' })}
+     <div class="field-gap" aria-hidden="true"></div>
+     ${input('arrivalTime', x.arrivalTime, { type: 'time', required: false, when: 'transfer=arrival|both;flightLater=false' })}
+     ${input('departureTime', x.departureTime, { type: 'time', required: false, when: 'transfer=departure|both;flightLater=false' })}
      <fieldset class="field field-wide choice-group" id="rf-courses" aria-describedby="rf-courses-err"><legend>${esc(x.courses)}</legend><div class="choices">
        ${cfg.extras.courses.map((k) => `<label class="choice"><input type="checkbox" name="courses" value="${esc(k.id)}"><span class="choice-text">${esc(x.courseNames[k.id])}<span class="choice-extra">${tl(k.price)}</span></span></label>`).join('')}
      </div>${err('courses')}</fieldset>
