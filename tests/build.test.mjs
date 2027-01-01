@@ -14,6 +14,16 @@ test('every page exists in tr and en', () => {
   for (const f of all) assert.ok(existsSync(join(out, f)), f);
 });
 
+test('every srcset entry points to a built file', () => {
+  for (const f of all) {
+    for (const [, set] of read(f).matchAll(/\ssrcset="([^"]*)"/g)) {
+      for (const url of set.split(',').map((x) => x.trim().split(/\s+/)[0])) {
+        assert.ok(existsSync(resolve(out, dirname(f), url)), `${f}: ${url}`);
+      }
+    }
+  }
+});
+
 test('html lang attribute matches language', () => {
   assert.match(read('index.html'), /<html lang="tr"/);
   assert.match(read('en/index.html'), /<html lang="en"/);

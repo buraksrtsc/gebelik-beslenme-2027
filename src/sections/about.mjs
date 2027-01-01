@@ -12,8 +12,10 @@ export function about(t, ctx) {
     const p = it.plate;
     return `<li style="--x:${p.x};--y:${p.y};--r:${p.r}deg;--s:${p.s}" data-i="${i}"><img src="${m.src}" alt="" width="120" height="120" loading="lazy" decoding="async"></li>`;
   }).join('');
-  const mom = ctx.media('momBowl');
-  const smile = ctx.media('momSmile');
+  // media() prefixes src only; srcset needs the same prefix or /en/ pages look under en/media/.
+  const withSet = (m) => ({ ...m, srcset: m.srcset.split(', ').map((x) => ctx.prefix + x).join(', ') });
+  const mom = withSet(ctx.media('momBowl'));
+  const smile = withSet(ctx.media('momSmile'));
   const tags = t('about.tags').map((x) => `<li>${esc(x)}</li>`).join('');
   return `<section id="kongre" class="about" aria-labelledby="about-title">
   <div class="morph-pin" data-module="plate-morph">
